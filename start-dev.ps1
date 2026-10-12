@@ -1,6 +1,6 @@
 <#
 One-click dev start script for Windows PowerShell
-- Starts MongoDB container (if Docker is available)
+- Uses the shared MongoDB/Redis configured in each service's .env
 - Starts backend (booking-order) in a new PowerShell window
 - Starts frontend (web) in a new PowerShell window
 
@@ -12,51 +12,19 @@ Usage:
 
 function Write-Line { param($s) Write-Host $s }
 
-$repoRoot = 'd:\cinema\Cinema_Management'
-$mongoContainerName = 'cinema-mongo'
+$repoRoot = $PSScriptRoot
 $backendPath = Join-Path $repoRoot 'backend\services\booking-order'
 $frontendPath = Join-Path $repoRoot 'frontend\web'
 
 Write-Line "Starting development environment script"
 
-# 1) Start MongoDB using Docker if available
-$dockerAvailable = $false
-try {
-    $null = & docker --version 2>$null
-    $dockerAvailable = $true
-} catch {
-    $dockerAvailable = $false
-}
-
-if ($dockerAvailable) {
-    Write-Line "Docker detected — starting MongoDB container ($mongoContainerName)"
-    try {
-        & docker rm -f $mongoContainerName 2>$null | Out-Null
-    } catch {}
-
-    try {
-        & docker run -d --name $mongoContainerName -p 27017:27017 mongo:6 | Out-Null
-        Write-Line "MongoDB container started (mapped to localhost:27017)"
-    } catch {
-        Write-Line "Failed to start mongo container via docker: $_"
-    }
-} else {
-    Write-Line "Docker not found. Ensure MongoDB is running locally at mongodb://localhost:27017 or install Docker. Skipping docker start."
-}
-
-Start-Sleep -Seconds 2
-
-# 2) Ensure backend .env exists (copy from example if missing)
+# 1) Require a configured backend .env
 if (!(Test-Path (Join-Path $backendPath '.env'))) {
-    if (Test-Path (Join-Path $backendPath '.env.example')) {
-        Copy-Item (Join-Path $backendPath '.env.example') (Join-Path $backendPath '.env') -Force
-        Write-Line "Copied .env.example to backend .env"
-    } else {
-        Write-Line "No .env or .env.example found in backend — please create one at $backendPath\.env"
-    }
+    Write-Line "Missing $backendPath\.env. Copy .env.example, configure the shared MongoDB URI, then run this script again."
+    exit 1
 }
 
-# 3) Start backend in new PowerShell window
+# 2) Start backend in new PowerShell window
 $backendCmd = @"
 Set-Location -Path '$backendPath'
 if (!(Test-Path 'node_modules')) { Write-Host 'Installing backend dependencies...' ; npm install }

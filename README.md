@@ -18,11 +18,12 @@
 
 ## Quick start
 
-1. Start database and cache:
-   - `cd database`
-   - `docker compose up -d`
+1. Configure the shared database and cache:
+   - Copy `backend/.env.shared.example` to `.env` in `auth`, `catalog`, `booking-order`, and `seat-management`.
+   - Replace the placeholders with the team's MongoDB Atlas and Redis Cloud credentials. All services use the database `cinema_management`.
+   - Never commit `.env` files or real credentials.
 2. Install backend dependencies:
-   - `cd ../backend`
+   - `cd backend`
    - `npm install`
 
 3. Install frontend dependencies:
