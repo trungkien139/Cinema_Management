@@ -5,7 +5,7 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 module.exports = {
   port: Number(process.env.PORT || 4003),
-  mongoUri: process.env.MONGO_URI || "mongodb://localhost:27017/cinema_booking",
+  mongoUri: process.env.MONGO_URI || "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/cinema_management",
   seatServiceBaseUrl: process.env.SEAT_SERVICE_BASE_URL || "http://localhost:4001",
   paymentServiceBaseUrl:
     process.env.PAYMENT_SERVICE_BASE_URL || "http://localhost:4004",
