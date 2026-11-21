@@ -1,7 +1,10 @@
-const mongoose = require("mongoose");
+const { Pool } = require("pg");
+const env = require("./env");
 
-async function connectDb(mongoUri) {
-  await mongoose.connect(mongoUri);
+const pool = new Pool({ connectionString: env.databaseUrl });
+
+async function connectDb() {
+  await pool.query("SELECT 1");
 }
 
-module.exports = { connectDb };
+module.exports = { pool, connectDb };

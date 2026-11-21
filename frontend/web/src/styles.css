@@ -502,6 +502,432 @@ body {
   animation: modalIn 280ms cubic-bezier(0.16, 0.84, 0.44, 1);
 }
 
+.payment-modal {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #1f2022;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px 24px 22px;
+  animation: modalIn 280ms cubic-bezier(0.16, 0.84, 0.44, 1);
+}
+
+.payment-modal h2 {
+  margin: 8px 0 18px;
+}
+
+.payment-summary {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.payment-summary p {
+  margin: 7px 0;
+  color: #d4d4d8;
+  line-height: 1.5;
+}
+
+.payment-provider-note {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #244e67;
+  border-radius: 10px;
+  background: rgba(18, 83, 117, 0.16);
+  line-height: 1.5;
+}
+
+.payment-provider-note span,
+.payment-security-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.payment-modal .pay-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.payment-security-note {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.mock-payment-page {
+  min-height: 100vh;
+  padding: 28px 18px;
+  color: #172033;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(35, 115, 208, 0.1), transparent 28%),
+    #f2f5fa;
+}
+
+.mock-payment-layout {
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+.mock-payment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 20px;
+}
+
+.mock-payment-brand {
+  color: #d71920;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.mock-payment-brand span {
+  color: #334155;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.mock-secure-badge {
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 7px 12px;
+  color: #475569;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.mock-payment-disclaimer {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid #f1d59a;
+  border-radius: 9px;
+  color: #704b00;
+  background: #fff8e6;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mock-payment-card {
+  overflow: hidden;
+  border: 1px solid #e1e6ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(28, 42, 69, 0.1);
+}
+
+.mock-payment-title {
+  padding: 25px 30px 20px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.mock-payment-title h1,
+.mock-payment-error h1 {
+  margin: 0 0 8px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.mock-payment-title p:last-child,
+.mock-payment-error p {
+  margin: 0;
+  color: #64748b;
+}
+
+.mock-eyebrow {
+  margin: 0 0 8px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.mock-payment-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.mock-order-summary,
+.mock-method-panel {
+  padding: 26px 30px;
+}
+
+.mock-order-summary {
+  border-right: 1px solid #edf0f5;
+  background: #fafbfd;
+}
+
+.mock-order-summary h2,
+.mock-method-panel h2 {
+  margin: 0 0 18px;
+  color: #172033;
+  font-size: 16px;
+}
+
+.mock-order-summary dl {
+  margin: 0;
+}
+
+.mock-order-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 15px;
+  font-size: 13px;
+}
+
+.mock-order-summary dt {
+  color: #64748b;
+}
+
+.mock-order-summary dd {
+  margin: 0;
+  color: #273449;
+  font-weight: 700;
+  text-align: right;
+}
+
+.mock-reference {
+  max-width: 190px;
+  overflow-wrap: anywhere;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+
+.mock-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed #cbd5e1;
+  color: #475569;
+  font-size: 13px;
+}
+
+.mock-total strong {
+  color: #d71920;
+  font-size: 22px;
+}
+
+.mock-hold-countdown {
+  margin-top: 14px;
+  color: #9a5c00;
+  font-size: 13px;
+}
+
+.mock-hold-countdown p {
+  margin: 0;
+}
+
+.mock-method {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  color: #172033;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mock-method.selected {
+  border-color: #236fd1;
+  box-shadow: 0 0 0 2px rgba(35, 111, 209, 0.1);
+}
+
+.mock-method-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #146c43;
+  background: #e7f6ee;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.mock-method-icon.card-icon {
+  color: #235fae;
+  background: #eaf1ff;
+  font-size: 20px;
+}
+
+.mock-method > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mock-method small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.mock-radio {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #aeb9c9;
+  border-radius: 50%;
+}
+
+.mock-method.selected .mock-radio {
+  border: 5px solid #236fd1;
+}
+
+.mock-instrument {
+  min-height: 180px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: #fafbfd;
+  text-align: center;
+}
+
+.mock-instrument p {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.mock-qr {
+  position: relative;
+  width: 154px;
+  height: 154px;
+  display: grid;
+  grid-template-columns: repeat(21, 1fr);
+  grid-template-rows: repeat(21, 1fr);
+  gap: 1px;
+  padding: 5px;
+  border: 1px solid #d8dee8;
+  background: #fff;
+}
+
+.mock-qr i.dark {
+  background: #172033;
+}
+
+.mock-qr span {
+  position: absolute;
+  inset: 0;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  padding: 4px 6px;
+  border: 1px solid #d8dee8;
+  border-radius: 4px;
+  color: #d71920;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.mock-card-preview {
+  width: min(290px, 100%);
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, #1d4e89, #2879c7);
+  text-align: left;
+}
+
+.mock-card-preview span,
+.mock-card-preview small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.mock-card-preview strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+}
+
+.mock-inline-error {
+  margin: 8px 0;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.mock-pay-button,
+.mock-secondary-button {
+  width: 100%;
+  display: block;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 16px;
+  color: #fff;
+  background: #236fd1;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mock-pay-button:disabled,
+.mock-cancel-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mock-cancel-button {
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  padding: 8px;
+  color: #64748b;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mock-security-copy,
+.mock-payment-footer {
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.mock-security-copy {
+  margin: 8px 0 0;
+}
+
+.mock-payment-footer {
+  margin: 18px 0 0;
+}
+
+.mock-payment-error {
+  padding: 30px;
+}
+
+.mock-payment-error .mock-secondary-button {
+  margin-top: 20px;
+}
+
 .booking-modal h2 {
   margin-top: 8px;
   margin-bottom: 20px;
@@ -1027,6 +1453,25 @@ body {
     padding: 16px;
     max-height: 94vh;
     overflow-y: auto;
+  }
+
+  .mock-payment-page {
+    padding: 14px 10px;
+  }
+
+  .mock-payment-title,
+  .mock-order-summary,
+  .mock-method-panel {
+    padding: 20px 16px;
+  }
+
+  .mock-payment-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .mock-order-summary {
+    border-right: 0;
+    border-bottom: 1px solid #edf0f5;
   }
 
   .seat-grid {

@@ -4,12 +4,17 @@ dotenv.config();
 
 module.exports = {
   port: Number(process.env.PORT || 4003),
-  mongoUri: process.env.MONGO_URI || "mongodb://localhost:27017/cinema_booking",
+  databaseUrl:
+    process.env.DATABASE_URL ||
+    "postgresql://cinema:cinema_dev_password@localhost:5432/cinema_management",
   seatServiceBaseUrl: process.env.SEAT_SERVICE_BASE_URL || "http://localhost:4001",
   paymentServiceBaseUrl:
     process.env.PAYMENT_SERVICE_BASE_URL || "http://localhost:4004",
+  paymentProvider: process.env.PAYMENT_PROVIDER || "vnpay",
+  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "",
   jwtSecret: process.env.JWT_SECRET || "cinema-dev-secret",
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
   jwtRefreshExpiresDays: Number(process.env.JWT_REFRESH_EXPIRES_DAYS || 7),
   adminRegistrationSecret: process.env.ADMIN_REG_SECRET || "",
+  seatHoldMinutes: Number(process.env.SEAT_HOLD_MINUTES || 1),
 };

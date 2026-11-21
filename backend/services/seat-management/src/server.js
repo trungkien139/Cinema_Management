@@ -1,17 +1,20 @@
-const { connectDb } = require("./config/db");
+const { connectDb, pool } = require("./config/db");
 const { createRedisClients } = require("./config/redis");
 const env = require("./config/env");
 const { buildApp } = require("./app");
 const { releaseExpiredHolds } = require("./modules/hold/hold.service");
 
 async function start() {
-  await connectDb(env.mongoUri);
+  await connectDb();
   const redis = createRedisClients(env.redisUri);
   const { server, realtimePublisher } = buildApp({ env, redis });
 
   await realtimePublisher.init();
 
-  setInterval(async () => {
+  let expirationRunning = false;
+  const releaseExpired = async () => {
+    if (expirationRunning) return;
+    expirationRunning = true;
     try {
       await releaseExpiredHolds({
         lockTtlMs: env.lockTtlMs,
@@ -20,12 +23,28 @@ async function start() {
       });
     } catch (error) {
       console.error("releaseExpiredHolds error:", error.message);
+    } finally {
+      expirationRunning = false;
     }
-  }, 15_000);
+  };
+  await releaseExpired();
+  const expirationTimer = setInterval(releaseExpired, 1_000);
+  expirationTimer.unref();
 
   server.listen(env.port, () => {
     console.log(`seat-management running on ${env.port}`);
   });
+
+  const shutdown = async () => {
+    clearInterval(expirationTimer);
+    server.close();
+    await redis.commandClient.quit();
+    await redis.pubClient.quit();
+    await redis.subClient.quit();
+    await pool.end();
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
 }
 
 start().catch((error) => {

@@ -6,7 +6,7 @@
     "services/*"
   ],
   "scripts": {
-    "dev": "npm run dev:payment & npm run dev:seat & npm run dev:booking & wait",
+    "dev": "node scripts/dev.js",
     "dev:seat": "npm --workspace @cinema/seat-management run dev",
     "dev:pos": "npm --workspace @cinema/pos-sales run dev",
     "dev:booking": "npm --workspace @cinema/booking-order run dev",

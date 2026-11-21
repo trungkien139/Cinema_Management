@@ -1,18 +1,15 @@
 const express = require("express");
-const User = require("./user.model");
-const { registerUser, loginUser, refreshTokens, revokeRefreshToken, sanitizeUser, verifyToken } = require("./auth.service");
+const { pool } = require("../config/db");
+const { registerUser, loginUser, refreshTokens, revokeRefreshToken, verifyToken } = require("./auth.service");
 
 function createAuthRouter() {
   const router = express.Router();
 
   router.post("/register", async (req, res) => {
     try {
-      console.log("[POST /register] Request body:", req.body);
       const payload = await registerUser(req.body || {});
-      console.log("[POST /register] Success, returning:", { userId: payload.user.id, email: payload.user.email });
       res.status(201).json(payload);
     } catch (error) {
-      console.log("[POST /register] Error:", error.message, error.statusCode);
       const status = error.statusCode || 500;
       res.status(status).json({ error: error.message || "Registration failed." });
     }
@@ -44,8 +41,8 @@ function createAuthRouter() {
       const { refreshToken } = req.body || {};
       await revokeRefreshToken(refreshToken);
       res.json({ ok: true });
-    } catch (_err) {
-      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: error.message || "Logout failed." });
     }
   });
 
@@ -57,15 +54,34 @@ function createAuthRouter() {
       return res.status(401).json({ error: "Unauthorized." });
     }
 
+    let payload;
     try {
-      const payload = verifyToken(token);
-      const user = await User.findById(payload.sub);
-      if (!user) {
-        return res.status(401).json({ error: "User not found." });
-      }
-      res.json({ user: sanitizeUser(user) });
+      payload = verifyToken(token);
     } catch (_error) {
       return res.status(401).json({ error: "Invalid or expired token." });
+    }
+
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, full_name, email, phone, role, created_at, updated_at
+         FROM users WHERE id = $1`,
+        [payload.sub]
+      );
+      const row = rows[0];
+      if (!row) return res.status(401).json({ error: "User not found." });
+      return res.json({
+        user: {
+          id: row.id,
+          fullName: row.full_name,
+          email: row.email,
+          phone: row.phone,
+          role: row.role,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        },
+      });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
     }
   });
 
