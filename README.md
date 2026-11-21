@@ -1,53 +1,71 @@
 # Cinema Management
 
-Một web React phục vụ khách hàng và quản trị, dùng Node.js, PostgreSQL, Redis, Kafka và Socket.IO. Không có app hoặc POS riêng.
+## Project layout
 
-Đọc [system-review.md](system-review.md) trước khi đóng góp: phạm vi đã chốt, hợp đồng API/schema, nhật ký từng giai đoạn, kiểm thử và backlog được duy trì tại đó.
+- frontend: UI application and feature components
+- backend: microservices for cinema business flows
+- database: MongoDB and infrastructure setup
 
-## Khởi chạy bằng một lệnh (macOS/Linux)
+## Directory tree
 
-```sh
-./start-dev.sh
-```
+- frontend/web: customer + admin web app
+- backend/services/seat-management: single source of truth for seats
+- backend/services/pos-sales: sales channels (POS, app, agency)
+- backend/services/booking-order: booking lifecycle
+- backend/services/payment: payment integration layer
+- backend/services/notification: outbound notifications
+- database: docker compose and db notes
 
-Script khởi động DB/Redis/Kafka/backend bằng Docker, kiểm tra readiness rồi chạy frontend. Thiếu `database/.env` hoặc secret dev thì tự chuẩn bị; cấu hình đã có được giữ lại. Docker dùng `database/.env`, không dùng `backend/.env`. Cần Docker đang chạy, Node.js >= 22.12, npm và curl.
+## Quick start
 
-Web mặc định: `http://localhost:5173`; nếu bận, script tự chọn cổng trống trong 5173–5192 và in URL thực tế. Chỉ định cổng cố định bằng `WEB_PORT=5174 ./start-dev.sh`. `Ctrl+C` dừng frontend; dừng DB/backend bằng `docker compose -f database/docker-compose.yml stop` (giữ dữ liệu). Xem thêm `./start-dev.sh --help`.
+1. Configure the shared database and cache:
+   - Copy `backend/.env.shared.example` to `.env` in `auth`, `catalog`, `booking-order`, and `seat-management`.
+   - Replace the placeholders with the team's MongoDB Atlas and Redis Cloud credentials. All services use the database `cinema_management`.
+   - Never commit `.env` files or real credentials.
+2. Install backend dependencies:
+   - `cd backend`
+   - `npm install`
 
-## Khởi chạy thủ công
+3. Install frontend dependencies:
+   - `cd ../frontend/web`
+   - `npm install`
 
-Cần Docker Compose và Node.js phù hợp Vite 7 (CI/Docker dùng Node 22).
+## Run services
 
-1. Tạo `database/.env` từ [mẫu](database/.env.example) nếu chưa có. Điền `INTERNAL_SERVICE_SECRET`, `ADMIN_REG_SECRET`; cấu hình SMTP nếu cần gửi mail.
-2. Từ thư mục gốc: `docker compose -f database/docker-compose.yml up -d --build`.
-3. Trong `frontend/web`: `npm ci`, sau đó `npm run dev`. Mở `http://localhost:5173`.
+From `backend` folder:
 
-Backend tự migrate trước khi khởi động. Không chạy Node backend cùng lúc Compose backend trên cùng cổng. Chạy bằng Node và cấu hình database cũ: xem [tài liệu bàn giao](system-review.md#5-schema-và-cách-khởi-chạy).
+- `npm run dev`
 
-PostgreSQL được publish ở `127.0.0.1:55432` để tránh cổng 5432 đang được ứng dụng khác dùng. Đổi bằng `POSTGRES_PORT` trong `database/.env`; kết nối nội bộ Docker vẫn là `postgres:5432`. Nếu dùng volume cũ, cấu hình `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` và `DOCKER_DATABASE_URL` phải khớp tài khoản đã tồn tại trong volume; thay env không tự đổi user/password của DB cũ.
+- `npm run dev:seat`
+- `npm run dev:pos`
+- `npm run dev:booking`
+- `npm run dev:payment`
+- `npm run dev:notification`
 
-## Các thành phần
+From `frontend/web` folder:
 
-| Thành phần    | Cổng                                    | Vai trò                                                  |
-| --------------- | ---------------------------------------- | --------------------------------------------------------- |
-| frontend/web    | 5173                                     | Khách/admin, checkout mock, kiểm vé, báo cáo         |
-| booking-order   | 4003                                     | Auth chuẩn, booking, hủy/refund, outbox, recovery/admin |
-| seat-management | 4001                                     | Nguồn trạng thái ghế, lock/confirm nhóm/realtime     |
-| payment         | 4004                                     | Payment persistent, mock/VNPay, callback/refund           |
-| catalog         | 4006                                     | Phim/suất/phòng/layout và cache                        |
-| notification    | 4005, không publish ra host mặc định | Consumer Kafka, lịch sử và gửi SMTP                   |
+- `npm run dev`
 
-Các service hiện dùng chung PostgreSQL. API ghi ghế và callback nội bộ cần secret; frontend không được chứa secret. Chế độ mock không thu tiền; mã tích hợp VNPay cần nghiệm thu merchant riêng.
+## Implemented architecture
 
-## Kiểm thử
+- Authentication is provided by the booking-order service with `/api/auth/register` and `/api/auth/login` routes.
+- User accounts are stored in MongoDB `users` collection with password hash values.
+- Seat Management Service is the central source of truth for seat state
+- POS/Sales Service is a separate entry service for counters/agencies/apps
+- Hold seat flow includes:
+  - distributed lock in Redis
+  - optimistic locking with `version` field in MongoDB
+  - hold TTL with `expiresAt`
+  - periodic expired-hold release
+- Realtime seat updates are broadcast through Socket.IO + Redis pub/sub
+- Booking flow does payment then confirms held seat
 
-- Frontend: `npm run lint`, `npm test`, `npm run build` trong `frontend/web`.
-- Integration, browser, Docker smoke và CI: hướng dẫn tái hiện trong [system-review.md](system-review.md#6-kiểm-thử-và-bằng-chứng).
-- Schema canonical: [database/schema.sql](database/schema.sql); không xóa volume ứng dụng để chữa migration.
+## Environment files
 
-## ADMIN
+Each service has `.env.example`:
 
-Hệ thống đang chạy với quyền Admin trên tài khoản:
-
-- Tài khoản: admin
-- Mật khẩu: 1
+- `backend/services/seat-management/.env.example`
+- `backend/services/pos-sales/.env.example`
+- `backend/services/booking-order/.env.example`
+- `backend/services/payment/.env.example`
+- `backend/services/notification/.env.example`

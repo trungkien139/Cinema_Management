@@ -8,3 +8,4 @@ frontend/web/test-results/
 frontend/web/playwright-report/
 
 database/backups/
+frontend/web/dist/
