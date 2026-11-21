@@ -4,6 +4,7 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
     "dev": "node src/server.js"
   },
   "dependencies": {
@@ -12,6 +13,6 @@
     "dotenv": "^16.6.1",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.18.0"
+    "pg": "^8.13.1"
   }
 }

@@ -1,13 +1,13 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const env = require("./config/env");
+const { connectDb } = require("./config/db");
 const { createCatalogRouter } = require("./modules/catalog/catalog.controller");
 const { seedCatalog } = require("./modules/catalog/catalog.seed");
 const { seedShowtimes } = require("./modules/catalog/showtime.seed");
 
 async function start() {
-  await mongoose.connect(env.mongoUri);
+  await connectDb(env.databaseUrl);
   await seedCatalog();
   await seedShowtimes();
 

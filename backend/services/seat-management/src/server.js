@@ -5,11 +5,13 @@ const { buildApp } = require("./app");
 const { releaseExpiredHolds } = require("./modules/hold/hold.service");
 
 async function start() {
-  await connectDb(env.mongoUri);
+  await connectDb(env.databaseUrl);
   const redis = createRedisClients(env.redisUri);
   const { server, realtimePublisher } = buildApp({ env, redis });
 
-  await realtimePublisher.init();
+  realtimePublisher.init().catch((err) => {
+    console.warn("realtimePublisher init warning:", err.message);
+  });
 
   setInterval(async () => {
     try {

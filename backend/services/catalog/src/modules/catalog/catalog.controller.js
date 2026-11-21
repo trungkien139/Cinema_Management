@@ -8,19 +8,17 @@ function createCatalogRouter(env) {
   const router = express.Router();
 
   router.get("/movies", async (_req, res) => {
-    const items = await Movie.find({ active: true }).sort({ createdAt: 1 }).lean();
+    const items = await Movie.findActive();
     res.json({ items });
   });
 
   router.get("/events", async (_req, res) => {
-    const items = await Event.find({ active: true }).sort({ createdAt: 1 }).lean();
+    const items = await Event.findActive();
     res.json({ items });
   });
 
   router.get("/showtimes", async (req, res) => {
-    const filter = { active: true };
-    if (req.query.movieId) filter.movieId = req.query.movieId;
-    const items = await Showtime.find(filter).sort({ startsAt: 1 }).lean();
+    const items = await Showtime.findActive({ movieId: req.query.movieId });
     res.json({ items });
   });
 
@@ -39,32 +37,30 @@ function createCatalogRouter(env) {
   });
 
   router.patch("/admin/movies/:movieId", admin, async (req, res) => {
-    const movie = await Movie.findOneAndUpdate(
-      { movieId: req.params.movieId },
-      { $set: req.body },
-      { new: true, runValidators: true }
-    );
-    if (!movie) return res.status(404).json({ error: "MOVIE_NOT_FOUND" });
-    return res.json(movie);
+    try {
+      const movie = await Movie.updateByMovieId(req.params.movieId, req.body || {});
+      if (!movie) return res.status(404).json({ error: "MOVIE_NOT_FOUND" });
+      return res.json(movie);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
   });
 
   router.delete("/admin/movies/:movieId", admin, async (req, res) => {
-    const movie = await Movie.findOneAndUpdate(
-      { movieId: req.params.movieId },
-      { active: false },
-      { new: true }
-    );
+    const movie = await Movie.updateByMovieId(req.params.movieId, { active: false });
     if (!movie) return res.status(404).json({ error: "MOVIE_NOT_FOUND" });
     return res.json(movie);
   });
 
   router.post("/admin/showtimes", admin, async (req, res) => {
     try {
-      const movie = await Movie.findOne({ movieId: req.body.movieId, active: true }).lean();
+      const movie = await Movie.findOneActive(req.body.movieId);
       if (!movie) return res.status(404).json({ error: "MOVIE_NOT_FOUND" });
 
       const showtime = await Showtime.create({
         ...req.body,
+        showtimeId: req.body.showtimeId || crypto.randomUUID(),
+        showtimeKey: req.body.showtimeKey || movie.showtimeKey,
         movieTitle: movie.title,
       });
       return res.status(201).json(showtime);
@@ -74,21 +70,22 @@ function createCatalogRouter(env) {
   });
 
   router.patch("/admin/showtimes/:showtimeId", admin, async (req, res) => {
-    const showtime = await Showtime.findOneAndUpdate(
-      { showtimeId: req.params.showtimeId },
-      { $set: req.body },
-      { new: true, runValidators: true }
-    );
-    if (!showtime) return res.status(404).json({ error: "SHOWTIME_NOT_FOUND" });
-    return res.json(showtime);
+    try {
+      const showtime = await Showtime.updateByShowtimeId(
+        req.params.showtimeId,
+        req.body || {}
+      );
+      if (!showtime) return res.status(404).json({ error: "SHOWTIME_NOT_FOUND" });
+      return res.json(showtime);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
   });
 
   router.delete("/admin/showtimes/:showtimeId", admin, async (req, res) => {
-    const showtime = await Showtime.findOneAndUpdate(
-      { showtimeId: req.params.showtimeId },
-      { active: false },
-      { new: true }
-    );
+    const showtime = await Showtime.updateByShowtimeId(req.params.showtimeId, {
+      active: false,
+    });
     if (!showtime) return res.status(404).json({ error: "SHOWTIME_NOT_FOUND" });
     return res.json(showtime);
   });

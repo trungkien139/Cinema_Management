@@ -11,7 +11,7 @@ function createSeatRouter(ctx) {
   const router = express.Router();
 
   router.get("/:showtimeId", async (req, res) => {
-    const seats = await ctx.Seat.find({ showtimeId: req.params.showtimeId }).lean();
+    const seats = await ctx.Seat.findByShowtime(req.params.showtimeId);
     res.json({ items: seats });
   });
 

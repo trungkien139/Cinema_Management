@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const Hold = require("./hold.model");
+const Seat = require("../seat/seat.model");
 const {
   findOrCreateSeat,
   updateSeatWithVersion,
@@ -117,8 +118,16 @@ async function confirmHeldSeat({
   redisClient,
   realtimePublisher,
 }) {
-  const hold = await Hold.findOne({ holdId, userId, status: "ACTIVE" });
+  const hold = await Hold.findByHoldAndUser(holdId, userId, ["ACTIVE", "CONFIRMED"]);
   if (!hold) throw new Error("HOLD_NOT_FOUND");
+  if (hold.status === "CONFIRMED") {
+    return {
+      holdId,
+      showtimeId: hold.showtimeId,
+      seatId: hold.seatId,
+      status: "BOOKED",
+    };
+  }
   if (hold.expiresAt < new Date()) throw new Error("HOLD_EXPIRED");
 
   const key = lockKey(hold.showtimeId, hold.seatId);
@@ -143,8 +152,7 @@ async function confirmHeldSeat({
 
     if (!updated) throw new Error("SEAT_RACE_CONDITION");
 
-    hold.status = "CONFIRMED";
-    await hold.save();
+    await Hold.updateStatus(holdId, "CONFIRMED");
 
     const payload = {
       action: "BOOKED",
@@ -173,11 +181,7 @@ async function releaseHeldSeat({
   redisClient,
   realtimePublisher,
 }) {
-  const hold = await Hold.findOne({
-    holdId,
-    userId,
-    status: { $in: ["ACTIVE", "CONFIRMED"] },
-  });
+  const hold = await Hold.findByHoldAndUser(holdId, userId, ["ACTIVE", "CONFIRMED"]);
   if (!hold) throw new Error("HOLD_NOT_FOUND");
 
   const key = lockKey(hold.showtimeId, hold.seatId);
@@ -208,8 +212,7 @@ async function releaseHeldSeat({
 
     if (!updated) throw new Error("SEAT_RACE_CONDITION");
 
-    hold.status = "RELEASED";
-    await hold.save();
+    await Hold.updateStatus(holdId, "RELEASED");
     await realtimePublisher.broadcast({
       action: "RELEASED",
       showtimeId: hold.showtimeId,
@@ -263,10 +266,7 @@ async function releaseBookedSeat({
 }
 
 async function releaseExpiredHolds({ lockTtlMs, redisClient, realtimePublisher }) {
-  const expiredHolds = await Hold.find({
-    status: "ACTIVE",
-    expiresAt: { $lte: new Date() },
-  }).limit(100);
+  const expiredHolds = await Hold.findExpiredActive(100);
 
   for (const hold of expiredHolds) {
     const key = lockKey(hold.showtimeId, hold.seatId);
@@ -299,8 +299,40 @@ async function releaseExpiredHolds({ lockTtlMs, redisClient, realtimePublisher }
         }
       }
 
-      hold.status = "EXPIRED";
-      await hold.save();
+      await Hold.updateStatus(hold.holdId, "EXPIRED");
+    } finally {
+      await releaseLock(redisClient, key, value);
+    }
+  }
+
+  const expiredSeats = await Seat.findExpiredHeld(100);
+
+  for (const seat of expiredSeats) {
+    const key = lockKey(seat.showtimeId, seat.seatId);
+    const value = buildLockValue();
+    const locked = await acquireLock(redisClient, key, value, lockTtlMs);
+    if (!locked) continue;
+
+    try {
+      const updated = await updateSeatWithVersion({
+        showtimeId: seat.showtimeId,
+        seatId: seat.seatId,
+        expectedVersion: seat.version,
+        patch: {
+          status: "AVAILABLE",
+          holdId: null,
+          heldBy: null,
+          holdExpiresAt: null,
+        },
+      });
+      if (updated) {
+        await realtimePublisher.broadcast({
+          action: "RELEASED",
+          showtimeId: seat.showtimeId,
+          seatId: seat.seatId,
+          status: "AVAILABLE",
+        });
+      }
     } finally {
       await releaseLock(redisClient, key, value);
     }
