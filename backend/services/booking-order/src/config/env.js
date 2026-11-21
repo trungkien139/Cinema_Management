@@ -2,10 +2,16 @@ const dotenv = require("dotenv");
 const path = require("path");
 
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../../../../.env") });
 
 module.exports = {
   port: Number(process.env.PORT || 4003),
-  mongoUri: process.env.MONGO_URI || "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/cinema_management",
+  databaseUrl:
+    process.env.DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/cinema_management",
+  kafkaBrokers: (process.env.KAFKA_BROKERS || "127.0.0.1:9092")
+    .split(",")
+    .map((b) => b.trim())
+    .filter(Boolean),
   seatServiceBaseUrl: process.env.SEAT_SERVICE_BASE_URL || "http://localhost:4001",
   paymentServiceBaseUrl:
     process.env.PAYMENT_SERVICE_BASE_URL || "http://localhost:4004",

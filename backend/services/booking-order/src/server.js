@@ -1,12 +1,14 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const env = require("./config/env");
+const { connectDb } = require("./config/db");
+const { initNotificationProducer } = require("./config/kafka");
 const { createBookingRouter } = require("./modules/booking/booking.controller");
 const { createAuthRouter } = require("./modules/auth.controller");
 
 async function start() {
-  await mongoose.connect(env.mongoUri);
+  await connectDb(env.databaseUrl);
+  initNotificationProducer(env.kafkaBrokers);
 
   const app = express();
   app.use(cors());

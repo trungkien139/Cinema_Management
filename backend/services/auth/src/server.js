@@ -1,12 +1,12 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const env = require("./config/env");
+const { connectDb } = require("./config/db");
 const { createAuthRouter } = require("./modules/auth/auth.controller");
 const { ensureAdmin } = require("./modules/auth/auth.service");
 
 async function start() {
-  await mongoose.connect(env.mongoUri);
+  await connectDb(env.databaseUrl);
   await ensureAdmin(env);
 
   const app = express();

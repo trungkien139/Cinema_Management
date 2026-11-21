@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const axios = require("axios");
 const Booking = require("./booking.model");
+const { publishNotification } = require("../../config/kafka");
 
 function buildIdempotencyKey({ bookingId, seatId, userId }) {
   return `${bookingId}-${seatId}-${userId}-${crypto.randomUUID()}`;
@@ -96,13 +97,6 @@ async function payBooking({ env, bookingId, userId, paymentMethod }) {
   }
 
   try {
-    for (const holdId of booking.holdIds) {
-      await axios.post(`${env.seatServiceBaseUrl}/api/seats/confirm`, {
-        holdId,
-        userId,
-      });
-    }
-
     const payment = await axios.post(`${env.paymentServiceBaseUrl}/api/payments/charge`, {
       bookingId,
       amount: booking.totalAmount,
@@ -110,28 +104,56 @@ async function payBooking({ env, bookingId, userId, paymentMethod }) {
       paymentMethod,
     });
 
-    booking.bookingStatus = "BOOKED";
-    booking.paymentStatus = "PAID";
-    booking.paymentRef = payment.data.paymentRef;
-    booking.paymentMethod = payment.data.paymentMethod;
-    await booking.save();
+    for (const holdId of booking.holdIds) {
+      await axios.post(`${env.seatServiceBaseUrl}/api/seats/confirm`, {
+        holdId,
+        userId,
+      });
+    }
 
-    return booking;
+    const updated = await Booking.update(bookingId, {
+      bookingStatus: "BOOKED",
+      paymentStatus: "PAID",
+      paymentRef: payment.data.paymentRef,
+      paymentMethod: payment.data.paymentMethod,
+    });
+
+    publishNotification({
+      event: "BOOKING_PAID",
+      channel: "EMAIL",
+      to: userId,
+      bookingId: updated.bookingId,
+      movieTitle: updated.movieTitle,
+      showtimeId: updated.showtimeId,
+      showtimeLabel: updated.showtimeLabel,
+      seatIds: updated.seatIds,
+      totalAmount: updated.totalAmount,
+      paymentRef: updated.paymentRef,
+      title: `Booking Confirmed: ${updated.movieTitle}`,
+      content: `Seats ${updated.seatIds.join(", ")} for ${updated.movieTitle} (${updated.showtimeLabel}) have been booked.`,
+    }).catch(() => {});
+
+    return updated;
   } catch (error) {
-    booking.bookingStatus = "FAILED";
-    await booking.save();
+    await Booking.update(bookingId, { bookingStatus: "FAILED" });
     throw error;
   }
 }
 
 async function listBookings({ userId }) {
-  return Booking.find({ userId }).sort({ createdAt: -1 }).lean();
+  return Booking.findByUser(userId);
 }
 
 async function cancelBooking({ env, bookingId, userId }) {
   const booking = await Booking.findOne({ bookingId, userId });
   if (!booking) throw new Error("BOOKING_NOT_FOUND");
   if (booking.bookingStatus === "CANCELLED") return booking;
+
+  const patch = {
+    bookingStatus: "CANCELLED",
+    holdIds: [],
+    holdExpiresAt: null,
+  };
 
   if (booking.paymentStatus === "PAID") {
     if (!booking.paymentRef) throw new Error("PAYMENT_REFERENCE_MISSING");
@@ -140,48 +162,49 @@ async function cancelBooking({ env, bookingId, userId }) {
       paymentRef: booking.paymentRef,
       amount: booking.totalAmount,
     });
-    booking.paymentStatus = "REFUNDED";
-    booking.refundRef = refund.data.refundRef;
-    booking.refundedAt = refund.data.refundedAt;
+    patch.paymentStatus = "REFUNDED";
+    patch.refundRef = refund.data.refundRef;
+    patch.refundedAt = refund.data.refundedAt;
   }
 
-  if (booking.paymentStatus === "REFUNDED") {
-    await Promise.all(booking.seatIds.map((seatId) =>
-      axios.post(`${env.seatServiceBaseUrl}/api/seats/release-booked`, {
-        showtimeId: booking.showtimeId,
-        seatId,
-        userId,
-      }),
-    ));
+  if (patch.paymentStatus === "REFUNDED") {
+    await Promise.all(
+      booking.seatIds.map((seatId) =>
+        axios.post(`${env.seatServiceBaseUrl}/api/seats/release-booked`, {
+          showtimeId: booking.showtimeId,
+          seatId,
+          userId,
+        })
+      )
+    );
   } else {
-    await Promise.all(booking.holdIds.map((holdId) =>
-      axios.post(`${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }),
-    ));
+    await Promise.all(
+      booking.holdIds.map((holdId) =>
+        axios.post(`${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId })
+      )
+    );
   }
-  booking.bookingStatus = "CANCELLED";
-  booking.holdIds = [];
-  booking.holdExpiresAt = null;
-  await booking.save();
-  return booking;
+
+  const updated = await Booking.update(bookingId, patch);
+
+  publishNotification({
+    event: "BOOKING_CANCELLED",
+    channel: "EMAIL",
+    to: userId,
+    bookingId: updated.bookingId,
+    movieTitle: updated.movieTitle,
+    showtimeId: updated.showtimeId,
+    seatIds: updated.seatIds,
+    refundRef: updated.refundRef,
+    title: `Booking Cancelled: ${updated.movieTitle}`,
+    content: `Booking ${updated.bookingId} for ${updated.movieTitle} has been cancelled.`,
+  }).catch(() => {});
+
+  return updated;
 }
 
 async function getAdminStats() {
-  const [summary] = await Booking.aggregate([
-    {
-      $group: {
-        _id: null,
-        totalBookings: { $sum: 1 },
-        paidBookings: {
-          $sum: { $cond: [{ $eq: ["$paymentStatus", "PAID"] }, 1, 0] },
-        },
-        revenue: {
-          $sum: { $cond: [{ $eq: ["$paymentStatus", "PAID"] }, "$totalAmount", 0] },
-        },
-      },
-    },
-  ]);
-
-  return summary || { totalBookings: 0, paidBookings: 0, revenue: 0 };
+  return Booking.getAdminStats();
 }
 
 module.exports = { createBooking, payBooking, listBookings, cancelBooking, getAdminStats };

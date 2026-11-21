@@ -4,7 +4,7 @@
 
 - frontend: UI application and feature components
 - backend: microservices for cinema business flows
-- database: MongoDB and infrastructure setup
+- database: PostgreSQL, Redis, and Apache Kafka infrastructure setup
 
 ## Directory tree
 
@@ -18,10 +18,10 @@
 
 ## Quick start
 
-1. Configure the shared database and cache:
-   - Copy `backend/.env.shared.example` to `.env` in `auth`, `catalog`, `booking-order`, and `seat-management`.
-   - Replace the placeholders with the team's MongoDB Atlas and Redis Cloud credentials. All services use the database `cinema_management`.
-   - Never commit `.env` files or real credentials.
+1. Start database, cache, and message broker:
+   - `cd database && docker compose up -d`
+   - Copy `backend/.env.shared.example` to `.env` in `auth`, `catalog`, `booking-order`, `seat-management`, and `notification`.
+   - All services use the PostgreSQL database `cinema_management` (`5432`), Redis (`6379`), and Apache Kafka (`9092`).
 2. Install backend dependencies:
    - `cd backend`
    - `npm install`
@@ -49,16 +49,16 @@ From `frontend/web` folder:
 ## Implemented architecture
 
 - Authentication is provided by the booking-order service with `/api/auth/register` and `/api/auth/login` routes.
-- User accounts are stored in MongoDB `users` collection with password hash values.
+- User accounts are stored in PostgreSQL `users` table with password hash values.
 - Seat Management Service is the central source of truth for seat state
 - POS/Sales Service is a separate entry service for counters/agencies/apps
 - Hold seat flow includes:
   - distributed lock in Redis
-  - optimistic locking with `version` field in MongoDB
-  - hold TTL with `expiresAt`
+  - optimistic locking with `version` column in PostgreSQL
+  - hold TTL with `expires_at`
   - periodic expired-hold release
-- Realtime seat updates are broadcast through Socket.IO + Redis pub/sub
-- Booking flow does payment then confirms held seat
+- Realtime seat updates are broadcast through Socket.IO + Redis pub/sub (`seat.events`)
+- Booking flow does payment, confirms held seats, and publishes async events to Apache Kafka (`cinema.notifications`) consumed by the Notification Service
 
 ## Environment files
 

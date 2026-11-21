@@ -1,23 +1,21 @@
-const mongoose = require("mongoose");
+const { query, mapSeatRow } = require("../../config/db");
 
-const SeatSchema = new mongoose.Schema(
-  {
-    showtimeId: { type: String, required: true, index: true },
-    seatId: { type: String, required: true },
-    status: {
-      type: String,
-      enum: ["AVAILABLE", "HELD", "BOOKED"],
-      default: "AVAILABLE",
-      index: true,
-    },
-    holdId: { type: String, default: null },
-    heldBy: { type: String, default: null },
-    holdExpiresAt: { type: Date, default: null, index: true },
-    version: { type: Number, default: 0 },
+const Seat = {
+  async findByShowtime(showtimeId) {
+    const res = await query(
+      "SELECT * FROM seats WHERE showtime_id = $1 ORDER BY seat_id ASC",
+      [showtimeId]
+    );
+    return res.rows.map(mapSeatRow);
   },
-  { timestamps: true }
-);
 
-SeatSchema.index({ showtimeId: 1, seatId: 1 }, { unique: true });
+  async findExpiredHeld(limit = 100) {
+    const res = await query(
+      "SELECT * FROM seats WHERE status = 'HELD' AND hold_expires_at IS NOT NULL AND hold_expires_at <= NOW() LIMIT $1",
+      [limit]
+    );
+    return res.rows.map(mapSeatRow);
+  },
+};
 
-module.exports = mongoose.model("Seat", SeatSchema);
+module.exports = Seat;

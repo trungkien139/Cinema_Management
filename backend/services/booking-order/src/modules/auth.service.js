@@ -22,7 +22,7 @@ function normalizeEmail(email) {
 
 function sanitizeUser(user) {
   return {
-    id: user._id.toString(),
+    id: String(user.id || user._id),
     fullName: user.fullName,
     email: user.email,
     phone: user.phone,
@@ -37,7 +37,7 @@ function sanitizeUser(user) {
 function createAccessToken(user) {
   return jwt.sign(
     {
-      sub: user._id.toString(),
+      sub: String(user.id || user._id),
       email: user.email,
       role: user.role,
     },
@@ -51,7 +51,6 @@ function sha256(input) {
 }
 
 function buildRefreshTokenString() {
-  // random UUID + random bytes for extra entropy
   return crypto.randomUUID() + "." + crypto.randomBytes(32).toString("hex");
 }
 
@@ -81,7 +80,7 @@ async function revokeRefreshToken(token) {
 
 async function registerUser({ fullName, email, phone, password, adminSecret }) {
   console.log("[registerUser] Received payload:", { fullName, email, phone, adminSecret });
-  
+
   if (!fullName || !email || !password) {
     const error = new Error("Full name, email and password are required.");
     error.statusCode = 400;
@@ -107,7 +106,7 @@ async function registerUser({ fullName, email, phone, password, adminSecret }) {
 
   console.log("[registerUser] Creating user with email:", normalizedEmail);
   const passwordHash = await bcrypt.hash(trimmedPassword, 12);
-  
+
   let role = "CUSTOMER";
   if (adminSecret && adminSecret === env.adminRegistrationSecret && env.adminRegistrationSecret) {
     role = "ADMIN";
@@ -121,9 +120,9 @@ async function registerUser({ fullName, email, phone, password, adminSecret }) {
     role,
   });
 
-  console.log("[registerUser] User created:", user._id, role);
+  console.log("[registerUser] User created:", user.id, role);
 
-  const { token: refreshToken } = await createRefreshTokenRecord(user._id.toString());
+  const { token: refreshToken } = await createRefreshTokenRecord(String(user.id));
 
   return {
     user: sanitizeUser(user),
@@ -155,7 +154,7 @@ async function loginUser({ email, password }) {
     throw error;
   }
 
-  const { token: refreshToken } = await createRefreshTokenRecord(user._id.toString());
+  const { token: refreshToken } = await createRefreshTokenRecord(String(user.id));
 
   return {
     user: sanitizeUser(user),
@@ -165,19 +164,12 @@ async function loginUser({ email, password }) {
 }
 
 async function listCustomers() {
-  return User.find({ role: "CUSTOMER" })
-    .select("-passwordHash -passwordResetTokenHash -passwordResetExpiresAt")
-    .sort({ createdAt: -1 })
-    .lean()
-    .then((users) => users.map((user) => sanitizeUser(user)));
+  const users = await User.findCustomers();
+  return users.map((user) => sanitizeUser(user));
 }
 
 async function setCustomerStatus({ userId, active }) {
-  const user = await User.findOneAndUpdate(
-    { _id: userId, role: "CUSTOMER" },
-    { active: Boolean(active) },
-    { new: true },
-  );
+  const user = await User.setCustomerStatus(userId, Boolean(active));
   if (!user) {
     const error = new Error("CUSTOMER_NOT_FOUND");
     error.statusCode = 404;
@@ -219,9 +211,9 @@ async function changePassword({ userId, currentPassword, newPassword }) {
     throw error;
   }
 
-  user.passwordHash = await bcrypt.hash(trimmedPassword, 12);
-  await user.save();
-  return { user: sanitizeUser(user), accessToken: createAccessToken(user) };
+  const passwordHash = await bcrypt.hash(trimmedPassword, 12);
+  const updated = await User.updatePassword(userId, passwordHash);
+  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated) };
 }
 
 async function updateAvatar({ userId, avatarUrl }) {
@@ -236,7 +228,7 @@ async function updateAvatar({ userId, avatarUrl }) {
     throw error;
   }
 
-  const user = await User.findByIdAndUpdate(userId, { avatarUrl }, { new: true });
+  const user = await User.updateAvatar(userId, avatarUrl);
   if (!user) {
     const error = new Error("User not found.");
     error.statusCode = 404;
@@ -259,11 +251,10 @@ async function updateProfile({ userId, fullName, phone }) {
     throw error;
   }
 
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { fullName: normalizedName, phone: normalizedPhone },
-    { new: true, runValidators: true },
-  );
+  const user = await User.updateProfile(userId, {
+    fullName: normalizedName,
+    phone: normalizedPhone,
+  });
   if (!user) {
     const error = new Error("User not found.");
     error.statusCode = 404;
@@ -277,9 +268,10 @@ async function requestPasswordReset(email) {
   if (!user) return { message: "If the email exists, a reset code has been created." };
 
   const resetToken = crypto.randomBytes(24).toString("hex");
-  user.passwordResetTokenHash = sha256(resetToken);
-  user.passwordResetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
-  await user.save();
+  const tokenHash = sha256(resetToken);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+  await User.setResetToken(user.id, tokenHash, expiresAt);
+
   await createMailTransport().sendMail({
     from: env.smtpFrom,
     to: user.email,
@@ -301,7 +293,7 @@ async function resetPassword({ resetToken, newPassword }) {
 
   const user = await User.findOne({
     passwordResetTokenHash: sha256(resetToken),
-    passwordResetExpiresAt: { $gt: new Date() },
+    validResetExpiry: true,
   });
   if (!user) {
     const error = new Error("Reset code is invalid or expired.");
@@ -309,16 +301,13 @@ async function resetPassword({ resetToken, newPassword }) {
     throw error;
   }
 
-  user.passwordHash = await bcrypt.hash(trimmedPassword, 12);
-  user.passwordResetTokenHash = "";
-  user.passwordResetExpiresAt = null;
-  await user.save();
-  return { user: sanitizeUser(user), accessToken: createAccessToken(user) };
+  const passwordHash = await bcrypt.hash(trimmedPassword, 12);
+  const updated = await User.updatePassword(user.id, passwordHash);
+  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated) };
 }
 
 async function refreshTokens({ refreshToken }) {
   const record = await verifyRefreshToken(refreshToken);
-  // rotate: revoke old and create new
   await RefreshToken.findByIdAndUpdate(record._id, { revoked: true });
   const newRec = await createRefreshTokenRecord(record.userId);
 
