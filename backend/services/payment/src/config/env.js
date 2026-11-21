@@ -8,7 +8,7 @@ module.exports = {
   port: Number(process.env.PORT || 4004),
   databaseUrl:
     process.env.DATABASE_URL ||
-    "postgresql://cinema:cinema_dev_password@localhost:55432/cinema_management",
+    "postgresql://postgres:postgres@127.0.0.1:55432/cinema_management",
   vnPayTmnCode: process.env.VNPAY_TMN_CODE || "",
   vnPayHashSecret: process.env.VNPAY_HASH_SECRET || "",
   vnPayPaymentUrl:
