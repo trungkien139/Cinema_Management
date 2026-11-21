@@ -1,6 +1,6 @@
 const { execSync } = require("child_process");
 
-const PORTS = [4001, 4002, 4003, 4004, 4005, 4006, 4007];
+const PORTS = [4001, 4003, 4004, 4005, 4006];
 
 for (const port of PORTS) {
   try {

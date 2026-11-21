@@ -3,3 +3,8 @@ node_modules
 .DS_Store
 coverage
 *.log
+
+frontend/web/test-results/
+frontend/web/playwright-report/
+
+database/backups/

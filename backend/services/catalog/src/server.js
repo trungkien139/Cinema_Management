@@ -11,6 +11,7 @@ async function start() {
   await seedCatalog();
   await seedShowtimes();
 
+  env.catalogCache = require('./modules/catalog/cache').createCatalogCache(env.redisUri, require('./config/db'));
   const app = express();
   app.use(cors());
   app.use(express.json());

@@ -1,18 +1,8 @@
 const { Movie, Event } = require("./catalog.model");
 
-const movies = [
-  ["movie-1", "Maa", "Fantasy/Horror/Thriller", "7.2 - 2.7K votes", "/assets/posters/maa.svg", "maa-2026-08-19"],
-  ["movie-2", "Kannappa", "Action/Drama/Fantasy", "7.3 - 10.7K votes", "/assets/posters/kannappa.svg", "kannappa-2026-08-19"],
-  ["movie-3", "Mission: Impossible", "Action/Adventure/Thriller", "8.6 - 84.1K votes", "/assets/posters/mission.svg", "mi-2026-08-19"],
-  ["movie-4", "F1: The Movie", "Action/Drama/Sports", "9.5 - 6.8K votes", "/assets/posters/f1.svg", "f1-2026-08-19"],
-  ["movie-5", "Ballerina", "Action/Thriller", "8.7 - 15.2K votes", "/assets/posters/ballerina.svg", "ballerina-2026-08-19"],
-].map(([movieId, title, genre, rating, poster, showtimeKey]) => ({
-  movieId,
-  title,
-  genre,
-  rating,
-  poster,
-  showtimeKey,
+// Preserve the original customer catalog; IDs are namespaced to avoid the legacy five-row demo catalog.
+const movies = require('./catalog.defaults.json').map((movie,index)=>({
+  ...movie, movieId:`web-${movie.id}`, displayOrder:index+1,
 }));
 
 const events = [

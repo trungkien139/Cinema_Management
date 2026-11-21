@@ -144,7 +144,7 @@ export function ProfilePage({ user, onUserUpdated, onNavigateTickets }) {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      setAuthSession(response.data.user, response.data.accessToken);
+      setAuthSession(response.data.user, response.data.accessToken, response.data.refreshToken);
       setProfile(response.data.user);
       onUserUpdated?.(response.data.user);
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });

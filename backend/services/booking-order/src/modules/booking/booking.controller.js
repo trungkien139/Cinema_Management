@@ -1,10 +1,56 @@
+const { safeEqual } = require("../../../../../shared/security");
 const express = require("express");
-const { createBooking, payBooking, listBookings, cancelBooking, getAdminStats } = require("./booking.service");
 const { requireAuth, requireAdmin } = require("../../middleware/auth");
+const {
+  cancelBooking,
+  getAdminStats,
+  completeBookingPayment,
+  createBooking,
+  getBookingStatus,
+  payBooking,
+  recordPaymentOutcome,
+  listBookings,
+  simulateBookingPayment,
+} = require("./booking.service");
+
 
 function createBookingRouter(env) {
   const router = express.Router();
+
+  router.post("/internal/payment-confirm", async (req, res) => {
+    if (
+      !env.internalServiceSecret ||
+      !safeEqual(req.get("X-Internal-Service-Secret"), env.internalServiceSecret)
+    ) {
+      return res.status(401).json({ error: "UNAUTHORIZED" });
+    }
+    try {
+      const result = await completeBookingPayment({ ...(req.body || {}), env });
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
+  router.post("/internal/payment-outcome", async (req, res) => {
+    if (
+      !env.internalServiceSecret ||
+      !safeEqual(req.get("X-Internal-Service-Secret"), env.internalServiceSecret)
+    ) {
+      return res.status(401).json({ error: "UNAUTHORIZED" });
+    }
+    try {
+      const result = await recordPaymentOutcome(req.body || {});
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
   router.use(requireAuth(env));
+
+  router.use("/admin", requireAdmin(env), require("./operations.controller").createOperationsRouter());
+  router.use("/admin/review", requireAdmin(env), require("./review.controller").createReviewRouter(env));
 
   router.post("/create", async (req, res) => {
     try {
@@ -16,12 +62,12 @@ function createBookingRouter(env) {
         showMonth,
         showYear,
         seatIds,
-        seatPrice,
       } = req.body;
 
       const result = await createBooking({
         env,
         userId: req.user.sub,
+        requestKey: req.get("Idempotency-Key"),
         movieTitle,
         showtimeId,
         showtimeLabel,
@@ -29,33 +75,67 @@ function createBookingRouter(env) {
         showMonth,
         showYear,
         seatIds,
-        seatPrice,
       });
 
       res.status(201).json(result);
     } catch (error) {
-      const status = error.response?.status || 500;
+      const status = error.response?.status || error.statusCode || 500;
       res.status(status).json({ error: error.response?.data || error.message });
     }
   });
 
   router.post("/pay", async (req, res) => {
     try {
-      const { bookingId, paymentMethod } = req.body;
-      const result = await payBooking({ env, bookingId, paymentMethod, userId: req.user.sub });
-      res.json(result);
+      const { bookingId } = req.body || {};
+
+      const result = await payBooking({
+        env,
+        bookingId,
+        userId: req.user.sub,
+        clientIp: req.ip,
+      });
+      return res.json(result);
     } catch (error) {
-      const status = error.response?.status || 500;
-      res.status(status).json({ error: error.response?.data || error.message });
+      const status = error.response?.status || error.statusCode || 500;
+      return res.status(status).json({ error: error.response?.data?.error || error.message });
+    }
+  });
+
+  router.post("/mock-payment", async (req, res) => {
+    try {
+      const result = await simulateBookingPayment({
+        env,
+        bookingId: req.body?.bookingId,
+        userId: req.user.sub,
+        outcome: req.body?.outcome,
+      });
+      return res.json(result);
+    } catch (error) {
+      return res
+        .status(error.statusCode || 500)
+        .json({ error: error.message });
+    }
+  });
+
+  router.get("/status/:bookingId", async (req, res) => {
+    try {
+      const result = await getBookingStatus({
+        bookingId: req.params.bookingId,
+        userId: req.user.sub,
+      });
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
     }
   });
 
   router.get("/", async (req, res) => {
     try {
+
       const items = await listBookings({ userId: req.user.sub });
-      res.json({ items });
+      return res.json({ items });
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      return res.status(500).json({ error: error.message });
     }
   });
 
@@ -64,7 +144,7 @@ function createBookingRouter(env) {
       const booking = await cancelBooking({ env, bookingId: req.params.bookingId, userId: req.user.sub });
       return res.json(booking);
     } catch (error) {
-      const status = error.message === "BOOKING_NOT_FOUND" ? 404 : error.message === "PAYMENT_REFERENCE_MISSING" ? 409 : error.response?.status || 500;
+      const status = error.message === "BOOKING_NOT_FOUND" ? 404 : error.message === "PAYMENT_REFERENCE_MISSING" ? 409 : error.statusCode || error.response?.status || 500;
       return res.status(status).json({ error: error.message });
     }
   });

@@ -1,25 +1,33 @@
-const { query, mapSeatRow } = require("../../config/db");
+const { pool } = require("../../config/db");
 
-async function findSeat(showtimeId, seatId) {
-  const res = await query(
+function mapSeat(row) {
+  if (!row) return null;
+  return {
+    showtimeId: row.showtime_id,
+    seatId: row.seat_id,
+    status: row.status,
+    holdId: row.hold_id,
+    heldBy: row.held_by,
+    holdExpiresAt: row.hold_expires_at,
+    version: row.version,
+  };
+}
+
+async function findSeat(showtimeId, seatId, client = pool) {
+  const { rows } = await client.query(
     "SELECT * FROM seats WHERE showtime_id = $1 AND seat_id = $2",
     [showtimeId, seatId]
   );
-  return mapSeatRow(res.rows[0]);
+  return mapSeat(rows[0]);
 }
 
-async function findOrCreateSeat(showtimeId, seatId) {
-  const existing = await findSeat(showtimeId, seatId);
-  if (existing) return existing;
-
-  await query(
-    `INSERT INTO seats (showtime_id, seat_id, status, version)
-     VALUES ($1, $2, 'AVAILABLE', 0)
+async function findOrCreateSeat(showtimeId, seatId, client = pool) {
+  await client.query(
+    `INSERT INTO seats (showtime_id, seat_id) VALUES ($1, $2)
      ON CONFLICT (showtime_id, seat_id) DO NOTHING`,
     [showtimeId, seatId]
   );
-
-  return findSeat(showtimeId, seatId);
+  return findSeat(showtimeId, seatId, client);
 }
 
 async function updateSeatWithVersion({
@@ -27,39 +35,37 @@ async function updateSeatWithVersion({
   seatId,
   expectedVersion,
   patch,
+  client = pool,
 }) {
-  const columnMap = {
-    status: "status",
-    holdId: "hold_id",
-    heldBy: "held_by",
-    holdExpiresAt: "hold_expires_at",
-  };
-
-  const setClauses = ["version = version + 1", "updated_at = NOW()"];
-  const values = [showtimeId, seatId, expectedVersion];
-  let paramIndex = 4;
-
-  for (const [key, col] of Object.entries(columnMap)) {
-    if (Object.prototype.hasOwnProperty.call(patch, key)) {
-      setClauses.push(`${col} = $${paramIndex}`);
-      values.push(patch[key]);
-      paramIndex += 1;
-    }
-  }
-
-  const sql = `
-    UPDATE seats
-    SET ${setClauses.join(", ")}
-    WHERE showtime_id = $1 AND seat_id = $2 AND version = $3
-    RETURNING *
-  `;
-
-  const res = await query(sql, values);
-  return mapSeatRow(res.rows[0]);
+  const { rows } = await client.query(
+    `UPDATE seats
+     SET status = $4, hold_id = $5, held_by = $6, hold_expires_at = $7,
+         version = version + 1, updated_at = NOW()
+     WHERE showtime_id = $1 AND seat_id = $2 AND version = $3
+     RETURNING *`,
+    [
+      showtimeId,
+      seatId,
+      expectedVersion,
+      patch.status,
+      patch.holdId === undefined ? null : patch.holdId,
+      patch.heldBy === undefined ? null : patch.heldBy,
+      patch.holdExpiresAt === undefined ? null : patch.holdExpiresAt,
+    ]
+  );
+  return mapSeat(rows[0]);
 }
 
-module.exports = {
-  findSeat,
-  findOrCreateSeat,
-  updateSeatWithVersion,
-};
+async function listSeats(showtimeId) {
+  const { rows } = await pool.query(
+    `SELECT $1::text AS showtime_id, rs.seat_id, COALESCE(s.status, 'AVAILABLE') AS status,
+      s.hold_id, s.held_by, s.hold_expires_at, COALESCE(s.version, 0) AS version
+      FROM showtimes st JOIN room_seats rs ON rs.room_id = st.room_id
+      LEFT JOIN seats s ON s.showtime_id = st.showtime_id AND s.seat_id = rs.seat_id
+      WHERE st.showtime_id = $1 ORDER BY rs.seat_id`,
+    [showtimeId]
+  );
+  return rows.map(mapSeat);
+}
+
+module.exports = { findSeat, findOrCreateSeat, updateSeatWithVersion, listSeats };

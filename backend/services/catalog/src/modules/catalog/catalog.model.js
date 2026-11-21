@@ -9,6 +9,10 @@ function mapMovieRow(row) {
     rating: row.rating,
     poster: row.poster,
     showtimeKey: row.showtime_key,
+    backdrop: row.backdrop_url || row.poster,
+    trailerUrl: row.trailer_url || "",
+    duration: row.duration || "",
+    releaseDate: row.release_date || "",
     active: Boolean(row.active),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -37,8 +41,8 @@ const Movie = {
   async insertMany(items) {
     for (const item of items) {
       await query(
-        `INSERT INTO movies (movie_id, title, genre, rating, poster, showtime_key, active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO movies (movie_id, title, genre, rating, poster, showtime_key, active, backdrop_url, trailer_url, duration, release_date, display_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          ON CONFLICT (movie_id) DO NOTHING`,
         [
           item.movieId,
@@ -48,6 +52,7 @@ const Movie = {
           item.poster,
           item.showtimeKey,
           item.active !== false,
+          item.backdrop || "", item.trailerUrl || "", item.duration || "", item.releaseDate || "", item.displayOrder ?? 1000,
         ]
       );
     }
@@ -55,7 +60,7 @@ const Movie = {
 
   async findActive() {
     const res = await query(
-      "SELECT * FROM movies WHERE active = TRUE ORDER BY created_at ASC"
+      "SELECT * FROM movies WHERE active = TRUE ORDER BY display_order ASC, created_at ASC"
     );
     return res.rows.map(mapMovieRow);
   },
@@ -89,6 +94,10 @@ const Movie = {
       poster: "poster",
       showtimeKey: "showtime_key",
       active: "active",
+      backdrop: "backdrop_url",
+      trailerUrl: "trailer_url",
+      duration: "duration",
+      releaseDate: "release_date",
     };
 
     const setClauses = ["updated_at = NOW()"];

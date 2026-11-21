@@ -1,0 +1,361 @@
+# Đánh giá và bàn giao hệ thống Cinema_Management
+
+> Cập nhật: **22/11/2026**. Tài liệu kế thừa cho contributor; phản ánh working tree hiện tại, chưa commit. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
+
+## 1. Quyết định phạm vi và kiến trúc
+
+| Quyết định         | Nội dung đã chốt                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1 — Một web        | Chủ dự án xác nhận chỉ dùng `frontend/web` cho khách hàng và quản trị. Không tạo app, frontend POS hay POS API riêng. Auth `:4007` và POS `:4002` cũ đã được bỏ.                                                                                                                                                    |
+| D2 — Dữ liệu       | PostgreSQL là nguồn sự thật cho tài khoản, Catalog, ghế, booking, payment, outbox và notification. Các service hiện **dùng chung schema PostgreSQL**, không phải mỗi service có DB riêng. Shared inventory và recovery còn đọc liên bảng; tách DB sau này cần thiết kế lại hợp đồng, không chỉ đổi URL. |
+| D3 — Phân quyền    | Auth chuẩn thuộc Booking `:4003`, JWT có `sub/role/ver`. Middleware đối chiếu user/role/token version trong DB. API ghi ghế chỉ nhận xác thực dịch vụ nội bộ; trình duyệt thao tác qua Booking API có JWT.                                                                                                                |
+| D4 — Nhất quán     | Xác nhận nhóm ghế atomic trong Seat. Booking commit trạng thái và outbox cùng transaction. Giao dịch xuyên dịch vụ dùng idempotency, khóa nghiệp vụ và recovery; không tuyên bố có distributed transaction xuyên nhiều DB.                                                                                                |
+| D5 — Thông báo     | Outbox/Kafka/notification có khả năng gửi lại. Consumer deduplicate `event_id`. SMTP có thể gửi lặp nếu server đã nhận nhưng client mất ACK; không cam kết exactly-once email.                                                                                                                                                |
+| D6 — Ngoài phạm vi | Offline sync, replica/HA, app/POS riêng và AI không nằm trong đợt triển khai này. Offline/HA/AI giữ làm backlog có tiêu chí xác nhận riêng; app/POS riêng không phải hướng phát triển hiện tại.                                                                                                                         |
+
+## 2. Trạng thái các giai đoạn
+
+| Giai đoạn                         | Trạng thái                                | Kết quả                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Nối đúng demo               | **Hoàn thành**                      | Catalog → booking cùng ID suất/giá/sơ đồ; bỏ `handlePaid` lỗi; bảo vệ ghi ghế; Kafka listener; đồng bộ checkout/hủy.      |
+| 2 — Chịu lỗi và tránh trùng   | **Hoàn thành**                      | Một auth contract; rotation transaction; booking/hold idempotency; outbox; delivery SMTP; recovery/review có audit; lint/browser/CI.      |
+| 3 — Một web quản lý nghiệp vụ | **Hoàn thành trong phạm vi D1/D6** | Phòng/sơ đồ ghế; tạo sửa suất và chống trùng phòng; check-in một lần; báo cáo có bộ lọc; cache Catalog có invalidation. |
+
+**Hoàn thành ở đây là hoàn thành phạm vi mã nguồn và các kiểm thử liệt kê bên dưới.** Chưa đồng nghĩa đã kiểm thử merchant VNPay, email khách thật, tải sản xuất hoặc HA.
+
+## 3. Hệ thống hiện đã làm được gì?
+
+| Phân hệ      | Đã triển khai                                                                                                                                                                                                      | Giới hạn cần biết                                                                                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tài khoản    | Đăng ký/đăng nhập, access+refresh token, đổi/reset mật khẩu, hồ sơ/avatar, admin khóa/mở tài khoản. Password change trả session thay thế; khóa/đổi/reset làm token version cũ không hợp lệ. | Logout thu hồi refresh token được gửi; access token của phiên logout vẫn có thể tồn tại tới hạn. Chưa có MFA, rate limit chuyên biệt hay màn hình quản lý mọi thiết bị. |
+| Catalog khách | Phim/sự kiện/suất từ API; cùng showtimeId với admin và Booking; có tải/lỗi/empty state, sơ đồ ghế lấy từ phòng.                                                                                      | Poster/backdrop/trailer/thời lượng/năm phát hành cũ đã được phục hồi qua Catalog API; form admin hiện chưa có đủ ô chỉnh metadata.                                          |
+| Quản trị     | Thêm/sửa/ẩn phim; tạo/sửa/ẩn suất; tạo/đổi tên/ẩn phòng, khai báo sơ đồ ghế khi tạo; khách hàng; review; kiểm vé; báo cáo trên cùng SPA.                                                   | Sửa topology phòng đã có lịch sử đặt vé bị từ chối để giữ lịch sử. UI hiện không cung cấp sửa layout phòng cũ; tạo phòng mới nếu cần layout khác.                  |
+| Lịch chiếu   | Thời gian bắt đầu/kết thúc, phòng, giá nguyên VND; khóa phòng khi kiểm tra lịch trùng; từ chối thay đổi lịch/giá/phim/phòng của suất đã có đơn còn hiệu lực.                           | Dữ liệu lịch cũ không bị tự dời giờ hoặc tự sửa trùng lịch; cần admin rà soát dữ liệu chuyển đổi.                                                                          |
+| Giữ ghế      | Redis NX/PX+Lua lock, optimistic version, history, DB request key và cache idempotency; hold không vượt giờ chiếu; confirm cả nhóm bằng transaction; worker hết hạn.                                       | Tối đa 10 ghế/booking; giá hiện theo suất, chưa phụ thu theo loại ghế.                                                                                                                 |
+| Booking        | Server xác minh suất/phim/phòng/ghế đang bán; lấy tên/ngày/giá từ DB; idempotency theo user+key+payload; rollback hold đã lấy khi tạo đơn lỗi.                                                      | Giá snapshot theo lần tạo đơn. Không có giữ chỗ offline; DB/service không sẵn sàng thì không xác nhận bán.                                                                      |
+| Payment        | Payment persistent, một payment/booking; mock success/cancel; triển khai VNPay ký URL, kiểm tra Return/IPN, refund/review.                                                                                        | Chưa kết nối merchant thực tế trong lần này. Payment mock chỉ là mô phỏng.                                                                                                            |
+| Hủy/refund    | Giữ `CANCELLING`, refund có tham chiếu bền vững, release theo hold gốc, ghi CANCELLED và outbox atomic.                                                                                                      | Không hủy PAYING trực tiếp ở lịch sử; hủy giao dịch tại checkout. Không hủy vé đã check-in hoặc vé BOOKED đã tới giờ chiếu. Chưa có phí/phần trăm hoàn tiền.        |
+| Vé/kiểm vé  | QR định danh đơn; admin dán QR/bookingId; DB kiểm tra BOOKED/PAID, cửa sổ 60 phút trước suất tới kết thúc; chỉ check-in một lần, ghi mọi lần quét.                                               | Chưa có tích hợp camera quét mã. QR là định danh, không phải bằng chứng thanh toán độc lập; luôn tra DB. Chưa có vai trò nhân viên riêng ngoài admin.                   |
+| Báo cáo      | Lọc ngày chiếu theo `Asia/Ho_Chi_Minh`, phim, phòng; doanh thu vé BOOKED/PAID, tiền đã hoàn, ghế bán và sức chứa.                                                                                     | Không phải sổ kế toán/cashflow theo ngày nhận tiền. Tối đa 500 dòng chi tiết trả về, tổng tính trên toàn bộ bộ lọc; chưa xuất Excel/PDF.                                  |
+| Thông báo    | Outbox persistent; Kafka consumer deduplicate; history trong DB; SMTP adapter, retry/backoff/DEAD; admin gửi lại và xem lỗi.                                                                                      | SMTP thiếu cấu hình giữ PENDING/DEAD với lỗi, không giả ghi SENT. Email reset mật khẩu là luồng riêng, chưa có outbox.                                                            |
+| Phục hồi     | Worker retry giao dịch treo, bảo toàn requested outcome, xử lý mất response sau Seat/Booking/refund commit; review và xác minh refund có chứng từ/audit.                                                   | Trạng thái VNPay không xác định cần đối soát nhà cung cấp; không tự gửi lại refund mù. Có thể cần admin xử lý REVIEW.                                                      |
+| Cache          | Redis TTL 30 giây; khóa cache chứa revision PostgreSQL. Trigger cập nhật revision khi Catalog/phòng/ghế đổi; Redis lỗi thì query DB.                                                                       | Mỗi cache lookup vẫn đọc revision nhỏ từ DB; cache giảm full-list queries, không loại mọi truy vấn DB. Quyết định bán ghế vẫn kiểm tra DB.                                     |
+| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Một PostgreSQL/Redis/Kafka broker và một container backend nhiều process; chưa HA. Health endpoint chưa phải readiness sâu/metrics/tracing đầy đủ.                                   |
+
+## 4. Kiến trúc và hợp đồng contributor phải giữ
+
+```mermaid
+flowchart LR
+    WEB["Một React SPA: khách + admin"] --> AUTH["Booking/Auth :4003"]
+    WEB --> CAT["Catalog :4006"]
+    WEB -->|"đọc ghế + Socket.IO"| SEAT["Seat :4001"]
+    AUTH -->|"secret nội bộ"| SEAT
+    AUTH -->|"initiate/refund/reconcile"| PAY["Payment :4004"]
+    PAY -->|"callback nội bộ"| AUTH
+    AUTH --> PG[("PostgreSQL dùng chung")]
+    CAT --> PG
+    SEAT --> PG
+    PAY --> PG
+    SEAT --> RED[("Redis lock + Pub/Sub")]
+    CAT --> RED
+    PG --> OUT["Outbox dispatcher"]
+    OUT --> KAF["Kafka cinema.notifications"]
+    KAF --> NOTIF["Notification :4005"]
+    NOTIF --> PG
+    NOTIF --> SMTP["SMTP đã cấu hình"]
+```
+
+### Endpoint và danh tính
+
+| Nhóm             | Endpoint/hợp đồng                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth chuẩn       | `:4003/api/auth`: register/login/refresh/logout, me, profile/avatar, change/forgot/reset password.                                                                                        |
+| Booking khách    | `POST /api/bookings/create` với `{showtimeId, seatIds}` và header `Idempotency-Key`; `/pay`, `/mock-payment`, `/status/:id`, `GET /`, `DELETE /:id`. UserId lấy từ JWT. |
+| Callback          | `/api/bookings/internal/payment-confirm`, `/payment-outcome` cần `X-Internal-Service-Secret`; không yêu cầu JWT của trình duyệt.                                               |
+| Ghế              | `GET :4001/api/seats/:showtimeId` công khai để đọc. Mọi POST hold/confirm/release/release-booked/release-expired chỉ dùng nội bộ. Không gửi secret vào frontend.             |
+| Catalog           | `:4006/api/catalog/movies`, `/events`, `/showtimes`, `/showtimes/:id`; admin movies/showtimes/rooms cần JWT có quyền admin từ DB.                                               |
+| Nghiệp vụ admin | `:4003/api/bookings/admin/check-in`, `/reports`, `/review`, `/review/retry`, `/review/verified-refund`; không dùng endpoint admin từ màn khách.                              |
+| Notification      | API lịch sử `:4005/api/notifications` yêu cầu secret nội bộ. Web admin đọc qua `/api/bookings/admin/review`; không expose secret.                                              |
+
+### Trạng thái và thứ tự xử lý
+
+- Booking: `PENDING_PAYMENT → PAYING → BOOKED`, hoặc `FAILED/PAYMENT_REVIEW`. Hủy hợp lệ: `PENDING_PAYMENT/BOOKED → CANCELLING → CANCELLED`.
+- `PAYING` là đang chờ kết quả, không đồng nghĩa đã trả tiền. Chỉ hiển thị QR hợp lệ khi BOOKED/PAID; check-in vẫn phải tra DB.
+- Seat: `AVAILABLE → HELD → BOOKED`; hết hạn/hủy trả AVAILABLE. Giải phóng theo **holdId gốc**, không giải phóng bằng mỗi seatId vì ghế có thể đã được bán lại.
+- Confirm nhóm giữ tính all-or-nothing trong transaction Seat. Booking/Payment có thể gián đoạn sau đó; recovery hoàn tất phần còn lại.
+- Đọc trạng thái booking không tự đổi PAYING sang FAILED để tránh chạy đua callback. Worker phục hồi đối chiếu payment và giới hạn hold.
+- `shared/transaction.js` dùng pool khóa advisory riêng, có giới hạn; không chiếm hết pool query trong lúc chờ lock. Worker có guard không chạy tick chồng nhau trong cùng process.
+- Event ID bền vững là `bookingId:eventType`. Ghi outbox trong cùng transaction cập nhật BOOKED/CANCELLED; không quay lại publish fire-and-forget trong request.
+- Outbox/email retry tối đa 10 lần, backoff tới 300 giây; sau đó DEAD. Recovery thất bại nhiều lần vào REVIEW. Admin có thể retry sau khi sửa nguyên nhân.
+- Chỉ xác nhận refund thủ công khi đã đối chiếu nhà cung cấp; bắt buộc ghi mã chứng từ/ghi chú. Không đổi PAID/REFUNDED theo URL trả về hoặc dữ liệu frontend tự khai.
+
+### File nguồn chính
+
+| Phần                       | Nơi sửa                                                                                                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema canonical            | [database/schema.sql](database/schema.sql), chạy bằng [migrate.js](backend/scripts/migrate.js).                                                                                                                                               |
+| Inventory + nội bộ + auth | [inventory.js](backend/shared/inventory.js), [security.js](backend/shared/security.js), [auth.js](backend/shared/auth.js).                                                                                                                       |
+| Booking/recovery            | [booking.service.js](backend/services/booking-order/src/modules/booking/booking.service.js), [recovery.js](backend/services/booking-order/src/modules/booking/recovery.js).                                                                     |
+| Atomic outbox/delivery      | [outbox.js](backend/shared/outbox.js), [delivery.js](backend/services/notification/src/modules/notification/delivery.js).                                                                                                                       |
+| Phòng/lịch/cache          | [rooms.controller.js](backend/services/catalog/src/modules/catalog/rooms.controller.js), [showtime.model.js](backend/services/catalog/src/modules/catalog/showtime.model.js), [cache.js](backend/services/catalog/src/modules/catalog/cache.js). |
+| Admin một web              | [OperationsPanel.jsx](frontend/web/src/pages/admin/OperationsPanel.jsx), [ReviewPanel.jsx](frontend/web/src/pages/admin/ReviewPanel.jsx).                                                                                                       |
+| API client                  | [apiClientFixed.js](frontend/web/src/services/apiClientFixed.js) là implementation chung; `apiClient.js` chỉ re-export. Auth/Booking/Catalog dùng chung refresh promise; `/refresh` không tự refresh chính nó.                      |
+
+## 5. Schema và cách khởi chạy
+
+Các bảng chính: `users`, `refresh_tokens`, `movies`, `events`, `showtimes`, `rooms`, `room_seats`, `seats`, `seat_holds`, `bookings`, `payments`, `outbox`, `notifications`, `notification_errors`, `recovery_jobs`, `payment_attempts`, `ticket_scans`, `catalog_revision`, `catalog_imports`.
+
+- Schema chính nằm trong `database/schema.sql`; migrate chạy với transaction và advisory schema lock. Booking/payment có migration bổ sung cho định dạng cũ.
+- `npm run dev` ở backend có `predev` chạy migration trước khi khởi động service. Chạy riêng một service cần migrate trước.
+- Các cột thêm dùng `IF NOT EXISTS`; giữ `holds` cũ làm lịch sử và copy sang `seat_holds` khi có. Refresh-token ID dạng SERIAL cũ vẫn được hỗ trợ.
+- Booking cũ dùng ID suất tự ghép không được tự động ánh xạ sang UUID Catalog. Cần kế hoạch map dữ liệu lịch sử trước khi kiểm vé/hủy các đơn không còn liên kết suất; không tự đoán lịch/phòng để giải phóng ghế. Các test schema cũ xác nhận tương thích cấu trúc, không chứng minh mọi dữ liệu lịch sử đã được chuyển đúng.
+- Không reset volume/DB để chữa migration. Với schema tùy biến ngoài các phiên bản đã biết, sao lưu và thử trên bản sao trước; migration không tự hòa giải mọi lịch cũ trùng nhau.
+- Phòng mẫu/sơ đồ mặc định chỉ seed khi tạo phòng lần đầu. Không ghi đè layout admin đã lưu. Suất seed chỉ tạo khi chưa có suất, không tự dời suất quá hạn thành tương lai.
+
+### Khởi động bằng script macOS/Linux
+
+Chạy [start-dev.sh](start-dev.sh) từ bất kỳ thư mục làm việc nào bằng đường dẫn tới script (tại repo: `./start-dev.sh`). Script cần Docker daemon, Compose, Node.js >= 22.12, npm và curl.
+
+- Khởi động PostgreSQL/Redis/Kafka/backend qua Compose; kiểm tra bốn API, Kafka metadata và health của notification trước khi chạy Vite.
+- Tạo `database/.env` nếu chưa có; sinh secret nội bộ/admin còn thiếu hoặc còn placeholder. Không ghi đè secret đã cấu hình, không source dotenv như shell code, không in giá trị secret.
+- Docker dùng `database/.env`; `backend/.env` dành cho chạy Node trực tiếp. Script không khởi chạy thêm backend Node gây trùng cổng.
+- Cài FE bằng `npm ci` nếu dependencies thiếu/không hợp lệ. Vite chạy foreground với strict port đã được chọn trước: mặc định dò 5173–5192 nếu cổng bận; `WEB_PORT=5174 ./start-dev.sh` yêu cầu đúng cổng đó. URL frontend và redirect thanh toán dev luôn dùng cùng cổng được chọn.
+- `Ctrl+C` dừng FE; container giữ chạy. Dừng bằng `docker compose -f database/docker-compose.yml stop`, không xóa volume. Không tự kill process đang chiếm cổng.
+
+### Chạy Docker
+
+Tạo `database/.env` từ `.env.example` **nếu chưa có**, điền `INTERNAL_SERVICE_SECRET` và `ADMIN_REG_SECRET`; chỉnh secret JWT trong Compose khi triển khai ngoài máy dev. SMTP là tùy chọn, phải cấu hình nếu cần gửi email.
+
+```sh
+docker compose -f database/docker-compose.yml up -d --build
+cd frontend/web
+npm ci
+npm run dev
+```
+
+Web mặc định `http://localhost:5173`. Không chạy thêm backend Node trên cùng cổng khi Compose backend đang chạy. Bản local dùng mock payment mặc định; VNPay cần merchant/IPN/config riêng, không dùng cho test tự động hiện tại.
+
+### Chạy backend bằng Node
+
+Chỉ khởi động PostgreSQL/Redis/Kafka bằng Compose; cấu hình `backend/.env` theo [mẫu](backend/.env.example), không đặt `PORT` chung cho mọi service.
+
+```sh
+docker compose -f database/docker-compose.yml up -d postgres redis kafka
+cd backend
+npm ci
+npm run dev
+```
+
+Frontend có thể đặt `VITE_API_BASE_URL` khi mọi API được reverse proxy về cùng origin; nếu không đặt thì các client dùng localhost theo cổng service. Tham số môi trường này không phải nơi chứa secret.
+
+## 6. Kiểm thử và bằng chứng
+
+| Kiểm tra                                      | Kết quả đã có                                                                                                                                                                                                                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend integration + signature + Kafka + SMTP | Bộ test chạy với PostgreSQL/Redis/Kafka riêng; gồm cạnh tranh ghế, idempotency, khóa tài khoản/rotation, crash response, refund, phòng/lịch/check-in/report và cache. Xem nhật ký tổng kết cuối tài liệu để biết số lượng cuối cùng. |
+| Browser Chromium                               | **4 kịch bản đạt**: đặt vé/My Tickets/checkout/QR/refund; admin phòng/suất/report/kiểm vé lỗi; đăng nhập qua form; bảo toàn 20 phim gốc, metadata và suất tương lai.                                                                 |
+| Lint/unit/build frontend                       | Đạt; lint `no-undef` bắt lỗi như `handlePaid`; unit kiểm tra refresh đồng thời và giới hạn retry.                                                                                                                                                |
+| Docker smoke                                   | Đã build và boot stack cách ly; migration → Catalog → API ghế từ chối request trái quyền → booking idempotent → mock payment → Kafka → notification persistent → refund đạt.                                                                   |
+| CI                                             | [verify.yml](.github/workflows/verify.yml) đã có dịch vụ test và các bước kiểm tra; chưa có kết quả chạy remote GitHub Actions trong phiên này.                                                                                                  |
+| Không giả định                             | Chưa test merchant VNPay/email khách thật, chưa benchmark sản xuất, chưa kiểm chứng offline/HA. Test SMTP dùng SMTP server cục bộ; không gửi mail ra ngoài.                                                                                       |
+
+### Chạy lại test tích hợp
+
+Từ thư mục gốc, chuẩn bị stack test riêng (cổng 15432/16379/19092):
+
+```sh
+docker compose -p cinema-integration -f backend/test/compose.integration.yml up -d --wait
+```
+
+Dùng DB/Redis/Kafka **riêng cho test**, apply schema trước. Không đưa URL DB đang sử dụng vào biến `CINEMA_TEST_*`. Nếu thiếu biến, integration/Kafka test sẽ SKIP; SKIP không phải bằng chứng test đã chạy.
+
+```sh
+cd backend
+CINEMA_TEST_DATABASE_URL=postgresql://postgres:roadmap_test@127.0.0.1:15432/cinema_test \
+CINEMA_TEST_REDIS_URL=redis://127.0.0.1:16379 \
+CINEMA_TEST_KAFKA_BROKERS=127.0.0.1:19092 npm test
+```
+
+```sh
+cd frontend/web
+npm ci
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+CINEMA_TEST_DATABASE_URL=postgresql://postgres:roadmap_test@127.0.0.1:15432/cinema_test \
+CINEMA_TEST_REDIS_URL=redis://127.0.0.1:16379 npm run test:e2e
+```
+
+Browser fixture dùng cổng `18080/15173`, dữ liệu mẫu và mock, không đọc merchant/email khách để thực hiện thanh toán thật. Backend production và fixture dùng cùng router nghiệp vụ; fixture không thay thế test deploy container.
+
+### Smoke toàn stack cách ly
+
+```sh
+docker compose -p cinema-roadmap-smoke -f backend/test/compose.smoke.yml up -d --build
+node backend/scripts/smoke.js
+docker compose -p cinema-roadmap-smoke -f backend/test/compose.smoke.yml down -v
+```
+
+Lệnh `down -v` ở đây **chỉ dành cho project test `cinema-roadmap-smoke`**, không áp dụng lên stack ứng dụng.
+
+## 7. Cập nhật 9 nhận xét ban đầu
+
+| NX                        | Trạng thái mới                                                                                                                                           | Phần chưa làm                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| NX1 — Offline/phục hồi | Có recovery online, idempotency, outbox và review bền vững.                                                                                             | Offline sync chưa làm. Outbox không giải quyết bán ghế offline giữa nhiều nơi mất kết nối.                      |
+| NX2 — Một web           | **Đáp ứng quyết định chủ dự án**: một SPA khách/admin; loại bỏ hướng app/POS riêng.                                                   | Không còn đặt POS frontend vào checklist bắt buộc.                                                                    |
+| NX3 — PostgreSQL         | Luồng hiện tại dùng PG, migration chung, không còn auth legacy trong danh sách service.                                                              | Chưa có công cụ import MongoDB cũ tự động.                                                                           |
+| NX4 — Redis/queue        | Redis lock/cache/realtime; Kafka truyền event, đã có transport test và smoke consumer thực tế.                                                       | Chưa HA/multi-broker.                                                                                                       |
+| NX5 — Cache              | Catalog cache TTL+DB revision+trigger invalidation, fallback DB. Test 10 lần đọc cùng revision: 1 full-list load, 9 hit; sau mutation phải đọc lại. | Chưa có số đo hiệu năng sản xuất; vẫn đọc revision mỗi request.                                                  |
+| NX6 — Auth               | Một implementation; một JWT contract; kiểm tra active/version; refresh transaction; cùng API client.                                                    | MFA, rate limiting và thu hồi access token theo thiết bị còn backlog.                                                   |
+| NX7 — Nhất quán        | Atomic nhóm ghế, atomic outbox, persistent payment, callback, recovery và review; test các ranh giới mất response chính.                             | Không cam kết mọi lỗi mạng/merchant đều tự phục hồi; có trường hợp phải đối soát thủ công.               |
+| NX8 — Replication/HA     | Chưa làm; chủ động giữ ngoài phạm vi hiện tại.                                                                                                    | Replica, failover, backup/restore drill, Redis/Kafka HA.                                                                     |
+| NX9 — Bảng nghiệp vụ  | Đã có booking/hold/seat/payment/outbox/notification/recovery/check-in audit.                                                                             | Chưa có partial refund và sổ kế toán chi tiết. Refund full hiện nằm trong payment/booking, không mất khi restart. |
+
+## 8. Backlog cho contributor tiếp theo
+
+**Đây là phần còn thiếu thực sự; không đổi thành “hoàn thành” khi chỉ có skeleton hoặc test mock.**
+
+1. Cấu hình và nghiệm thu VNPay merchant/IPN/refund tại môi trường thử nghiệm, bao gồm timeout và refund không rõ kết quả; có thể thêm API query trạng thái nhà cung cấp thay vì xác minh thủ công.
+2. Cấu hình SMTP môi trường thật và quy tắc lưu dữ liệu khách; thêm outbox cho reset mật khẩu nếu cần đảm bảo gửi lại. Theo dõi DEAD/REVIEW, không chạy retry vô hạn.
+3. Rate limit auth/reset/hold, giới hạn payload và validation thống nhất; cấu hình CORS/secret production; thu hồi session theo thiết bị/logout ngay nếu có yêu cầu.
+4. Hoàn thiện UI thao tác khó dùng: camera quét QR, thông báo lỗi tiếng Việt, phân trang/xuất báo cáo, quản lý metadata phim, vai trò nhân viên, chỉnh layout có version thay vì sửa lịch sử.
+5. Test tải và nhiều replica service, thử restart process ở nhiều thời điểm; thêm trace/correlation ID, metrics, readiness, dashboard/cảnh báo.
+6. Migration có version/ledger và script import dữ liệu MongoDB nếu còn nhu cầu; kiểm chứng backup/restore trên dữ liệu thật đã được sao lưu.
+7. Offline/HA chỉ mở lại khi có yêu cầu cụ thể, chính sách tránh bán trùng khi mất kết nối và ngân sách vận hành. AI là hướng tùy chọn; không ưu tiên trước lỗi nghiệp vụ và phục hồi.
+
+### Quy tắc cập nhật tài liệu
+
+Sau mỗi thay đổi có ý nghĩa, contributor cần cập nhật: **hành vi mới**, **hợp đồng/API/schema bị ảnh hưởng**, **migration/config**, **test đã chạy và giới hạn**, **phần còn thiếu**. Ghi quyết định mới cùng lý do; không xóa lịch sử quyết định một web. Không giữ song song mô tả cũ và mới mà không ghi rõ snapshot.
+
+## 9. Nhật ký từng giai đoạn
+
+### Giai đoạn 1
+
+- Gộp Catalog vào trang khách; xác minh ID suất/phòng/ghế/giá tại backend; sửa My Tickets, Kafka listener và quyền API ghế.
+- Bổ sung fixture và test browser; kết quả tại checkpoint: backend **14 đạt**, Kafka transport **1 đạt**, browser checkout **1 đạt**, build đạt.
+- Tài liệu được cập nhật ngay tại checkpoint trước khi bắt đầu giai đoạn 2.
+
+### Giai đoạn 2
+
+- Bỏ auth/POS/component cũ; thêm token version, rotation transaction, idempotency bền vững, outbox/delivery, recovery và UI review/audit.
+- Kết quả tại checkpoint: backend **20/20 đạt**, browser checkout **1 đạt**, lint/unit/build đạt; SMTP cục bộ và Kafka broker thật.
+- Tài liệu được cập nhật ngay tại checkpoint trước khi bắt đầu giai đoạn 3. SMTP/merchant thật vẫn chưa được nghiệm thu.
+
+### Giai đoạn 3
+
+- Phòng/layout, lịch không chồng giờ, chặn sửa suất đã bán, check-in một lần có log, báo cáo theo giờ Việt Nam, cache invalidation bằng revision DB.
+- Bỏ callback/storage/API URL hardcode còn sót trong AuthModal; Auth/Booking/Catalog dùng chung refresh promise. Khóa nghiệp vụ dùng pool riêng để tránh deadlock khi nhiều request đồng thời.
+- Nâng các dependency bị audit phát hiện trong phạm vi tương thích đã kiểm thử (Nodemailer, qs, Vite/plugin React); sẽ ghi kết quả audit cuối cùng ở tổng kết kiểm chứng.
+- Browser **3/3 đạt**, Docker smoke đầy đủ đạt. Chỉ một web; không triển khai app/POS/offline/HA.
+
+### Tổng kết kiểm chứng các giai đoạn (trước bản phục hồi Catalog)
+
+- Backend: **24/24 đạt** trên DB mới và **24/24 đạt** trên schema PostgreSQL cũ được dựng từ code trước merge; không SKIP. Có test riêng cho 20 thao tác đồng thời trên business pool chỉ 2 kết nối để bắt hồi quy deadlock/pool starvation.
+- Frontend unit: **2/2 đạt**, gồm dùng chung refresh giữa Auth/Catalog/Booking và refresh thất bại không gọi lặp. Lint và build Vite 7 đạt.
+- Playwright Chromium: **3/3 đạt** trên các router và PostgreSQL/Redis thật trong fixture riêng.
+- Docker Node 22: build/boot/migrate và smoke đầy đủ đạt; Kafka consumer thực sự ghi notification vào PostgreSQL. SMTP deliberately không cấu hình ở smoke, không giả ghi SENT.
+- `npm audit`: **0 vulnerability được báo cáo** cho backend và frontend tại thời điểm kiểm tra; không phải bảo đảm ứng dụng không còn lỗi bảo mật.
+- `git diff --check`, kiểm tra cú pháp backend và các liên kết nội bộ tài liệu đạt. Chưa commit/push; chưa có kết quả CI remote hay nghiệm thu merchant/email khách thật.
+- Các container/dữ liệu dùng cho kiểm thử được cách ly khỏi stack ứng dụng và được dọn sau khi xác minh.
+
+### Bổ sung 22/11/2026 — Script khởi động
+
+Thêm `start-dev.sh` có quyền executable và cập nhật README. Kiểm tra cú pháp Bash, `--help` và luồng orchestration bằng dependency stub trong thư mục tạm, gồm tạo cấu hình và chạy lại giữ nguyên secret. Không dùng lượt kiểm tra script để khởi động hoặc sửa cấu hình DB ứng dụng thực tế.
+
+#### Sửa xung đột cổng frontend
+
+Script tự dò cổng trống 5173–5192 khi không chỉ định WEB_PORT; không dừng tiến trình đang dùng cổng (bao gồm tiến trình IDE). Khi chỉ định WEB_PORT, giữ chế độ strict để không tự đổi cổng người dùng yêu cầu. Kiểm tra hồi quy với stub: tự chuyển cổng, đồng bộ FRONTEND_URL/Vite và từ chối cổng explicit đang bận.
+
+### Sửa startup thực tế 22/11/2026 — Port và DB volume cũ
+
+- Xác nhận bằng PID và trạng thái tunnel VS Code: localhost:5173 là **Visual Studio Code Remote SSH Auto Forwarded**, remote `hyperledger_03`, remotePort/localPort đều 5173. Không phải Vite của repo đang chạy ở cổng đó. Muốn đổi live tunnel: trong cửa sổ Remote SSH, mở tab **Ports**, chọn forward 5173 → **Change Local Address Port** → ví dụ 15173. Công cụ phiên này không có quyền điều khiển UI VS Code; không sửa SQLite state hay kill extension host vì sẽ không cập nhật live tunnel đúng cách.
+- Tái hiện Docker fail: host 5432 đã bị chiếm. Compose chuyển PostgreSQL host publish mặc định sang **127.0.0.1:55432**, có POSTGRES_PORT override. Nội bộ Docker giữ postgres:5432; volume không bị xóa.
+- Sau khi DB chạy, backend lỗi xác thực vì volume thực tế có role **postgres**, không có role cinema. Đã kiểm tra credential cấu hình cũ bằng SELECT 1, rồi đồng bộ riêng `database/.env` với user/database/password hiện có và DOCKER_DATABASE_URL. Không ghi mật khẩu vào tài liệu hoặc Git.
+- Compose cho cấu hình POSTGRES_USER/PASSWORD/DB, healthcheck dùng đúng user/database đó. Các mẫu và default kết nối Node dùng host port 55432; backend/.env của người dùng không bị ghi đè.
+- `start-dev.sh` báo sớm nếu backend restarting/exited và hiện log cùng hướng dẫn kiểm tra credentials; không chờ vòng readiness dài rồi chỉ báo lỗi cổng chung.
+- Kiểm chứng: khởi động lại bằng script thật, kiểm tra health các API, Kafka/notification và HTTP frontend; giữ nguyên dữ liệu trong volume. URL web thực tế được in theo cổng chọn được (5174 khi IDE vẫn giữ 5173).
+
+### Khắc phục thiếu phim sau đổi nguồn dữ liệu — 22/11/2026
+
+**Sai sót và nguyên nhân:** trang khách trước đây có 20 phim trong mảng frontend (Dune: Part Two, Oppenheimer, ...). Khi nối sang Catalog API, phần hiển thị cố định bị bỏ trước khi nhập danh mục đó vào DB. DB cũ chỉ có 5 phim mẫu khác với poster SVG. Model SQL còn thiếu backdrop/trailer/duration/releaseDate, và frontend ghi đè backdrop bằng poster. Đồng thời 25 suất trong DB đều ngày 11/11/2026, bị lọc khỏi danh sách đặt vé tương lai. Các test trước chỉ chứng minh giao dịch chạy với dữ liệu fixture, **chưa chứng minh nội dung phim đang hiển thị được bảo toàn**.
+
+**Đã sửa và áp dụng:**
+
+- Sao lưu DB trước mọi thay đổi dữ liệu: `database/backups/20261122-003511-before-catalog-recovery.dump` (pg_dump custom format, không đưa backup vào Git).
+- Khôi phục nguyên bộ 20 phim từ Git vào [catalog.defaults.json](backend/services/catalog/src/modules/catalog/catalog.defaults.json); seed DB mới dùng bộ này, không quay về 5 poster mẫu.
+- Thêm backdrop_url/trailer_url/duration/release_date/display_order vào schema và API; frontend dùng backdrop thật khi có. Các phim phục hồi đứng trước dữ liệu mẫu cũ theo thứ tự nguồn trước đây.
+- [recover-web-catalog.js](backend/scripts/recover-web-catalog.js) là công cụ phục hồi **chạy chủ động**, không chạy lại trên mỗi startup. Match theo tên, không ghi đè trường đã có hoặc trạng thái ẩn; ID mới có namespace web- để tránh đè movie-1..movie-5. Ghi provenance trong catalog_imports; xung đột được báo thay vì ghi đè.
+- Trên DB ứng dụng đã thêm **20 phim**, giữ nguyên **5 phim cũ**, tổng **25 phim**. Đối chiếu dữ liệu đầy đủ trước/sau xác nhận **5 đơn, 25 suất lịch sử và 5 bản ghi phim cũ không thay đổi**.
+- Vì môi trường đang dùng mock và ALLOW_MOCK_PAYMENTS=true, đã thêm **25 suất tương lai** có nhãn “Lịch demo phục hồi”, theo giờ Việt Nam và thời lượng phim, không trùng phòng và có khoảng nghỉ. Không dời suất lịch sử; đây là lịch demo, không phải lịch kinh doanh được xác nhận.
+- Không bỏ điều kiện từ chối suất quá hạn để che lỗi. Với môi trường thật, admin phải nhập lịch thực; script từ chối sinh lịch demo nếu không bật mock.
+
+**Cách chạy lại (sau backup và migrate):**
+
+```sh
+# Chỉ xem những tiêu đề còn thiếu; không sửa DB:
+docker compose --env-file database/.env -f database/docker-compose.yml exec -T backend node scripts/recover-web-catalog.js
+# Nhập danh mục, không sửa lịch cũ:
+docker compose --env-file database/.env -f database/docker-compose.yml exec -T backend node scripts/recover-web-catalog.js --apply
+# Chỉ môi trường mock: thêm lịch demo cho phim chưa có suất tương lai:
+docker compose --env-file database/.env -f database/docker-compose.yml exec -T backend node scripts/recover-web-catalog.js --apply --with-demo-showtimes
+```
+
+**Kiểm thử:** backend **25/25 đạt**, gồm phục hồi idempotent, không đè movie-1 do admin tạo, giữ phim ẩn và trailer tùy chỉnh, giữ nguyên booking/lịch cũ, từ chối tạo lịch demo ngoài mock và không trùng suất. Lint/build frontend đạt; API đang chạy đã kiểm đủ 20 phim cũ có metadata và suất tương lai. Browser **4/4 đạt**, gồm test riêng xác minh 20 phim gốc, poster/backdrop/trailer/thời lượng và suất tương lai, không chỉ kiểm tra happy path thanh toán. Redirect thanh toán được giữ khớp frontend đang chạy ở 5174.
+
+### Tài khoản quản trị cục bộ — 22/11/2026
+
+Theo yêu cầu chủ dự án, đã tạo tài khoản đăng nhập `admin` với quyền `ADMIN`, trạng thái hoạt động trong DB hiện tại. Mật khẩu được băm bcrypt; không lưu mật khẩu vào tài liệu hoặc source, không tự seed tài khoản này trên DB mới. Bản ghi dùng trường định danh `users.email` hiện có để tương thích luồng xác thực; không bổ sung cơ chế đăng nhập song song. Đây là định danh cục bộ, không phải địa chỉ nhận email khôi phục mật khẩu.
+
+Form đăng nhập chấp nhận email hoặc tên tài khoản; form đăng ký và quên mật khẩu vẫn yêu cầu email. Đăng nhập qua Sign in rồi mở nút Admin trong cùng website. Đã kiểm tra API đăng nhập trả 200 và role ADMIN; lint/build frontend đạt.
+
+### Giữ nguyên payment của phamthehiep — 22/11/2026
+
+**Yêu cầu chủ dự án:** xử lý conflict phải giữ tính năng/luồng của các nhánh; không tự thay thế hoặc loại bỏ trang payment QR/thẻ. Không coi việc đổi nội dung/giao diện ngoài yêu cầu là một phần mặc định của gộp conflict.
+
+**Đối chiếu nguồn tại thời điểm khôi phục (trước đợt chỉnh nội dung bên dưới):** `origin/phamthehiep` tại commit `08c72a9` (Add simulated payment and PostgreSQL booking flow). `MockPaymentPage.jsx` và `main.jsx` không có diff so với nhánh này; trang trong ảnh là route `/mock-payment`, không phải PaymentModal. Phần đã tự thay đổi ở lượt triển khai trước là nhãn/nội dung modal dẫn vào payment. Đã trả lại các nhãn và lời dẫn mô phỏng của nhánh gốc; chỉ giữ ref guard ngăn gửi `/pay` trùng và kiểm tra hold hết hạn.
+
+**Hợp đồng phải giữ:**
+
+- Đặt vé → PaymentModal (thông tin đơn, đếm ngược, nút **Tiếp tục thanh toán** (nhãn hiện tại theo yêu cầu chủ dự án)) → `POST /api/bookings/pay` → URL `/mock-payment?bookingId=...&paymentRef=...`.
+- Trang payment hiển thị thông tin đơn, ghế, mã giao dịch, tổng tiền; đủ lựa chọn **Quét mã QR** và **Thẻ ngân hàng**; giao diện và code trang giữ nguyên nhánh phamthehiep.
+- Xác nhận/hủy qua `/api/bookings/mock-payment`; chỉ callback đã kiểm chứng mới đánh dấu BOOKED/PAID. Không đánh dấu trả tiền ngay ở modal xác nhận đầu tiên.
+- Hết hạn thì nút xác nhận không cho thanh toán; URL thiếu/sai thông tin hiển thị lỗi của trang checkout. Giữ chế độ mô phỏng, không thu thông tin thẻ hoặc trừ tiền thật.
+- Không khôi phục các handler `/charge` hoặc `/checkout` cũ song song: luồng chuẩn của chính nhánh phamthehiep là initiate/callback, không phải các handler đó.
+
+**Kiểm chứng:** lint/build đạt; Playwright **9/9 đạt**. Bổ sung [payment.spec.js](frontend/web/e2e/payment.spec.js) với 5 kiểm thử: QR success, card success, cancel không trả tiền/xác nhận ghế, hết hạn vô hiệu nút, URL thiếu booking. Bốn kiểm thử booking/catalog/admin hiện có vẫn đạt. Screenshot QR và thẻ được lưu trong test-results (ignored Git); chỉ dùng tài khoản, DB/Redis fixture riêng, không tạo giao dịch trong DB ứng dụng.
+
+
+### Hoàn thiện giao diện admin và nội dung thanh toán — 22/11/2026
+
+**Yêu cầu đã thực hiện:** hoàn thiện trang admin trong cùng website, bỏ nhãn phục hồi lịch và dùng nội dung “Thanh toán” trên giao diện. Yêu cầu mới này thay thế việc giữ nguyên câu chữ mô phỏng trong ghi nhận khôi phục payment ở trên; vẫn giữ các chức năng QR/thẻ và luồng xác nhận/hủy/hết hạn.
+
+- Admin có 8 mục: Tổng quan, Phim, Suất chiếu, Phòng chiếu, Khách hàng, Kiểm vé, Báo cáo, Đối soát. Tổng quan dùng số liệu API hiện có, lịch sắp tới và danh mục phim; không thêm số liệu kinh doanh giả.
+- Giao diện tối đồng nhất CineMax: thanh điều hướng, bảng dữ liệu, biểu mẫu có nhãn, trạng thái tải/lỗi/danh sách rỗng, tìm phim/khách hàng, trạng thái tài khoản và bố cục thích ứng màn hình nhỏ. Bảng rộng cuộn trong vùng bảng. CSS riêng trong `frontend/web/src/pages/admin/AdminDashboard.css`.
+- Giữ thêm/sửa/ẩn phim, thêm/sửa/ẩn suất, tạo/sửa phòng, khóa/mở khách hàng, tình trạng ghế và xem ghế đã đặt, kiểm vé, lọc báo cáo và xử lý đối soát. Các biểu mẫu vận hành được giữ trong một `OperationsPanel`, đổi mục không tạo thêm handler/API song song.
+- `PaymentModal.jsx` và `MockPaymentPage.jsx` dùng các nhãn “Thanh toán”, “Tiếp tục thanh toán”, “Xác nhận thanh toán”, “Hủy giao dịch”; bỏ các lời dẫn demo/mô phỏng trên giao diện. Không đổi route, API, provider hoặc cách xử lý tiền. Backend hiện vẫn dùng provider mock theo cấu hình; đổi nội dung không có nghĩa đã tích hợp ngân hàng thật. Contributor phải kiểm tra cấu hình merchant trước khi triển khai thu tiền thật.
+- Đã bỏ hậu tố phục hồi trong **25 `showtimes.label` và 2 `bookings.showtime_label`**. Giữ nguyên 50 suất và 7 đơn trong DB tại thời điểm sửa, không đổi lịch/giá/ghế/trạng thái. Bản sao lưu trước thao tác: `database/backups/20261122-012327-before-label-cleanup.dump` (ignored Git). Script recovery cũng chỉ sinh nhãn giờ chiếu để không đưa hậu tố này trở lại khi chạy từ source mới.
+
+**Kiểm chứng:** lint/build frontend đạt; Playwright **9/9 đạt** sau khi cập nhật điều hướng và nhãn thanh toán. Đã kiểm tra trực tiếp giao diện admin với tài khoản thật ở desktop 1440px và điện thoại 390px; cả 8 mục không gây tràn ngang toàn trang. Kiểm thử recovery riêng xác minh giữ nguyên dữ liệu cũ, metadata, không trùng lịch và chạy lại không nhân bản.
+
+
+### Liên kết database bằng khóa ngoại — 22/11/2026
+
+**Phạm vi yêu cầu:** cập nhật `database/schema.sql` để chủ dự án copy toàn bộ vào pgAdmin Query Tool, chọn DB `cinema_management` và Execute. Chưa áp dụng migration vào DB ứng dụng đang chạy trong lượt này; kết quả bên dưới được kiểm chứng trên DB test và bản sao DB thật. Sau khi chạy, refresh cây database và tạo lại ERD để thấy các đường liên kết.
+
+**Thiết kế đã thực hiện:**
+
+- Script chạy trong transaction, có khóa tránh chạy migration đồng thời và lock timeout 10 giây; không xóa bảng, truncate hay tự tạo dữ liệu cha giả. Nếu có lỗi thực sự, transaction không được commit; chọn Rollback trước khi chạy lại nếu Query Tool đang giữ transaction lỗi.
+- Đồng nhất `users.id` và `bookings.booking_id` từ UUID của layout cũ sang TEXT của schema hiện hành, giữ nguyên giá trị ID, để liên kết được với các cột tham chiếu TEXT. Không đổi ID token/hold legacy không liên quan.
+- DB mới có **22 FK**; bản sao DB hiện tại có thêm 3 FK cho bảng `holds` legacy, tổng **25 FK**. Không tạo lại bảng holds trên DB mới. Nhận diện FK theo cả cặp bảng/cột để không thêm ràng buộc tương đương khi chạy lại.
+- Nhóm liên kết: phim → suất chiếu; phòng → ghế/phim chiếu theo lịch; user → token/đơn/giữ ghế/người kiểm vé; suất → đơn/trạng thái ghế/giữ ghế; hold → trạng thái ghế; đơn → payment/outbox/notification/recovery; payment → lần xử lý; phim → nguồn nhập catalog. Có index ở các cột tham chiếu chính.
+- Giữ lịch sử bằng ON DELETE NO ACTION; chỉ refresh token dùng ON DELETE CASCADE theo user. FK `seats.hold_id` được kiểm tra tại COMMIT (`DEFERRABLE INITIALLY DEFERRED`), phù hợp transaction hiện tại ghi con trỏ ghế trước khi thêm hold; không thêm trigger nghiệp vụ vòng lặp.
+
+**Các cột cố ý không ép FK:** `ticket_scans.booking_id` là mã quét gốc, phải lưu được mã không tồn tại để audit TICKET_NOT_FOUND; `scanned_by` vẫn FK tới users. `seat_ids`/`hold_ids` là mảng snapshot, PostgreSQL FK không kiểm tra từng phần tử. Mã giao dịch/hoàn tiền từ nhà cung cấp không phải khóa nội bộ. `events`, `catalog_revision`, `notification_errors` phục vụ nội dung độc lập/cache/payload lỗi, không tự gán liên kết giả.
+
+**Bất biến gửi thông báo:** không thêm FK `notifications.event_id → outbox.event_id`. Dispatcher giữ FOR UPDATE trên outbox trong lúc callback publish/consumer có thể ghi notification bằng connection khác; FK cần khóa trên bản ghi outbox đó có thể gây chờ vòng qua ứng dụng. Giữ event_id làm khóa idempotency độc lập; notification vẫn FK tới booking. Kiểm thử dispatch/dedup/email hiện có đã chạy với schema mới để bảo vệ luồng này.
+
+**Dữ liệu lịch sử cần contributor đối soát:** bản sao hiện tại có 5 booking thiếu suất chiếu, 5 booking có payment_ref không tìm thấy payment, và 9 bản ghi ở mỗi bảng seats/seat_holds/holds thiếu suất chiếu gốc. Script thêm các FK tương ứng dạng NOT VALID, phát WARNING có số lượng, vẫn kiểm soát tham chiếu mới. Tổng **20 FK validated + 5 FK chờ đối soát** trên bản sao DB thật. Không xóa hay đổi các bản ghi này chỉ để ERD hết cảnh báo. Cần phục hồi bản ghi cha từ nguồn đã xác minh hoặc migration được duyệt; sau đó chạy lại schema để tự VALIDATE các FK đã hết vi phạm.
+
+**Kiểm chứng:** đã sao lưu DB hiện tại tại `database/backups/20261122-015052-before-foreign-key-review.dump` (ignored Git), restore vào `cinema_schema_upgrade` ở PostgreSQL test riêng. Đối chiếu số dòng và hash toàn bộ JSON của **19 bảng nghiệp vụ** khớp DB nguồn sau migration và chạy lại; bộ đếm catalog_revision được loại khỏi so sánh vì phục vụ invalidation cache. Bổ sung `backend/test/schema-relationships.test.js` kiểm tra DB mới đủ FK, từ chối tham chiếu mới sai, deferred hold, nhật ký quét mã không tồn tại, upgrade UUID/TEXT, giữ booking lịch sử thiếu cha, không nhân đôi FK và tự validate khi dữ liệu cha được phục hồi. Backend **26/26 đạt** với schema mới đã được áp dụng vào DB test; browser booking/admin/payment **9/9 đạt**.

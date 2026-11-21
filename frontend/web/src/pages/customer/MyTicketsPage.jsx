@@ -43,7 +43,7 @@ function TicketQrCode({ ticket }) {
   );
 }
 
-export function MyTicketsPage({ userId, onPaidSuccess }) {
+export function MyTicketsPage({ userId }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [payingTicket, setPayingTicket] = useState(null);
@@ -66,11 +66,6 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
   useEffect(() => {
    loadTickets();
   }, [userId]);
-
-  function handlePaid(booking) {
-   setTickets((prev) => prev.map((item) => (item.bookingId === booking.bookingId ? booking : item)));
-   onPaidSuccess("Dat cho thanh cong");
-  }
 
   async function cancelTicket(ticket) {
    if (!window.confirm("Bạn có chắc muốn hủy đặt chỗ này không?")) return;
@@ -114,17 +109,18 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
            <p><strong>Gio:</strong> {ticket.showtimeLabel}</p>
            <p><strong>Cho ngoi:</strong> {(ticket.seatIds || []).join(", ")}</p>
            <p><strong>Gia ve:</strong> {(ticket.totalAmount ?? 0).toLocaleString("vi-VN")} VND</p>
-           <p><strong>Trang thai:</strong> {ticket.bookingStatus === "CANCELLED" ? "Da huy" : ticket.paymentStatus === "PAID" ? "Da thanh toan" : "Chua thanh toan"}</p>
+           <p><strong>Trang thai:</strong> {ticket.bookingStatus === "CANCELLED" ? "Da huy" : ticket.bookingStatus === "CANCELLING" ? "Dang huy ve" : ticket.paymentStatus === "REFUNDED" ? "Da hoan tien" : ticket.bookingStatus === "PAYMENT_REVIEW" ? "Dang doi soat" : ticket.bookingStatus === "FAILED" ? "Thanh toan that bai" : ticket.paymentStatus === "PAID" ? "Da thanh toan" : "Cho thanh toan"}</p>
+           {ticket.checkedInAt ? <p>Đã sử dụng vé</p> : null}
            {ticket.paymentStatus === "PAID" && ticket.bookingStatus === "BOOKED" ? <TicketQrCode ticket={ticket} /> : null}
 
-           {ticket.bookingStatus === "PENDING_PAYMENT" || (ticket.bookingStatus === "BOOKED" && ticket.paymentStatus === "PAID") ? (
+           {["PENDING_PAYMENT", "PAYING", "CANCELLING"].includes(ticket.bookingStatus) || (ticket.bookingStatus === "BOOKED" && ticket.paymentStatus === "PAID" && !ticket.checkedInAt) ? (
              <>
-             {ticket.paymentStatus !== "PAID" ? <button type="button" className="primary-btn full" onClick={() => setPayingTicket(ticket)}>
+             {["PENDING_PAYMENT", "PAYING"].includes(ticket.bookingStatus) && new Date(ticket.holdExpiresAt).getTime() > Date.now() ? <button type="button" className="primary-btn full" onClick={() => setPayingTicket(ticket)}>
                Thanh toan
              </button> : null}
-             <button type="button" className="slot-btn full" onClick={() => cancelTicket(ticket)} disabled={cancellingId === ticket.bookingId}>
+             {ticket.bookingStatus !== 'PAYING' ? <button type="button" className="slot-btn full" onClick={() => cancelTicket(ticket)} disabled={cancellingId === ticket.bookingId}>
                {cancellingId === ticket.bookingId ? "Dang xu ly..." : ticket.paymentStatus === "PAID" ? "Huy ve va hoan tien" : "Huy ve"}
-             </button>
+             </button> : <p>Giao dịch đang xử lý. Hãy hoàn tất hoặc hủy trên màn hình thanh toán.</p>}
              </>
            ) : null}
          </article>
@@ -134,9 +130,7 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
      {payingTicket ? (
        <PaymentModal
          booking={payingTicket}
-         userId={userId}
          onClose={() => setPayingTicket(null)}
-         onPaid={handlePaid}
        />
      ) : null}
    </section>

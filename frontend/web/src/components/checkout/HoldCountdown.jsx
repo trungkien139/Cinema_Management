@@ -6,10 +6,12 @@ export function HoldCountdown({ expiresAt }) {
   useEffect(() => {
     if (!expiresAt) return;
 
-    const timer = setInterval(() => {
+    const updateTimeLeft = () => {
       const left = Math.max(0, Math.floor((new Date(expiresAt) - new Date()) / 1000));
       setSecondsLeft(left);
-    }, 1000);
+    };
+    updateTimeLeft();
+    const timer = setInterval(updateTimeLeft, 1000);
 
     return () => clearInterval(timer);
   }, [expiresAt]);

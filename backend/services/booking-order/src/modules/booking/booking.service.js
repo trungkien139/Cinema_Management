@@ -1,13 +1,45 @@
+const { validateSelection } = require("../../../../../shared/inventory");
+const { internalConfig } = require("../../../../../shared/security");
 const crypto = require("crypto");
 const axios = require("axios");
-const Booking = require("./booking.model");
-const { publishNotification } = require("../../config/kafka");
+const { transaction, withLock } = require("../../../../../shared/transaction");
+const { enqueueBookingEvent } = require("../../../../../shared/outbox");
+const { pool } = require("../../config/db");
 
-function buildIdempotencyKey({ bookingId, seatId, userId }) {
-  return `${bookingId}-${seatId}-${userId}-${crypto.randomUUID()}`;
+
+function mapBooking(row) {
+  return {
+    bookingId: row.booking_id,
+    userId: row.user_id,
+    movieTitle: row.movie_title,
+    showtimeId: row.showtime_id,
+    showtimeLabel: row.showtime_label,
+    showDate: row.show_date,
+    showMonth: row.show_month,
+    showYear: row.show_year,
+    seatIds: row.seat_ids,
+    seatPrice: Number(row.seat_price),
+    totalAmount: Number(row.total_amount),
+    holdIds: row.hold_ids,
+    holdExpiresAt: row.hold_expires_at,
+    bookingStatus: row.booking_status,
+    paymentStatus: row.payment_status,
+    paymentRef: row.payment_ref,
+    checkedInAt: row.checked_in_at,
+    refundRef: row.refund_ref,
+    refundedAt: row.refunded_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
-async function createBooking({
+function serviceError(message, statusCode) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+async function createBookingUnlocked({
   env,
   userId,
   movieTitle,
@@ -17,194 +49,438 @@ async function createBooking({
   showMonth,
   showYear,
   seatIds,
-  seatPrice,
+  requestKey,
+  requestHash,
+  bookingId: suppliedBookingId,
 }) {
-  if (!userId || !movieTitle || !showtimeId || !showtimeLabel) {
-    throw new Error("BOOKING_DETAILS_REQUIRED");
+  if (
+    !Array.isArray(seatIds) ||
+    seatIds.length === 0 ||
+    seatIds.some((seatId) => typeof seatId !== "string" || !seatId.trim()) ||
+    new Set(seatIds).size !== seatIds.length
+  ) {
+    throw serviceError("SEATS_REQUIRED", 400);
   }
-
-  if (!Array.isArray(seatIds) || seatIds.length === 0) {
-    throw new Error("SEATS_REQUIRED");
+  if (!userId || !showtimeId) {
+    throw serviceError("INVALID_BOOKING_REQUEST", 400);
   }
+  const showtime = await validateSelection(pool, showtimeId, seatIds);
+  movieTitle = showtime.title;
+  showtimeLabel = showtime.label;
+  const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date(showtime.starts_at));
+  const part = type => Number(date.find(p => p.type === type).value);
+  showDate = part('day'); showMonth = part('month'); showYear = part('year');
 
-  if (new Set(seatIds).size !== seatIds.length) {
-    throw new Error("DUPLICATE_SEATS");
-  }
-
-  if (!Number.isFinite(seatPrice) || seatPrice <= 0) {
-    throw new Error("INVALID_SEAT_PRICE");
-  }
-
-  const bookingId = crypto.randomUUID();
+  const bookingId = suppliedBookingId || crypto.randomUUID();
   const holdIds = [];
   let holdExpiresAt = null;
-
   try {
     for (const seatId of seatIds) {
-      const hold = await axios.post(
-        `${env.seatServiceBaseUrl}/api/seats/hold`,
-        { showtimeId, seatId, userId },
-        {
-          headers: {
-            "Idempotency-Key": buildIdempotencyKey({ bookingId, seatId, userId }),
-          },
+      try {
+        const { data: hold } = await axios.post(
+          `${env.seatServiceBaseUrl}/api/seats/hold`,
+          { showtimeId, seatId, userId },
+          { headers: { ...internalConfig(env).headers, "Idempotency-Key": `${bookingId}-${seatId}-${userId}` }, timeout: 8000 }
+        );
+        const expiresAt = new Date(hold.expiresAt);
+        if (!hold.holdId || !Number.isFinite(expiresAt.getTime())) {
+          throw serviceError("INVALID_HOLD_RESPONSE", 502);
         }
-      );
-
-      holdIds.push(hold.data.holdId);
-      if (!holdExpiresAt || new Date(hold.data.expiresAt) < holdExpiresAt) {
-        holdExpiresAt = new Date(hold.data.expiresAt);
+        holdIds.push(hold.holdId);
+        if (!holdExpiresAt || expiresAt < holdExpiresAt) holdExpiresAt = expiresAt;
+      } catch (error) {
+        if (error.response) {
+          throw serviceError(
+            error.response.data?.error || "SEAT_HOLD_FAILED",
+            error.response.status
+          );
+        }
+        throw error;
       }
     }
 
-    const booking = await Booking.create({
-      bookingId,
-      userId,
-      movieTitle,
-      showtimeId,
-      showtimeLabel,
-      showDate,
-      showMonth,
-      showYear,
-      seatIds,
-      seatPrice,
-      totalAmount: seatIds.length * seatPrice,
-      holdIds,
-      holdExpiresAt,
-      bookingStatus: "PENDING_PAYMENT",
-      paymentStatus: "UNPAID",
-    });
-
-    return booking;
-  } catch (error) {
-    await Promise.allSettled(
-      holdIds.map((holdId) =>
-        axios.post(`${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId })
-      )
+    const seatPrice = Number(showtime.seat_price);
+    const totalAmount = seatIds.length * seatPrice;
+    if (!Number.isSafeInteger(totalAmount)) throw serviceError("INVALID_BOOKING_AMOUNT", 400);
+    const { rows } = await pool.query(
+      `INSERT INTO bookings
+        (booking_id, user_id, movie_title, showtime_id, showtime_label,
+         show_date, show_month, show_year, seat_ids, seat_price, total_amount,
+         hold_ids, hold_expires_at, request_key, request_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+       RETURNING *`,
+      [
+        bookingId, userId, movieTitle, showtimeId, showtimeLabel,
+        showDate, showMonth, showYear, seatIds, seatPrice, totalAmount,
+        holdIds, holdExpiresAt, requestKey || null, requestHash || null,
+      ]
     );
+    return mapBooking(rows[0]);
+  } catch (error) {
+    await Promise.allSettled(holdIds.map((holdId) => axios.post(
+      `${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }, internalConfig(env)
+    )));
     throw error;
   }
 }
 
-async function payBooking({ env, bookingId, userId, paymentMethod }) {
-  const booking = await Booking.findOne({ bookingId, userId });
-  if (!booking) {
-    throw new Error("BOOKING_NOT_FOUND");
+async function payBookingUnlocked({ env, bookingId, userId, clientIp }) {
+  if (!bookingId || !userId) throw serviceError("INVALID_PAYMENT_REQUEST", 400);
+  if (!env.internalServiceSecret) {
+    throw serviceError("INTERNAL_SERVICE_SECRET_NOT_CONFIGURED", 503);
   }
 
-  if (booking.paymentStatus === "PAID") {
-    return booking;
+  const claim = await pool.query(
+    `UPDATE bookings SET booking_status = 'PAYING', updated_at = NOW()
+     WHERE booking_id = $1 AND user_id = $2 AND booking_status = 'PENDING_PAYMENT'
+       AND hold_expires_at > NOW()
+     RETURNING *`,
+    [bookingId, userId]
+  );
+  const existing = claim.rowCount
+    ? claim
+    : await pool.query(
+        "SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2",
+        [bookingId, userId]
+      );
+  if (!existing.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+
+  const current = existing.rows[0];
+  if (current.booking_status === "BOOKED" && current.payment_status === "PAID") {
+    return mapBooking(current);
+  }
+  if (current.booking_status === "PAYMENT_REVIEW") {
+    throw serviceError("PAYMENT_REVIEW_REQUIRED", 409);
+  }
+  if (
+    current.booking_status !== "PAYING" &&
+    current.booking_status !== "PENDING_PAYMENT"
+  ) {
+    throw serviceError("BOOKING_NOT_PAYABLE", 409);
+  }
+  if (new Date(current.hold_expires_at) <= new Date()) {
+    await pool.query(
+      `UPDATE bookings SET booking_status = 'FAILED', updated_at = NOW()
+       WHERE booking_id = $1 AND booking_status IN ('PENDING_PAYMENT', 'PAYING')`,
+      [bookingId]
+    );
+    throw serviceError("HOLD_EXPIRED", 409);
   }
 
   try {
-    const payment = await axios.post(`${env.paymentServiceBaseUrl}/api/payments/charge`, {
-      bookingId,
-      amount: booking.totalAmount,
-      userId,
-      paymentMethod,
-    });
-
-    for (const holdId of booking.holdIds) {
-      await axios.post(`${env.seatServiceBaseUrl}/api/seats/confirm`, {
-        holdId,
+    const { data } = await axios.post(
+      `${env.paymentServiceBaseUrl}/api/payments/initiate`,
+      {
+        bookingId,
+        amount: Number(current.total_amount),
         userId,
-      });
+        clientIp,
+      },
+      {
+        headers: {
+          "X-Internal-Service-Secret": env.internalServiceSecret,
+          "Idempotency-Key": `booking-${bookingId}`,
+        },
+        timeout: 10000,
+      }
+    );
+    if (data.status !== "PENDING" || !data.paymentRef || !data.paymentUrl) {
+      throw serviceError("PAYMENT_FAILED", 502);
     }
-
-    const updated = await Booking.update(bookingId, {
-      bookingStatus: "BOOKED",
-      paymentStatus: "PAID",
-      paymentRef: payment.data.paymentRef,
-      paymentMethod: payment.data.paymentMethod,
-    });
-
-    publishNotification({
-      event: "BOOKING_PAID",
-      channel: "EMAIL",
-      to: userId,
-      bookingId: updated.bookingId,
-      movieTitle: updated.movieTitle,
-      showtimeId: updated.showtimeId,
-      showtimeLabel: updated.showtimeLabel,
-      seatIds: updated.seatIds,
-      totalAmount: updated.totalAmount,
-      paymentRef: updated.paymentRef,
-      title: `Booking Confirmed: ${updated.movieTitle}`,
-      content: `Seats ${updated.seatIds.join(", ")} for ${updated.movieTitle} (${updated.showtimeLabel}) have been booked.`,
-    }).catch(() => {});
-
-    return updated;
+    const updated = await pool.query(
+      `UPDATE bookings SET payment_ref = $2, updated_at = NOW()
+       WHERE booking_id = $1 AND booking_status = 'PAYING'
+       RETURNING *`,
+      [bookingId, data.paymentRef]
+    );
+    return {
+      ...mapBooking(updated.rows[0] || current),
+      paymentStatus: "PENDING",
+      paymentRef: data.paymentRef,
+      paymentUrl: data.paymentUrl,
+      paymentProvider: data.provider,
+    };
   } catch (error) {
-    await Booking.update(bookingId, { bookingStatus: "FAILED" });
+    const providerError = error.response?.data?.error;
+    if (
+      providerError === "VNPAY_NOT_CONFIGURED" ||
+      providerError === "INTERNAL_SERVICE_SECRET_NOT_CONFIGURED"
+    ) {
+      await pool.query(
+        `UPDATE bookings SET booking_status = 'PENDING_PAYMENT', updated_at = NOW()
+         WHERE booking_id = $1 AND booking_status = 'PAYING'`,
+        [bookingId]
+      );
+    }
+    if (error.response) {
+      throw serviceError(error.response.data?.error || "PAYMENT_FAILED", error.response.status);
+    }
     throw error;
   }
 }
 
-async function listBookings({ userId }) {
-  return Booking.findByUser(userId);
+async function simulateBookingPayment({ env, bookingId, userId, outcome }) {
+  if (!bookingId || !userId) throw serviceError("INVALID_PAYMENT_REQUEST", 400);
+  if (!env.internalServiceSecret) {
+    throw serviceError("INTERNAL_SERVICE_SECRET_NOT_CONFIGURED", 503);
+  }
+  if (!["SUCCESS", "FAILED", "CANCELLED"].includes(outcome)) {
+    throw serviceError("INVALID_SIMULATED_PAYMENT_OUTCOME", 400);
+  }
+
+  const result = await pool.query(
+    `SELECT payment_ref, booking_status FROM bookings
+     WHERE booking_id = $1 AND user_id = $2`,
+    [bookingId, userId]
+  );
+  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+  if (result.rows[0].booking_status !== "PAYING" || !result.rows[0].payment_ref) {
+    throw serviceError("BOOKING_NOT_PAYABLE", 409);
+  }
+
+  try {
+    const { data } = await axios.post(
+      `${env.paymentServiceBaseUrl}/api/payments/mock/complete`,
+      {
+        bookingId,
+        userId,
+        paymentRef: result.rows[0].payment_ref,
+        outcome,
+      },
+      {
+        headers: {
+          "X-Internal-Service-Secret": env.internalServiceSecret,
+        },
+        timeout: 20000,
+      }
+    );
+    return data;
+  } catch (error) {
+    if (error.response) {
+      throw serviceError(
+        error.response.data?.error || "SIMULATED_PAYMENT_FAILED",
+        error.response.status
+      );
+    }
+    throw serviceError("PAYMENT_SERVICE_UNAVAILABLE", 503);
+  }
 }
 
-async function cancelBooking({ env, bookingId, userId }) {
-  const booking = await Booking.findOne({ bookingId, userId });
-  if (!booking) throw new Error("BOOKING_NOT_FOUND");
-  if (booking.bookingStatus === "CANCELLED") return booking;
-
-  const patch = {
-    bookingStatus: "CANCELLED",
-    holdIds: [],
-    holdExpiresAt: null,
-  };
-
-  if (booking.paymentStatus === "PAID") {
-    if (!booking.paymentRef) throw new Error("PAYMENT_REFERENCE_MISSING");
-    const refund = await axios.post(`${env.paymentServiceBaseUrl}/api/payments/refund`, {
-      bookingId,
-      paymentRef: booking.paymentRef,
-      amount: booking.totalAmount,
-    });
-    patch.paymentStatus = "REFUNDED";
-    patch.refundRef = refund.data.refundRef;
-    patch.refundedAt = refund.data.refundedAt;
+async function completeBookingPaymentUnlocked({ env, bookingId, userId, amount, paymentRef }) {
+  if (!bookingId || !userId || !paymentRef || !Number.isSafeInteger(amount)) {
+    throw serviceError("INVALID_PAYMENT_NOTIFICATION", 400);
   }
 
-  if (patch.paymentStatus === "REFUNDED") {
-    await Promise.all(
-      booking.seatIds.map((seatId) =>
-        axios.post(`${env.seatServiceBaseUrl}/api/seats/release-booked`, {
-          showtimeId: booking.showtimeId,
-          seatId,
-          userId,
-        })
-      )
-    );
-  } else {
-    await Promise.all(
-      booking.holdIds.map((holdId) =>
-        axios.post(`${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId })
-      )
-    );
+  const result = await pool.query(
+    `SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2`,
+    [bookingId, userId]
+  );
+  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+  const booking = result.rows[0];
+  if (Number(booking.total_amount) !== amount) {
+    throw serviceError("PAYMENT_AMOUNT_MISMATCH", 409);
+  }
+  if (
+    booking.booking_status === "BOOKED" &&
+    booking.payment_status === "PAID" &&
+    booking.payment_ref === paymentRef
+  ) {
+    return mapBooking(booking);
+  }
+  if (booking.payment_ref && booking.payment_ref !== paymentRef) {
+    throw serviceError("PAYMENT_REFERENCE_MISMATCH", 409);
+  }
+  if (booking.booking_status !== "PAYING") {
+    throw serviceError("BOOKING_NOT_PAYABLE", 409);
   }
 
-  const updated = await Booking.update(bookingId, patch);
+  try {
+    await axios.post(`${env.seatServiceBaseUrl}/api/seats/confirm`, {
+      holdIds: booking.hold_ids,
+      userId,
+    }, internalConfig(env));
+  } catch (error) {
+    if (error.response) {
+      throw serviceError(
+        error.response.data?.error || "SEAT_CONFIRM_FAILED",
+        error.response.status >= 500 ? 503 : 409
+      );
+    }
+    throw serviceError("SEAT_SERVICE_UNAVAILABLE", 503);
+  }
 
-  publishNotification({
-    event: "BOOKING_CANCELLED",
-    channel: "EMAIL",
-    to: userId,
-    bookingId: updated.bookingId,
-    movieTitle: updated.movieTitle,
-    showtimeId: updated.showtimeId,
-    seatIds: updated.seatIds,
-    refundRef: updated.refundRef,
-    title: `Booking Cancelled: ${updated.movieTitle}`,
-    content: `Booking ${updated.bookingId} for ${updated.movieTitle} has been cancelled.`,
-  }).catch(() => {});
+  const updated = await transaction(pool, async client => {
+    const result = await client.query(`UPDATE bookings SET booking_status = 'BOOKED', payment_status = 'PAID',
+      payment_ref = $2, updated_at = NOW() WHERE booking_id = $1 AND booking_status = 'PAYING' RETURNING *`, [bookingId, paymentRef]);
+    if (result.rowCount) await enqueueBookingEvent(client, 'BOOKING_PAID', result.rows[0]);
+    return result;
+  });
+  if (updated.rowCount) return mapBooking(updated.rows[0]);
 
-  return updated;
+  const finalized = await pool.query(
+    "SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2",
+    [bookingId, userId]
+  );
+  if (
+    finalized.rowCount &&
+    finalized.rows[0].booking_status === "BOOKED" &&
+    finalized.rows[0].payment_ref === paymentRef
+  ) {
+    return mapBooking(finalized.rows[0]);
+  }
+  throw serviceError("BOOKING_FINALIZATION_FAILED", 503);
+}
+
+async function recordPaymentOutcomeUnlocked({
+  bookingId,
+  userId,
+  amount,
+  paymentRef,
+  outcome,
+}) {
+  if (!bookingId || !userId || !paymentRef) {
+    throw serviceError("INVALID_PAYMENT_NOTIFICATION", 400);
+  }
+  const result = await pool.query(
+    `SELECT booking_id, user_id, total_amount, booking_status, payment_status,
+       payment_ref
+     FROM bookings WHERE booking_id = $1 AND user_id = $2`,
+    [bookingId, userId]
+  );
+  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+  const booking = result.rows[0];
+  if (Number(booking.total_amount) !== amount) {
+    throw serviceError("PAYMENT_AMOUNT_MISMATCH", 409);
+  }
+  if (booking.payment_ref && booking.payment_ref !== paymentRef) {
+    throw serviceError("PAYMENT_REFERENCE_MISMATCH", 409);
+  }
+  if (["CANCELLING", "CANCELLED"].includes(booking.booking_status)) {
+    return { status: booking.booking_status };
+  }
+  if (booking.booking_status === "BOOKED" && booking.payment_status === "PAID") {
+    return { status: "BOOKED" };
+  }
+
+  if (outcome === "REFUNDED") {
+    await pool.query(
+      `UPDATE bookings SET booking_status = 'FAILED', payment_status = 'REFUNDED',
+         payment_ref = $2, updated_at = NOW()
+       WHERE booking_id = $1 AND booking_status <> 'BOOKED'`,
+      [bookingId, paymentRef]
+    );
+    return { status: "REFUNDED" };
+  }
+  if (outcome === "REVIEW") {
+    await pool.query(
+      `UPDATE bookings SET booking_status = 'PAYMENT_REVIEW',
+         payment_status = 'PAID', payment_ref = $2, updated_at = NOW()
+       WHERE booking_id = $1 AND booking_status <> 'BOOKED'`,
+      [bookingId, paymentRef]
+    );
+    return { status: "PAYMENT_REVIEW" };
+  }
+  if (outcome === "FAILED") {
+    await pool.query(
+      `UPDATE bookings SET booking_status = 'FAILED', updated_at = NOW()
+       WHERE booking_id = $1 AND booking_status = 'PAYING'`,
+      [bookingId]
+    );
+    return { status: "FAILED" };
+  }
+  throw serviceError("INVALID_PAYMENT_OUTCOME", 400);
+}
+
+async function getBookingStatus({ bookingId, userId }) {
+  const result = await pool.query(
+    `SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2`,
+    [bookingId, userId]
+  );
+  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+  return mapBooking(result.rows[0]);
+}
+
+async function listBookings({ userId }) {
+  const { rows } = await pool.query(
+    "SELECT * FROM bookings WHERE user_id = $1 ORDER BY created_at DESC",
+    [userId]
+  );
+  return rows.map(mapBooking);
 }
 
 async function getAdminStats() {
-  return Booking.getAdminStats();
+  const { rows } = await pool.query(`SELECT COUNT(*)::int AS "totalBookings",
+    COUNT(*) FILTER (WHERE booking_status = 'BOOKED' AND payment_status = 'PAID')::int AS "paidBookings",
+    COALESCE(SUM(total_amount) FILTER (WHERE booking_status = 'BOOKED' AND payment_status = 'PAID'), 0)::float AS revenue
+    FROM bookings`);
+  return rows[0];
 }
 
-module.exports = { createBooking, payBooking, listBookings, cancelBooking, getAdminStats };
+async function cancelBookingUnlocked({ env, bookingId, userId }) {
+  // Claim cancellation once. Retrying CANCELLING resumes idempotent refund/release steps.
+  const claim = await pool.query(`UPDATE bookings SET booking_status = 'CANCELLING', updated_at = NOW()
+    WHERE booking_id = $1 AND user_id = $2
+      AND booking_status IN ('PENDING_PAYMENT', 'BOOKED') AND checked_in_at IS NULL
+      AND (booking_status <> 'BOOKED' OR EXISTS(SELECT 1 FROM showtimes s WHERE s.showtime_id=bookings.showtime_id AND s.starts_at>NOW())) RETURNING *`, [bookingId, userId]);
+  const result = claim.rowCount ? claim : await pool.query(
+    "SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2", [bookingId, userId]);
+  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+  const booking = result.rows[0];
+  if (booking.booking_status === "CANCELLED") return mapBooking(booking);
+  if (booking.booking_status !== "CANCELLING") throw serviceError("BOOKING_NOT_CANCELLABLE", 409);
+  if (booking.payment_status === "PAID") {
+    const { data } = await axios.post(`${env.paymentServiceBaseUrl}/api/payments/refund`, {
+      bookingId, userId, paymentRef: booking.payment_ref,
+    }, { headers: { "X-Internal-Service-Secret": env.internalServiceSecret }, timeout: 20000 });
+    if (data.status !== "REFUNDED") throw serviceError("REFUND_NOT_CONFIRMED", 409);
+    await pool.query(`UPDATE bookings SET payment_status = 'REFUNDED', refund_ref = $2,
+      refunded_at = NOW(), updated_at = NOW() WHERE booking_id = $1 AND booking_status = 'CANCELLING'`,
+      [bookingId, data.refundRef]);
+  }
+  const releasePath = ["PAID", "REFUNDED"].includes(booking.payment_status) ? "release-booked" : "release";
+  for (const holdId of booking.hold_ids) {
+    await axios.post(`${env.seatServiceBaseUrl}/api/seats/${releasePath}`, { holdId, userId }, internalConfig(env));
+  }
+  const updated = await transaction(pool, async client => {
+    const result = await client.query(`UPDATE bookings SET booking_status = 'CANCELLED', updated_at = NOW()
+      WHERE booking_id = $1 AND booking_status = 'CANCELLING' RETURNING *`, [bookingId]);
+    if (result.rowCount) await enqueueBookingEvent(client, 'BOOKING_CANCELLED', result.rows[0]);
+    return result;
+  });
+  if (updated.rowCount) return mapBooking(updated.rows[0]);
+  const latest = await pool.query("SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2", [bookingId, userId]);
+  return mapBooking(latest.rows[0]);
+}
+
+async function createBooking(args) {
+  if (!Array.isArray(args.seatIds) || !args.seatIds.length || args.seatIds.some(id => typeof id !== 'string')) throw serviceError('INVALID_SEAT_SELECTION',400);
+  if (!args.requestKey) return createBookingUnlocked(args);
+  if (typeof args.requestKey !== 'string' || args.requestKey.length > 128) throw serviceError('INVALID_IDEMPOTENCY_KEY', 400);
+  const requestHash = crypto.createHash('sha256').update(JSON.stringify({ showtimeId: args.showtimeId, seats: [...(args.seatIds || [])].sort() })).digest('hex');
+  return withLock(pool, `create:${args.userId}:${args.requestKey}`, async () => {
+    const existing = await pool.query('SELECT * FROM bookings WHERE user_id = $1 AND request_key = $2', [args.userId, args.requestKey]);
+    if (existing.rowCount) {
+      if (existing.rows[0].request_hash !== requestHash) throw serviceError('IDEMPOTENCY_KEY_REUSED', 409);
+      return mapBooking(existing.rows[0]);
+    }
+    const digest = crypto.createHash('sha256').update(`${args.userId}:${args.requestKey}`).digest('hex').slice(0,32);
+    const bookingId = `${digest.slice(0,8)}-${digest.slice(8,12)}-${digest.slice(12,16)}-${digest.slice(16,20)}-${digest.slice(20)}`;
+    return createBookingUnlocked({ ...args, requestHash, bookingId });
+  });
+}
+const payBooking = args => withLock(pool, `booking:${args.bookingId}`, () => payBookingUnlocked(args));
+const completeBookingPayment = args => withLock(pool, `booking:${args.bookingId}`, () => completeBookingPaymentUnlocked(args));
+const recordPaymentOutcome = args => withLock(pool, `booking:${args.bookingId}`, () => recordPaymentOutcomeUnlocked(args));
+const cancelBooking = args => withLock(pool, `booking:${args.bookingId}`, () => cancelBookingUnlocked(args));
+
+module.exports = {
+  cancelBooking,
+  getAdminStats,
+  completeBookingPayment,
+  createBooking,
+  getBookingStatus,
+  listBookings,
+  payBooking,
+  recordPaymentOutcome,
+  simulateBookingPayment,
+};

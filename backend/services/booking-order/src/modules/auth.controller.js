@@ -7,12 +7,9 @@ function createAuthRouter() {
 
   router.post("/register", async (req, res) => {
     try {
-      console.log("[POST /register] Request body:", req.body);
       const payload = await registerUser(req.body || {});
-      console.log("[POST /register] Success, returning:", { userId: payload.user.id, email: payload.user.email });
       res.status(201).json(payload);
     } catch (error) {
-      console.log("[POST /register] Error:", error.message, error.statusCode);
       const status = error.statusCode || 500;
       res.status(status).json({ error: error.message || "Registration failed." });
     }
@@ -46,6 +43,8 @@ function createAuthRouter() {
       return res.status(error.statusCode || 400).json({ error: error.message || "Password reset failed." });
     }
   });
+
+  router.use(["/me", "/change-password"], require("../middleware/auth").requireAuth(require("../config/env")));
 
   router.post("/change-password", async (req, res) => {
     const authHeader = req.headers.authorization || "";
@@ -126,7 +125,7 @@ function createAuthRouter() {
 
     try {
       const payload = verifyToken(token);
-      const result = await updateProfile({ userId: payload.sub, ...req.body });
+      const result = await updateProfile({ ...req.body, userId: payload.sub });
       return res.json(result);
     } catch (error) {
       const status = error.name === "TokenExpiredError" || error.name === "JsonWebTokenError"
@@ -152,8 +151,8 @@ function createAuthRouter() {
       const { refreshToken } = req.body || {};
       await revokeRefreshToken(refreshToken);
       res.json({ ok: true });
-    } catch (_err) {
-      res.json({ ok: true });
+    } catch (error) {
+      res.status(500).json({ error: error.message || "Logout failed." });
     }
   });
 
@@ -165,15 +164,19 @@ function createAuthRouter() {
       return res.status(401).json({ error: "Unauthorized." });
     }
 
+    let payload;
     try {
-      const payload = verifyToken(token);
-      const user = await User.findById(payload.sub);
-      if (!user) {
-        return res.status(401).json({ error: "User not found." });
-      }
-      res.json({ user: sanitizeUser(user) });
+      payload = verifyToken(token);
     } catch (_error) {
       return res.status(401).json({ error: "Invalid or expired token." });
+    }
+
+    try {
+      const user = await User.findById(payload.sub);
+      if (!user || !user.active) return res.status(401).json({ error: "User not found or disabled." });
+      return res.json({ user: sanitizeUser(user) });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
     }
   });
 

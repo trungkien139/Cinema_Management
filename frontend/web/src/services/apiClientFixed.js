@@ -1,5 +1,8 @@
 import axios from "axios";
 
+const serviceUrl = (port, path) =>
+  `${import.meta.env?.VITE_API_BASE_URL || `http://localhost:${port}`}${path}`;
+
 const AUTH_TOKEN_KEY = "cinema_access_token";
 const USER_STORAGE_KEY = "cinema_user";
 const REFRESH_TOKEN_KEY = "cinema_refresh_token";
@@ -39,83 +42,74 @@ export function clearAuthSession() {
   } catch (_e) {}
 }
 
-export const authApi = axios.create({
-  baseURL: "http://localhost:4003/api/auth",
-});
-
-authApi.interceptors.request.use((config) => {
-  const token = getAccessToken();
-  if (token) {
-    config.headers = { ...config.headers, Authorization: `Bearer ${token}` };
-  }
-  return config;
-});
-
+export const authApi = axios.create({ baseURL: serviceUrl(4003, "/api/auth") });
 export const seatApi = axios.create({
-  baseURL: "http://localhost:4001/api/seats",
+  baseURL: serviceUrl(4001, "/api/seats"),
 });
-
 export const bookingApi = axios.create({
-  baseURL: "http://localhost:4003/api/bookings",
+  baseURL: serviceUrl(4003, "/api/bookings"),
+});
+export const catalogApi = axios.create({
+  baseURL: serviceUrl(4006, "/api/catalog"),
 });
 
-// Attach access token
-bookingApi.interceptors.request.use((config) => {
-  const token = getAccessToken();
-  if (!token) return config;
-
-  config.headers = {
-    ...config.headers,
-    Authorization: `Bearer ${token}`,
-  };
-
-  return config;
-});
-
-// On 401 try to refresh once
-let isRefreshing = false;
 let refreshPromise = null;
-
-bookingApi.interceptors.response.use(
-  (res) => res,
-  async (err) => {
-    const original = err.config;
-    if (!original || original._retry) return Promise.reject(err);
-
-    if (err.response && err.response.status === 401) {
-      const refreshToken = getRefreshToken();
-      if (!refreshToken) return Promise.reject(err);
-
-      if (!isRefreshing) {
-        isRefreshing = true;
-        refreshPromise = authApi
-          .post("/refresh", { refreshToken })
-          .then((r) => {
-            const data = r.data;
-            setAuthSession(data.user, data.accessToken, data.refreshToken);
-            isRefreshing = false;
-            refreshPromise = null;
-            return data;
-          })
-          .catch((e) => {
-            isRefreshing = false;
-            refreshPromise = null;
-            clearAuthSession();
-            throw e;
-          });
-      }
-
-      try {
-        const data = await refreshPromise;
-        original._retry = true;
-        original.headers = original.headers || {};
-        original.headers.Authorization = `Bearer ${data.accessToken}`;
-        return bookingApi(original);
-      } catch (e) {
-        return Promise.reject(err);
-      }
+const publicAuthPaths = [
+  "/login",
+  "/register",
+  "/refresh",
+  "/forgot-password",
+  "/reset-password",
+];
+for (const client of [authApi, bookingApi, catalogApi]) {
+  client.interceptors.request.use((config) => {
+    const token = getAccessToken();
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
     }
-
-    return Promise.reject(err);
-  },
-);
+    return config;
+  });
+  client.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const original = error.config;
+      if (
+        !original ||
+        original._retry ||
+        error.response?.status !== 401 ||
+        (client === authApi && publicAuthPaths.includes(original.url))
+      )
+        throw error;
+      const refreshToken = getRefreshToken();
+      if (!refreshToken) throw error;
+      original._retry = true;
+      try {
+        const currentToken = getAccessToken();
+        if (
+          currentToken &&
+          original.headers?.Authorization !== `Bearer ${currentToken}`
+        )
+          return client(original);
+        if (!refreshPromise)
+          refreshPromise = authApi
+            .post("/refresh", { refreshToken })
+            .then(({ data }) => {
+              setAuthSession(data.user, data.accessToken, data.refreshToken);
+              return data;
+            })
+            .catch((refreshError) => {
+              clearAuthSession();
+              throw refreshError;
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
+        await refreshPromise;
+        return client(original);
+      } catch {
+        throw error;
+      }
+    },
+  );
+}
