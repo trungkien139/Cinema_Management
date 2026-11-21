@@ -1,85 +1,62 @@
 const { Kafka, logLevel } = require("kafkajs");
-
+const { recordNotification } = require("./delivery");
+const { startWorker } = require("../../../../../shared/outbox");
 const NOTIFICATION_TOPIC = "cinema.notifications";
-const processedNotifications = [];
-
-function recordNotification(item) {
-  processedNotifications.unshift({
-    ...item,
-    processedAt: new Date().toISOString(),
+function startNotificationConsumer(env, db) {
+  const kafka = new Kafka({
+    clientId: "cinema-notification",
+    brokers: env.kafkaBrokers,
+    logLevel: logLevel.NOTHING,
+    retry: { retries: 3 },
+    connectionTimeout: 5000,
   });
-  if (processedNotifications.length > 200) {
-    processedNotifications.length = 200;
-  }
+  let consumer,
+    connected = false;
+  const stopRetry = startWorker(async () => {
+    if (connected) return;
+    if (consumer) await consumer.disconnect().catch(() => {});
+    consumer = kafka.consumer({ groupId: "cinema-notification-group" });
+    await consumer.connect();
+    await consumer.subscribe({
+      topic: NOTIFICATION_TOPIC,
+      fromBeginning: true,
+    });
+    await consumer.run({
+      eachMessage: async ({ topic, partition, message }) => {
+        let payload;
+        try {
+          payload = JSON.parse(message.value.toString());
+        } catch {
+          payload = null;
+        }
+        if (
+          !payload?.eventId ||
+          typeof payload.to !== "string" ||
+          !payload.to.includes("@") ||
+          !payload.bookingId ||
+          !payload.title ||
+          !payload.content
+        ) {
+          await db.query(
+            `INSERT INTO notification_errors(source_key,payload,error) VALUES($1,$2,'INVALID_NOTIFICATION_EVENT') ON CONFLICT DO NOTHING`,
+            [
+              `${topic}:${partition}:${message.offset}`,
+              message.value?.toString() || "",
+            ],
+          );
+          return;
+        }
+        await recordNotification(db, payload);
+      },
+    });
+    connected = true;
+    consumer.on(consumer.events.CRASH, () => {
+      connected = false;
+    });
+  }, 5000);
+  return async () => {
+    stopRetry();
+    await consumer?.disconnect();
+  };
 }
-
-function getProcessedNotifications() {
-  return processedNotifications;
-}
-
-function startNotificationConsumer(brokers) {
-  const brokerList = Array.isArray(brokers) && brokers.length ? brokers : ["127.0.0.1:9092"];
-
-  async function connectWithRetry() {
-    try {
-      const kafka = new Kafka({
-        clientId: "cinema-notification",
-        brokers: brokerList,
-        logLevel: logLevel.NOTHING,
-        connectionTimeout: 10000,
-        requestTimeout: 15000,
-        retry: {
-          initialRetryTime: 300,
-          retries: 3,
-        },
-      });
-
-      const consumer = kafka.consumer({
-        groupId: "cinema-notification-group",
-        sessionTimeout: 10000,
-        heartbeatInterval: 2000,
-        allowAutoTopicCreation: true,
-      });
-      await consumer.connect();
-      await consumer.subscribe({ topic: NOTIFICATION_TOPIC, fromBeginning: true });
-
-      const disconnectCleanly = () => {
-        consumer.disconnect().finally(() => process.exit(0));
-      };
-      process.once("SIGTERM", disconnectCleanly);
-      process.once("SIGINT", disconnectCleanly);
-
-      console.log(`[notification] Listening on Kafka topic '${NOTIFICATION_TOPIC}'`);
-
-      await consumer.run({
-        eachMessage: async ({ message }) => {
-          if (!message || !message.value) return;
-          try {
-            const payload = JSON.parse(message.value.toString());
-            console.log(
-              `[notification] Processed Kafka event '${payload.event || "MESSAGE"}' for user=${payload.to} booking=${payload.bookingId || "N/A"}`
-            );
-            recordNotification({
-              status: "SENT",
-              source: "KAFKA",
-              ...payload,
-            });
-          } catch (err) {
-            console.error("[notification] Failed to parse Kafka message:", err.message);
-          }
-        },
-      });
-    } catch (_err) {
-      setTimeout(connectWithRetry, 5000);
-    }
-  }
-
-  connectWithRetry();
-}
-
-module.exports = {
-  NOTIFICATION_TOPIC,
-  recordNotification,
-  getProcessedNotifications,
-  startNotificationConsumer,
-};
+module.exports = { NOTIFICATION_TOPIC, startNotificationConsumer };

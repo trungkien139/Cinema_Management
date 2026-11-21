@@ -17,6 +17,7 @@ function mapUserRow(row) {
       : null,
     passwordHash: row.password_hash,
     role: row.role,
+    tokenVersion: row.token_version || 0,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -64,7 +65,7 @@ const User = {
   async setCustomerStatus(userId, active) {
     const res = await query(
       `UPDATE users
-       SET active = $2, updated_at = NOW()
+       SET active = $2, token_version = token_version + 1, updated_at = NOW()
        WHERE id::text = $1 AND role = 'CUSTOMER'
        RETURNING *`,
       [String(userId), Boolean(active)]
@@ -76,6 +77,7 @@ const User = {
     const res = await query(
       `UPDATE users
        SET password_hash = $2,
+           token_version = token_version + 1,
            password_reset_token_hash = '',
            password_reset_expires_at = NULL,
            updated_at = NOW()
@@ -123,3 +125,4 @@ const User = {
 };
 
 module.exports = User;
+module.exports.mapUserRow = mapUserRow;

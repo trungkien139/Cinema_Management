@@ -1,21 +1,14 @@
 # Backend
 
-Microservices organized by business capability:
+Một hợp đồng auth tại `booking-order:4003`. Các service đang chạy: Booking/Auth, Seat, Payment, Catalog, Notification. Auth/POS legacy đã được loại bỏ theo quyết định một web.
 
-- seat-management (central seat truth)
-- pos-sales (sales entry points)
-- booking-order
-- payment
-- notification
+- `npm ci`
+- `npm run migrate`: schema canonical `../database/schema.sql` và migration bổ sung, trong transaction có schema lock.
+- `npm run dev`: migrate trước, sau đó khởi chạy các service.
+- `npm test`: unit và integration. Integration/Kafka cần `CINEMA_TEST_DATABASE_URL`, `CINEMA_TEST_REDIS_URL`, `CINEMA_TEST_KAFKA_BROKERS`; thiếu biến sẽ SKIP.
 
-Each service keeps code by module (controller/service/repository/model) to avoid a single oversized file.
+Tạo `backend/.env` từ `.env.example` nếu chưa có khi chạy bằng Node. Không đặt PORT chung. Không chạy Node song song Compose backend trên cùng cổng.
 
-## Distributed Database & Messaging
+Shared modules nằm ở `shared/`: inventory validation, auth/service secret, transaction/advisory lock, outbox/worker. Chỉ một schema PG dùng chung; không giả định các service có DB độc lập.
 
-All relational services share the PostgreSQL database `cinema_management` (`DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/cinema_management`) with dedicated tables (`users`, `refresh_tokens`, `movies`, `events`, `showtimes`, `seats`, `holds`, `bookings`).
-
-- **PostgreSQL 16**: Relational storage with ACID transactions and optimistic version locking (`seats.version`).
-- **Redis 7**: High-speed distributed seat locks (`SET ... PX ... NX` + Lua release), idempotency key cache, and realtime Socket.IO pub/sub (`REDIS_URI=redis://127.0.0.1:6379`).
-- **Apache Kafka**: Distributed event queue (`cinema.notifications` topic) between `booking-order` and `notification` (`KAFKA_BROKERS=127.0.0.1:9092`).
-
-Run the services from `backend` with `npm run dev`.
+Luồng checkout, idempotency, recovery, outbox/SMTP và tiêu chí bàn giao nằm trong [system-review.md](../system-review.md).

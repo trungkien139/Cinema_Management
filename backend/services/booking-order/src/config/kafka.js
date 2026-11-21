@@ -75,3 +75,8 @@ module.exports = {
   initNotificationProducer,
   publishNotification,
 };
+
+module.exports.stopNotificationProducer = async () => {
+  if (producer) await producer.disconnect();
+  connected = false;
+};

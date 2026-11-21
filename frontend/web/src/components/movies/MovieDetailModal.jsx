@@ -41,6 +41,7 @@ export function MovieDetailModal({ movie, onClose, onBookNow }) {
               Book Tickets
             </button>
             <button 
+              disabled={!movie.trailerUrl}
               className="trailer-btn-large"
               onClick={() => window.open(movie.trailerUrl.replace('embed/', 'watch?v='), '_blank')}
             >

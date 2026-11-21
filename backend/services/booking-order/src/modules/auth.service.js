@@ -1,10 +1,11 @@
+const { transaction } = require("../../../../shared/transaction");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const env = require("../config/env");
 const User = require("./user.model");
-const RefreshToken = require("./refresh.model");
+const { pool } = require("../config/db");
 
 function createMailTransport() {
   if (!env.smtpUser || !env.smtpPass) {
@@ -22,7 +23,7 @@ function normalizeEmail(email) {
 
 function sanitizeUser(user) {
   return {
-    id: String(user.id || user._id),
+    id: user.id,
     fullName: user.fullName,
     email: user.email,
     phone: user.phone,
@@ -36,11 +37,7 @@ function sanitizeUser(user) {
 
 function createAccessToken(user) {
   return jwt.sign(
-    {
-      sub: String(user.id || user._id),
-      email: user.email,
-      role: user.role,
-    },
+    { sub: user.id, email: user.email, role: user.role, ver: user.tokenVersion || 0 },
     env.jwtSecret,
     { expiresIn: env.jwtAccessExpiresIn }
   );
@@ -50,117 +47,80 @@ function sha256(input) {
   return crypto.createHash("sha256").update(String(input)).digest("hex");
 }
 
-function buildRefreshTokenString() {
-  return crypto.randomUUID() + "." + crypto.randomBytes(32).toString("hex");
-}
-
-async function createRefreshTokenRecord(userId) {
-  const token = buildRefreshTokenString();
-  const tokenHash = sha256(token);
-  const expiresAt = new Date(Date.now() + env.jwtRefreshExpiresDays * 24 * 60 * 60 * 1000);
-  await RefreshToken.create({ tokenHash, userId, expiresAt, revoked: false });
+async function createRefreshTokenRecord(userId, db = pool) {
+  const token = `${crypto.randomUUID()}.${crypto.randomBytes(32).toString("hex")}`;
+  const expiresAt = new Date(Date.now() + env.jwtRefreshExpiresDays * 86400000);
+  await db.query(
+    `INSERT INTO refresh_tokens (token_hash, user_id, expires_at, token_version)
+     SELECT $1, id::text, $3, token_version FROM users WHERE id::text = $2`,
+    [
+      sha256(token),
+      userId,
+      expiresAt,
+    ]
+  );
   return { token, expiresAt };
-}
-
-async function verifyRefreshToken(token) {
-  if (!token) throw new Error("MISSING_REFRESH_TOKEN");
-  const tokenHash = sha256(token);
-  const record = await RefreshToken.findOne({ tokenHash });
-  if (!record) throw new Error("REFRESH_NOT_FOUND");
-  if (record.revoked) throw new Error("REFRESH_REVOKED");
-  if (record.expiresAt < new Date()) throw new Error("REFRESH_EXPIRED");
-  return record;
 }
 
 async function revokeRefreshToken(token) {
   if (!token) return;
-  const tokenHash = sha256(token);
-  await RefreshToken.findOneAndUpdate({ tokenHash }, { revoked: true });
+  await pool.query(
+    "UPDATE refresh_tokens SET revoked = TRUE, updated_at = NOW() WHERE token_hash = $1",
+    [sha256(token)]
+  );
 }
 
 async function registerUser({ fullName, email, phone, password, adminSecret }) {
-  console.log("[registerUser] Received payload:", { fullName, email, phone, adminSecret });
-
   if (!fullName || !email || !password) {
     const error = new Error("Full name, email and password are required.");
     error.statusCode = 400;
     throw error;
   }
-
   const normalizedEmail = normalizeEmail(email);
   const trimmedPassword = String(password).trim();
-
   if (trimmedPassword.length < 6) {
     const error = new Error("Password must be at least 6 characters long.");
     error.statusCode = 400;
     throw error;
   }
+  const passwordHash = await bcrypt.hash(trimmedPassword, 12);
+  const role =
+    adminSecret && adminSecret === env.adminRegistrationSecret && env.adminRegistrationSecret
+      ? "ADMIN"
+      : "CUSTOMER";
 
-  const existingUser = await User.findOne({ email: normalizedEmail });
-  if (existingUser) {
-    console.log("[registerUser] Email already exists:", normalizedEmail);
-    const error = new Error("Email is already registered.");
-    error.statusCode = 409;
+  let user;
+  try {
+    user = await User.create({
+      fullName: String(fullName).trim(), email: normalizedEmail,
+      phone: phone ? String(phone).trim() : "", passwordHash, role,
+    });
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflict = new Error("Email is already registered.");
+      conflict.statusCode = 409;
+      throw conflict;
+    }
     throw error;
   }
-
-  console.log("[registerUser] Creating user with email:", normalizedEmail);
-  const passwordHash = await bcrypt.hash(trimmedPassword, 12);
-
-  let role = "CUSTOMER";
-  if (adminSecret && adminSecret === env.adminRegistrationSecret && env.adminRegistrationSecret) {
-    role = "ADMIN";
-  }
-
-  const user = await User.create({
-    fullName: String(fullName).trim(),
-    email: normalizedEmail,
-    phone: phone ? String(phone).trim() : "",
-    passwordHash,
-    role,
-  });
-
-  console.log("[registerUser] User created:", user.id, role);
-
-  const { token: refreshToken } = await createRefreshTokenRecord(String(user.id));
-
-  return {
-    user: sanitizeUser(user),
-    accessToken: createAccessToken(user),
-    refreshToken,
-  };
+  const { token: refreshToken } = await createRefreshTokenRecord(user.id);
+  return { user: sanitizeUser(user), accessToken: createAccessToken(user), refreshToken };
 }
 
 async function loginUser({ email, password }) {
-  const normalizedEmail = normalizeEmail(email);
-  const trimmedPassword = String(password || "").trim();
-
-  const user = await User.findOne({ email: normalizedEmail });
-  if (!user) {
+  const user = await User.findOne({ email: normalizeEmail(email) });
+  if (!user || !(await bcrypt.compare(String(password || "").trim(), user.passwordHash))) {
     const error = new Error("Invalid email or password.");
     error.statusCode = 401;
     throw error;
   }
-  if (user.active === false) {
+  if (!user.active) {
     const error = new Error("ACCOUNT_DISABLED");
     error.statusCode = 403;
     throw error;
   }
-
-  const isValid = await bcrypt.compare(trimmedPassword, user.passwordHash);
-  if (!isValid) {
-    const error = new Error("Invalid email or password.");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  const { token: refreshToken } = await createRefreshTokenRecord(String(user.id));
-
-  return {
-    user: sanitizeUser(user),
-    accessToken: createAccessToken(user),
-    refreshToken,
-  };
+  const { token: refreshToken } = await createRefreshTokenRecord(user.id);
+  return { user: sanitizeUser(user), accessToken: createAccessToken(user), refreshToken };
 }
 
 async function listCustomers() {
@@ -213,7 +173,8 @@ async function changePassword({ userId, currentPassword, newPassword }) {
 
   const passwordHash = await bcrypt.hash(trimmedPassword, 12);
   const updated = await User.updatePassword(userId, passwordHash);
-  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated) };
+  const replacement = await createRefreshTokenRecord(updated.id);
+  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated), refreshToken: replacement.token };
 }
 
 async function updateAvatar({ userId, avatarUrl }) {
@@ -303,22 +264,24 @@ async function resetPassword({ resetToken, newPassword }) {
 
   const passwordHash = await bcrypt.hash(trimmedPassword, 12);
   const updated = await User.updatePassword(user.id, passwordHash);
-  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated) };
+  const replacement = await createRefreshTokenRecord(updated.id);
+  return { user: sanitizeUser(updated), accessToken: createAccessToken(updated), refreshToken: replacement.token };
 }
 
 async function refreshTokens({ refreshToken }) {
-  const record = await verifyRefreshToken(refreshToken);
-  await RefreshToken.findByIdAndUpdate(record._id, { revoked: true });
-  const newRec = await createRefreshTokenRecord(record.userId);
-
-  const user = await User.findById(record.userId);
-  if (!user) throw new Error("USER_NOT_FOUND");
-
-  return {
-    user: sanitizeUser(user),
-    accessToken: createAccessToken(user),
-    refreshToken: newRec.token,
-  };
+  if (!refreshToken) throw new Error('MISSING_REFRESH_TOKEN');
+  return transaction(pool, async client => {
+    const { rows } = await client.query(`SELECT r.*, u.active, u.token_version AS current_version, to_jsonb(u) AS user_row
+      FROM refresh_tokens r JOIN users u ON u.id::text = r.user_id
+      WHERE token_hash = $1 FOR UPDATE OF r, u`, [sha256(refreshToken)]);
+    const record = rows[0];
+    if (!record || record.revoked || new Date(record.expires_at) <= new Date()) throw new Error('REFRESH_REVOKED');
+    if (!record.active || record.token_version !== record.current_version) throw new Error('USER_NOT_FOUND_OR_DISABLED');
+    await client.query('UPDATE refresh_tokens SET revoked = TRUE, updated_at = NOW() WHERE id = $1', [record.id]);
+    const replacement = await createRefreshTokenRecord(record.user_id, client);
+    const user = User.mapUserRow(record.user_row);
+    return { user: sanitizeUser(user), accessToken: createAccessToken(user), refreshToken: replacement.token };
+  });
 }
 
 function verifyToken(token) {

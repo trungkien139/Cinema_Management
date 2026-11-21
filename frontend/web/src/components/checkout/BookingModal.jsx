@@ -1,268 +1,220 @@
-import { useEffect, useMemo, useState } from "react";
-import { bookingApi, seatApi } from "../../services/apiClientFixed";
+import { useEffect, useRef, useState } from "react";
+import { bookingApi, catalogApi, seatApi } from "../../services/apiClientFixed";
 import { seatSocket } from "../../services/seatRealtime";
 import { SeatPickerGrid } from "../seat-map/SeatPickerGrid";
-import { SeatGridSkeleton } from "../seat-map/SeatGridSkeleton";
 import { PaymentModal } from "./PaymentModal";
 
-const showtimeSlots = [
-  { label: "09:00 AM", suffix: "0900" },
-  { label: "12:30 PM", suffix: "1230" },
-  { label: "04:00 PM", suffix: "1600" },
-  { label: "07:30 PM", suffix: "1930" },
-  { label: "10:30 PM", suffix: "2230" },
-];
-
-function buildSeatIds() {
-  const rows = ["E", "D", "C", "B", "A"];
-  const result = [];
-  rows.forEach((row) => {
-    for (let i = 1; i <= 10; i += 1) {
-      result.push(`${row}${i}`);
-    }
-  });
-  return result;
-}
-
-function parseDateParts(showtimeKey) {
-  const parts = showtimeKey.split("-");
-  if (parts.length < 3) {
-    const now = new Date();
-    return {
-      showDate: now.getDate(),
-      showMonth: now.getMonth() + 1,
-      showYear: now.getFullYear(),
-    };
-  }
-
-  const year = Number(parts[parts.length - 3]);
-  const month = Number(parts[parts.length - 2]);
-  const date = Number(parts[parts.length - 1]);
-
-  return {
-    showDate: Number.isFinite(date) ? date : 1,
-    showMonth: Number.isFinite(month) ? month : 1,
-    showYear: Number.isFinite(year) ? year : new Date().getFullYear(),
-  };
-}
-
-export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
-  const [selectedSlot, setSelectedSlot] = useState(showtimeSlots[0]);
+export function BookingModal({ movie, onClose }) {
+  const [showtimes, setShowtimes] = useState([]);
+  const [showtimeId, setShowtimeId] = useState("");
+  const [detail, setDetail] = useState(null);
   const [seatStates, setSeatStates] = useState({});
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [pendingBooking, setPendingBooking] = useState(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [loadingSeats, setLoadingSeats] = useState(false);
-  const [pendingBooking, setPendingBooking] = useState(null);
-
-  const seatIds = useMemo(() => buildSeatIds(), []);
-  const showtimeId = `${movie.showtimeKey}-${selectedSlot.suffix}`;
-
+  const busy = useRef(false);
+  const intentKey = useRef(crypto.randomUUID());
   useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
-  useEffect(() => {
-    let mounted = true;
-    setSelectedSeats([]);
-
-    async function loadSeats() {
-      setLoadingSeats(true);
-      try {
-        const response = await seatApi.get(`/${showtimeId}`);
-        if (!mounted) return;
-        const map = {};
-        response.data.items.forEach((item) => {
-          map[item.seatId] = item;
-        });
-        setSeatStates(map);
-      } catch (_error) {
-        if (!mounted) return;
-        setSeatStates({});
-      } finally {
-        if (mounted) {
-          setLoadingSeats(false);
+    let active = true;
+    catalogApi
+      .get("/showtimes", { params: { movieId: movie.movieId } })
+      .then(({ data }) => {
+        if (!active) return;
+        setShowtimes(data.items);
+        setShowtimeId(data.items[0]?.showtimeId || "");
+        if (!data.items.length) {
+          setError("Phim chưa có suất đang mở bán.");
+          setLoading(false);
         }
+      })
+      .catch(() => {
+        if (active) {
+          setError("Không tải được suất chiếu.");
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [movie.movieId]);
+  useEffect(() => {
+    if (!showtimeId) return undefined;
+    let active = true;
+    let generation = 0;
+    setSelectedSeats([]);
+    setDetail(null);
+    setLoading(true);
+    setError("");
+    intentKey.current = crypto.randomUUID();
+    async function load() {
+      const revision = ++generation;
+      try {
+        const [info, seats] = await Promise.all([
+          catalogApi.get(`/showtimes/${showtimeId}`),
+          seatApi.get(`/${showtimeId}`),
+        ]);
+        if (!active || revision !== generation) return;
+        setDetail(info.data);
+        setSeatStates(
+          Object.fromEntries(seats.data.items.map((s) => [s.seatId, s])),
+        );
+        setError("");
+      } catch {
+        if (active) {
+          setDetail(null);
+          setError("Không tải được sơ đồ ghế. Vui lòng mở lại suất chiếu.");
+        }
+      } finally {
+        if (active) setLoading(false);
       }
     }
-
-    loadSeats();
-    seatSocket.emit("seat-room:join", showtimeId);
-
-    const onSeatUpdated = (payload) => {
-      if (payload.showtimeId !== showtimeId) return;
-      setSeatStates((prev) => ({
-        ...prev,
-        [payload.seatId]: {
-          ...(prev[payload.seatId] || {}),
-          seatId: payload.seatId,
-          status: payload.status,
-        },
-      }));
-      if (payload.status === "BOOKED") {
-        setSelectedSeats((prev) => prev.filter((s) => s !== payload.seatId));
-      }
+    const join = () => {
+      seatSocket.emit("seat-room:join", showtimeId);
+      load();
     };
-
-    seatSocket.on("seat.updated", onSeatUpdated);
-
+    const update = (payload) => {
+      if (payload.showtimeId !== showtimeId) return;
+      // Snapshot includes all seat versions and avoids stale out-of-order event writes.
+      load();
+    };
+    join();
+    seatSocket.on("connect", join);
+    seatSocket.on("seat.updated", update);
     return () => {
-      mounted = false;
-      seatSocket.off("seat.updated", onSeatUpdated);
+      active = false;
+      seatSocket.emit("seat-room:leave", showtimeId);
+      seatSocket.off("connect", join);
+      seatSocket.off("seat.updated", update);
     };
   }, [showtimeId]);
-
-  function toggleSeat(seatId, status) {
-    if (status === "booked") return;
-    setSelectedSeats((prev) => {
-      if (prev.includes(seatId)) {
-        return prev.filter((item) => item !== seatId);
-      }
-      return [...prev, seatId];
-    });
-  }
-
   async function confirmBooking() {
-    if (!selectedSeats.length) return;
-
+    if (busy.current || !detail || !selectedSeats.length) return;
+    busy.current = true;
     setSubmitting(true);
     setError("");
-
     try {
-      const dateParts = parseDateParts(movie.showtimeKey);
-
-      const response = await bookingApi.post("/create", {
-        userId,
-        movieTitle: movie.title,
-        showtimeId,
-        showtimeLabel: selectedSlot.label,
-        showDate: dateParts.showDate,
-        showMonth: dateParts.showMonth,
-        showYear: dateParts.showYear,
-        seatIds: selectedSeats,
-        seatPrice: 120000,
-      });
-
-      setPendingBooking(response.data);
-    } catch (apiError) {
-      if (!apiError.response) {
-        setError(
-          "Cannot connect to booking services. Please start backend services and try again.",
-        );
-      } else if (apiError.response.data?.error?.error) {
-        setError(apiError.response.data.error.error);
-      } else {
-        setError(
-          apiError.response.data?.error ||
-            "Seat is no longer available. Please choose another one.",
-        );
-      }
+      const { data } = await bookingApi.post(
+        "/create",
+        { showtimeId, seatIds: selectedSeats },
+        { headers: { "Idempotency-Key": intentKey.current } },
+      );
+      setPendingBooking(data);
+      setPaymentOpen(true);
+    } catch (err) {
+      setError(
+        err.response?.data?.error || "Không thể giữ ghế. Vui lòng chọn lại.",
+      );
     } finally {
+      busy.current = false;
       setSubmitting(false);
     }
   }
-
-  function handlePaid(_booking) {
-    onPaymentSuccess("Dat cho thanh cong");
-    setSelectedSeats([]);
-    setPendingBooking(null);
-    onClose();
+  async function discard() {
+    if (busy.current) return;
+    busy.current = true;
+    setSubmitting(true);
+    try {
+      await bookingApi.delete(`/${pendingBooking.bookingId}`);
+      setPendingBooking(null);
+      setSelectedSeats([]);
+      intentKey.current = crypto.randomUUID();
+    } catch {
+      setError("Chưa hủy được đơn. Hãy kiểm tra mục vé.");
+    } finally {
+      busy.current = false;
+      setSubmitting(false);
+    }
   }
-
-  const estimatedTotal = selectedSeats.length * 120000;
-
   return (
     <div
       className="modal-backdrop"
       role="dialog"
+      aria-label="Đặt vé"
       aria-modal="true"
-      onClick={onClose}
     >
-      <div
-        className="booking-modal"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="booking-modal">
         <button type="button" className="close-btn" onClick={onClose}>
-          x
+          ×
         </button>
-
-        <p className="section-kicker">Book tickets</p>
         <h2>{movie.title}</h2>
-
-        <div className="slot-wrap">
-          <h3>Select showtime</h3>
-          <div className="slot-row">
-            {showtimeSlots.map((slot) => (
-              <button
-                key={slot.suffix}
-                type="button"
-                className={`slot-btn ${selectedSlot.suffix === slot.suffix ? "active" : ""}`}
-                onClick={() => setSelectedSlot(slot)}
-              >
-                {slot.label}
-              </button>
+        <label>
+          Suất chiếu
+          <select
+            aria-label="Suất chiếu"
+            value={showtimeId}
+            disabled={!!pendingBooking || submitting}
+            onChange={(e) => setShowtimeId(e.target.value)}
+          >
+            {showtimes.map((s) => (
+              <option key={s.showtimeId} value={s.showtimeId}>
+                {new Date(s.startsAt).toLocaleString("vi-VN")} · {s.label}
+              </option>
             ))}
-          </div>
-        </div>
-
-        <h3>Select seats ({selectedSeats.length} selected)</h3>
-        {loadingSeats ? (
-          <SeatGridSkeleton />
-        ) : (
-          <SeatPickerGrid
-            seats={seatIds}
-            seatStates={seatStates}
-            selectedSeats={selectedSeats}
-            onToggleSeat={toggleSeat}
-          />
-        )}
-
-        <div className="seat-legend">
-          <span>
-            <i className="legend-dot available" /> Available
-          </span>
-          <span>
-            <i className="legend-dot selected" /> Selected
-          </span>
-          <span>
-            <i className="legend-dot held" /> Held
-          </span>
-          <span>
-            <i className="legend-dot booked" /> Booked
-          </span>
-        </div>
-
-        {error ? <p className="error-text">{error}</p> : null}
-
-        <div className="booking-footer">
-          <div>
-            <p className="muted">Estimated total</p>
-            <h3>{estimatedTotal.toLocaleString("vi-VN")} VND</h3>
-          </div>
+          </select>
+        </label>
+        {loading ? <p role="status">Đang tải ghế...</p> : null}
+        {detail ? (
+          <>
+            <p>
+              {detail.cinemaName} · {detail.roomName}
+            </p>
+            <SeatPickerGrid
+              seats={detail.seats.map((s) => s.seatId)}
+              seatStates={seatStates}
+              selectedSeats={selectedSeats}
+              onToggleSeat={(id, status) => {
+                if (pendingBooking || submitting || status !== "available")
+                  return;
+                setSelectedSeats((old) =>
+                  old.includes(id) ? old.filter((s) => s !== id) : [...old, id],
+                );
+                intentKey.current = crypto.randomUUID();
+              }}
+            />
+            <p>
+              Tổng tiền:{" "}
+              {(selectedSeats.length * detail.seatPrice).toLocaleString(
+                "vi-VN",
+              )}{" "}
+              VND
+            </p>
+          </>
+        ) : null}
+        {error ? (
+          <p role="alert" className="error-text">
+            {error}
+          </p>
+        ) : null}
+        {!pendingBooking ? (
           <button
-            type="button"
-            className="primary-btn confirm"
-            disabled={!selectedSeats.length || submitting}
+            className="primary-btn"
+            disabled={loading || !detail || !selectedSeats.length || submitting}
             onClick={confirmBooking}
           >
-            {submitting ? "Processing..." : "Confirm booking"}
+            Xác nhận đặt vé
           </button>
-        </div>
+        ) : (
+          <>
+            <button
+              className="primary-btn"
+              disabled={submitting}
+              onClick={() => setPaymentOpen(true)}
+            >
+              Tiếp tục thanh toán
+            </button>
+            <button disabled={submitting} onClick={discard}>
+              Hủy đơn đang giữ
+            </button>
+          </>
+        )}
       </div>
-
-      {pendingBooking ? (
+      {pendingBooking && paymentOpen ? (
         <PaymentModal
           booking={pendingBooking}
-          userId={userId}
-          onClose={() => setPendingBooking(null)}
-          onPaid={handlePaid}
+          onClose={() => setPaymentOpen(false)}
         />
       ) : null}
     </div>
