@@ -7,7 +7,7 @@ function formatDate(booking) {
   return `${String(booking.showDate).padStart(2, "0")}/${String(booking.showMonth).padStart(2, "0")}/${booking.showYear}`;
 }
 
-export function MyTicketsPage({ userId, onPaidSuccess }) {
+export function MyTicketsPage({ userId }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [payingTicket, setPayingTicket] = useState(null);
@@ -17,7 +17,7 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
 
    setLoading(true);
    try {
-     const response = await bookingApi.get("/", { params: { userId } });
+     const response = await bookingApi.get("/");
      setTickets(response.data.items || response.data || []);
    } catch (err) {
      console.error("Load tickets failed:", err);
@@ -29,11 +29,6 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
   useEffect(() => {
    loadTickets();
   }, [userId]);
-
-  function handlePaid(booking) {
-   setTickets((prev) => prev.map((item) => (item.bookingId === booking.bookingId ? booking : item)));
-   onPaidSuccess("Dat cho thanh cong");
-  }
 
   if (!userId) {
    return (
@@ -63,11 +58,25 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
            <p><strong>Gio:</strong> {ticket.showtimeLabel}</p>
            <p><strong>Cho ngoi:</strong> {(ticket.seatIds || []).join(", ")}</p>
            <p><strong>Gia ve:</strong> {(ticket.totalAmount ?? 0).toLocaleString("vi-VN")} VND</p>
-           <p><strong>Trang thai:</strong> {ticket.paymentStatus === "PAID" ? "Da thanh toan" : "Chua thanh toan"}</p>
+           <p>
+             <strong>Trạng thái:</strong>{" "}
+             {ticket.bookingStatus === "BOOKED" && ticket.paymentStatus === "PAID"
+               ? "Đã thanh toán, vé đã xác nhận"
+               : ticket.bookingStatus === "PAYMENT_REVIEW"
+                 ? "Đã nhận thanh toán, đang đối soát"
+                 : ticket.paymentStatus === "REFUNDED"
+                   ? "Đã hoàn tiền"
+                   : ticket.bookingStatus === "PAYING"
+                     ? "Đang chờ xác nhận thanh toán"
+                     : ticket.bookingStatus === "FAILED"
+                       ? "Thanh toán không thành công"
+                       : "Chờ thanh toán"}
+           </p>
 
-           {ticket.paymentStatus !== "PAID" ? (
+           {["PENDING_PAYMENT", "PAYING"].includes(ticket.bookingStatus) &&
+           new Date(ticket.holdExpiresAt).getTime() > Date.now() ? (
              <button type="button" className="primary-btn full" onClick={() => setPayingTicket(ticket)}>
-               Thanh toan
+               Tiếp tục thanh toán
              </button>
            ) : null}
          </article>
@@ -77,9 +86,7 @@ export function MyTicketsPage({ userId, onPaidSuccess }) {
      {payingTicket ? (
        <PaymentModal
          booking={payingTicket}
-         userId={userId}
          onClose={() => setPayingTicket(null)}
-         onPaid={handlePaid}
        />
      ) : null}
    </section>

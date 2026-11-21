@@ -1,13 +1,9 @@
 const crypto = require("crypto");
-const Hold = require("./hold.model");
+const { pool } = require("../../config/db");
 const {
   findOrCreateSeat,
   updateSeatWithVersion,
 } = require("../seat/seat.repository");
-
-function buildLockValue() {
-  return crypto.randomUUID();
-}
 
 function lockKey(showtimeId, seatId) {
   return `seat:${showtimeId}:${seatId}`;
@@ -18,18 +14,36 @@ function idempotencyKey(showtimeId, seatId, requestKey) {
 }
 
 async function acquireLock(redisClient, key, value, ttlMs) {
-  const result = await redisClient.set(key, value, "PX", ttlMs, "NX");
-  return result === "OK";
+  return (await redisClient.set(key, value, "PX", ttlMs, "NX")) === "OK";
 }
 
 async function releaseLock(redisClient, key, value) {
-  const releaseScript = `
+  const script = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
   return redis.call("del", KEYS[1])
 else
   return 0
 end`;
-  await redisClient.eval(releaseScript, 1, key, value);
+  await redisClient.eval(script, 1, key, value);
+}
+
+async function beginTransaction() {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    return client;
+  } catch (error) {
+    client.release();
+    throw error;
+  }
+}
+
+async function broadcastSeatUpdate(realtimePublisher, payload) {
+  try {
+    await realtimePublisher.broadcast(payload);
+  } catch (error) {
+    console.error("seat realtime broadcast failed:", error.message);
+  }
 }
 
 async function holdSeat({
@@ -42,6 +56,9 @@ async function holdSeat({
   redisClient,
   realtimePublisher,
 }) {
+  if (!showtimeId || !seatId || !userId || !Number.isFinite(holdMinutes) || holdMinutes <= 0) {
+    throw new Error("INVALID_HOLD_REQUEST");
+  }
   const idemKey = requestKey ? idempotencyKey(showtimeId, seatId, requestKey) : null;
   if (idemKey) {
     const cached = await redisClient.get(idemKey);
@@ -49,170 +66,236 @@ async function holdSeat({
   }
 
   const key = lockKey(showtimeId, seatId);
-  const value = buildLockValue();
-  const locked = await acquireLock(redisClient, key, value, lockTtlMs);
-  if (!locked) {
+  const value = crypto.randomUUID();
+  if (!(await acquireLock(redisClient, key, value, lockTtlMs))) {
     throw new Error("SEAT_BUSY");
   }
 
+  let response;
+  let didExpire = false;
   try {
-    const seat = await findOrCreateSeat(showtimeId, seatId);
-    if (seat.status !== "AVAILABLE") {
-      throw new Error("SEAT_UNAVAILABLE");
+    const client = await beginTransaction();
+    try {
+      await findOrCreateSeat(showtimeId, seatId, client);
+      const expiredSeat = await client.query(
+        `UPDATE seats
+         SET status = 'AVAILABLE', hold_id = NULL, held_by = NULL,
+             hold_expires_at = NULL, version = version + 1, updated_at = NOW()
+         WHERE showtime_id = $1 AND seat_id = $2 AND status = 'HELD'
+           AND hold_expires_at <= NOW()
+         RETURNING hold_id`,
+        [showtimeId, seatId]
+      );
+      if (expiredSeat.rowCount) {
+        didExpire = true;
+        await client.query(
+          `UPDATE seat_holds SET status = 'EXPIRED', updated_at = NOW()
+           WHERE showtime_id = $1 AND seat_id = $2 AND status = 'ACTIVE'
+             AND expires_at <= NOW()`,
+          [showtimeId, seatId]
+        );
+      }
+
+      const seat = await findOrCreateSeat(showtimeId, seatId, client);
+      if (seat.status !== "AVAILABLE") throw new Error("SEAT_UNAVAILABLE");
+
+      const holdId = crypto.randomUUID();
+      const expiresAt = new Date(Date.now() + holdMinutes * 60 * 1000);
+      const updated = await updateSeatWithVersion({
+        showtimeId,
+        seatId,
+        expectedVersion: seat.version,
+        patch: { status: "HELD", holdId, heldBy: userId, holdExpiresAt: expiresAt },
+        client,
+      });
+      if (!updated) throw new Error("SEAT_RACE_CONDITION");
+
+      await client.query(
+        `INSERT INTO seat_holds (hold_id, showtime_id, seat_id, user_id, status, expires_at)
+         VALUES ($1, $2, $3, $4, 'ACTIVE', $5)`,
+        [holdId, showtimeId, seatId, userId, expiresAt]
+      );
+      response = { holdId, showtimeId, seatId, status: "HELD", expiresAt };
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
     }
 
-    const holdId = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + holdMinutes * 60 * 1000);
-
-    const updated = await updateSeatWithVersion({
-      showtimeId,
-      seatId,
-      expectedVersion: seat.version,
-      patch: {
-        status: "HELD",
-        holdId,
-        heldBy: userId,
-        holdExpiresAt: expiresAt,
-      },
-    });
-
-    if (!updated) {
-      throw new Error("SEAT_RACE_CONDITION");
+    if (idemKey) await redisClient.set(idemKey, JSON.stringify(response), "EX", 600);
+    if (didExpire) {
+      await broadcastSeatUpdate(realtimePublisher, {
+        action: "RELEASED", showtimeId, seatId, status: "AVAILABLE",
+      });
     }
-
-    await Hold.create({
-      holdId,
-      showtimeId,
-      seatId,
-      userId,
-      status: "ACTIVE",
-      expiresAt,
-    });
-
-    const payload = {
+    await broadcastSeatUpdate(realtimePublisher, {
       action: "HELD",
       showtimeId,
       seatId,
       status: "HELD",
-      holdId,
-      expiresAt,
-    };
-
-    await realtimePublisher.broadcast(payload);
-
-    const response = { holdId, showtimeId, seatId, status: "HELD", expiresAt };
-    if (idemKey) {
-      await redisClient.set(idemKey, JSON.stringify(response), "EX", 600);
-    }
+      holdId: response.holdId,
+      expiresAt: response.expiresAt,
+    });
     return response;
   } finally {
     await releaseLock(redisClient, key, value);
   }
 }
 
-async function confirmHeldSeat({
-  holdId,
+async function confirmHeldSeats({
+  holdIds,
   userId,
   lockTtlMs,
   redisClient,
   realtimePublisher,
 }) {
-  const hold = await Hold.findOne({ holdId, userId, status: "ACTIVE" });
-  if (!hold) throw new Error("HOLD_NOT_FOUND");
-  if (hold.expiresAt < new Date()) throw new Error("HOLD_EXPIRED");
+  if (!Array.isArray(holdIds) || !holdIds.length || !userId) {
+    throw new Error("INVALID_HOLD_REQUEST");
+  }
+  const uniqueHoldIds = [...new Set(holdIds)];
+  if (uniqueHoldIds.length !== holdIds.length) throw new Error("INVALID_HOLD_REQUEST");
 
-  const key = lockKey(hold.showtimeId, hold.seatId);
-  const value = buildLockValue();
-  const locked = await acquireLock(redisClient, key, value, lockTtlMs);
-  if (!locked) throw new Error("SEAT_BUSY");
+  const { rows: initialHolds } = await pool.query(
+    `SELECT hold_id, showtime_id, seat_id, status FROM seat_holds
+     WHERE hold_id = ANY($1::text[]) AND user_id = $2
+       AND status IN ('ACTIVE', 'CONFIRMED')`,
+    [uniqueHoldIds, userId]
+  );
+  if (initialHolds.length !== uniqueHoldIds.length) throw new Error("HOLD_NOT_FOUND");
+  if (initialHolds.every((hold) => hold.status === "CONFIRMED")) {
+    return { holdIds: uniqueHoldIds, status: "BOOKED" };
+  }
+  if (initialHolds.some((hold) => hold.status !== "ACTIVE")) {
+    throw new Error("HOLD_STATE_INVALID");
+  }
 
+  const orderedHolds = initialHolds.sort((a, b) =>
+    lockKey(a.showtime_id, a.seat_id).localeCompare(lockKey(b.showtime_id, b.seat_id))
+  );
+  const acquired = [];
   try {
-    const seat = await findOrCreateSeat(hold.showtimeId, hold.seatId);
-    if (seat.status !== "HELD" || seat.holdId !== holdId) {
-      throw new Error("SEAT_STATE_INVALID");
+    for (const hold of orderedHolds) {
+      const key = lockKey(hold.showtime_id, hold.seat_id);
+      const value = crypto.randomUUID();
+      if (!(await acquireLock(redisClient, key, value, lockTtlMs))) {
+        throw new Error("SEAT_BUSY");
+      }
+      acquired.push({ key, value });
     }
 
-    const updated = await updateSeatWithVersion({
-      showtimeId: hold.showtimeId,
-      seatId: hold.seatId,
-      expectedVersion: seat.version,
-      patch: {
-        status: "BOOKED",
-      },
-    });
+    const client = await beginTransaction();
+    try {
+      const { rows: holds } = await client.query(
+        `SELECT hold_id, showtime_id, seat_id, expires_at FROM seat_holds
+         WHERE hold_id = ANY($1::text[]) AND user_id = $2 AND status = 'ACTIVE'
+         FOR UPDATE`,
+        [uniqueHoldIds, userId]
+      );
+      if (holds.length !== uniqueHoldIds.length) throw new Error("HOLD_NOT_FOUND");
+      if (holds.some((hold) => new Date(hold.expires_at) <= new Date())) {
+        throw new Error("HOLD_EXPIRED");
+      }
 
-    if (!updated) throw new Error("SEAT_RACE_CONDITION");
-
-    hold.status = "CONFIRMED";
-    await hold.save();
-
-    const payload = {
-      action: "BOOKED",
-      showtimeId: hold.showtimeId,
-      seatId: hold.seatId,
-      status: "BOOKED",
-      holdId,
-    };
-    await realtimePublisher.broadcast(payload);
-
-    return {
-      holdId,
-      showtimeId: hold.showtimeId,
-      seatId: hold.seatId,
-      status: "BOOKED",
-    };
+      for (const hold of holds) {
+        const { rowCount } = await client.query(
+          `UPDATE seats SET status = 'BOOKED', hold_id = NULL, held_by = NULL,
+             hold_expires_at = NULL, version = version + 1, updated_at = NOW()
+           WHERE showtime_id = $1 AND seat_id = $2 AND status = 'HELD'
+             AND hold_id = $3 AND hold_expires_at > NOW()`,
+          [hold.showtime_id, hold.seat_id, hold.hold_id]
+        );
+        if (!rowCount) throw new Error("SEAT_STATE_INVALID");
+      }
+      await client.query(
+        `UPDATE seat_holds SET status = 'CONFIRMED', updated_at = NOW()
+         WHERE hold_id = ANY($1::text[]) AND user_id = $2`,
+        [uniqueHoldIds, userId]
+      );
+      await client.query("COMMIT");
+      for (const hold of holds) {
+        await broadcastSeatUpdate(realtimePublisher, {
+          action: "BOOKED",
+          showtimeId: hold.showtime_id,
+          seatId: hold.seat_id,
+          status: "BOOKED",
+          holdId: hold.hold_id,
+        });
+      }
+      return { holdIds: uniqueHoldIds, status: "BOOKED" };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   } finally {
-    await releaseLock(redisClient, key, value);
+    for (const lock of acquired.reverse()) {
+      await releaseLock(redisClient, lock.key, lock.value);
+    }
   }
 }
 
 async function releaseExpiredHolds({ lockTtlMs, redisClient, realtimePublisher }) {
-  const expiredHolds = await Hold.find({
-    status: "ACTIVE",
-    expiresAt: { $lte: new Date() },
-  }).limit(100);
-
+  const { rows: expiredHolds } = await pool.query(
+    `SELECT hold_id, showtime_id, seat_id FROM seat_holds
+     WHERE status = 'ACTIVE' AND expires_at <= NOW()
+     ORDER BY expires_at LIMIT 100`
+  );
+  let released = 0;
   for (const hold of expiredHolds) {
-    const key = lockKey(hold.showtimeId, hold.seatId);
-    const value = buildLockValue();
-    const locked = await acquireLock(redisClient, key, value, lockTtlMs);
-    if (!locked) continue;
-
+    const key = lockKey(hold.showtime_id, hold.seat_id);
+    const value = crypto.randomUUID();
+    if (!(await acquireLock(redisClient, key, value, lockTtlMs))) continue;
+    let seatReleased = false;
     try {
-      const seat = await findOrCreateSeat(hold.showtimeId, hold.seatId);
-      if (seat.status === "HELD" && seat.holdId === hold.holdId) {
-        const updated = await updateSeatWithVersion({
-          showtimeId: hold.showtimeId,
-          seatId: hold.seatId,
-          expectedVersion: seat.version,
-          patch: {
-            status: "AVAILABLE",
-            holdId: null,
-            heldBy: null,
-            holdExpiresAt: null,
-          },
-        });
-
-        if (updated) {
-          await realtimePublisher.broadcast({
-            action: "RELEASED",
-            showtimeId: hold.showtimeId,
-            seatId: hold.seatId,
-            status: "AVAILABLE",
-          });
+      const client = await beginTransaction();
+      try {
+        const { rows } = await client.query(
+          `SELECT hold_id FROM seat_holds
+           WHERE hold_id = $1 AND status = 'ACTIVE' AND expires_at <= NOW()
+           FOR UPDATE`,
+          [hold.hold_id]
+        );
+        if (!rows.length) {
+          await client.query("COMMIT");
+          continue;
         }
+        const result = await client.query(
+          `UPDATE seats SET status = 'AVAILABLE', hold_id = NULL, held_by = NULL,
+             hold_expires_at = NULL, version = version + 1, updated_at = NOW()
+           WHERE showtime_id = $1 AND seat_id = $2 AND status = 'HELD'
+             AND hold_id = $3 AND hold_expires_at <= NOW()`,
+          [hold.showtime_id, hold.seat_id, hold.hold_id]
+        );
+        seatReleased = result.rowCount > 0;
+        await client.query(
+          `UPDATE seat_holds SET status = 'EXPIRED', updated_at = NOW()
+           WHERE hold_id = $1 AND status = 'ACTIVE'`,
+          [hold.hold_id]
+        );
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
       }
-
-      hold.status = "EXPIRED";
-      await hold.save();
+      if (seatReleased) {
+        released += 1;
+        await broadcastSeatUpdate(realtimePublisher, {
+          action: "RELEASED",
+          showtimeId: hold.showtime_id,
+          seatId: hold.seat_id,
+          status: "AVAILABLE",
+        });
+      }
     } finally {
       await releaseLock(redisClient, key, value);
     }
   }
+  return released;
 }
 
-module.exports = {
-  holdSeat,
-  confirmHeldSeat,
-  releaseExpiredHolds,
-};
+module.exports = { holdSeat, confirmHeldSeats, releaseExpiredHolds };

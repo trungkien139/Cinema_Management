@@ -4,4 +4,27 @@ dotenv.config();
 
 module.exports = {
   port: Number(process.env.PORT || 4004),
+  databaseUrl:
+    process.env.DATABASE_URL ||
+    "postgresql://cinema:cinema_dev_password@localhost:5432/cinema_management",
+  vnPayTmnCode: process.env.VNPAY_TMN_CODE || "",
+  vnPayHashSecret: process.env.VNPAY_HASH_SECRET || "",
+  vnPayPaymentUrl:
+    process.env.VNPAY_PAYMENT_URL ||
+    "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+  vnPayRefundUrl:
+    process.env.VNPAY_REFUND_URL ||
+    "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction",
+  vnPayReturnUrl:
+    process.env.VNPAY_RETURN_URL ||
+    "http://localhost:4004/api/payments/vnpay/return",
+  vnPayIpnUrl:
+    process.env.VNPAY_IPN_URL ||
+    "http://localhost:4004/api/payments/vnpay/ipn",
+  frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
+  paymentProvider: process.env.PAYMENT_PROVIDER || "vnpay",
+  allowMockPayments: process.env.ALLOW_MOCK_PAYMENTS === "true",
+  bookingServiceBaseUrl:
+    process.env.BOOKING_SERVICE_BASE_URL || "http://localhost:4003",
+  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "",
 };

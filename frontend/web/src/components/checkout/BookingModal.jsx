@@ -46,7 +46,7 @@ function parseDateParts(showtimeKey) {
   };
 }
 
-export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
+export function BookingModal({ movie, onClose }) {
   const [selectedSlot, setSelectedSlot] = useState(showtimeSlots[0]);
   const [seatStates, setSeatStates] = useState({});
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -54,6 +54,7 @@ export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
   const [error, setError] = useState("");
   const [loadingSeats, setLoadingSeats] = useState(false);
   const [pendingBooking, setPendingBooking] = useState(null);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
   const seatIds = useMemo(() => buildSeatIds(), []);
   const showtimeId = `${movie.showtimeKey}-${selectedSlot.suffix}`;
@@ -139,7 +140,6 @@ export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
       const dateParts = parseDateParts(movie.showtimeKey);
 
       const response = await bookingApi.post("/create", {
-        userId,
         movieTitle: movie.title,
         showtimeId,
         showtimeLabel: selectedSlot.label,
@@ -147,10 +147,9 @@ export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
         showMonth: dateParts.showMonth,
         showYear: dateParts.showYear,
         seatIds: selectedSeats,
-        seatPrice: 120000,
       });
-
       setPendingBooking(response.data);
+      setPaymentModalOpen(true);
     } catch (apiError) {
       if (!apiError.response) {
         setError(
@@ -167,13 +166,6 @@ export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  function handlePaid(_booking) {
-    onPaymentSuccess("Dat cho thanh cong");
-    setSelectedSeats([]);
-    setPendingBooking(null);
-    onClose();
   }
 
   const estimatedTotal = selectedSeats.length * 120000;
@@ -249,20 +241,34 @@ export function BookingModal({ movie, userId, onClose, onPaymentSuccess }) {
           <button
             type="button"
             className="primary-btn confirm"
-            disabled={!selectedSeats.length || submitting}
+            disabled={!selectedSeats.length || submitting || Boolean(pendingBooking)}
             onClick={confirmBooking}
           >
             {submitting ? "Processing..." : "Confirm booking"}
           </button>
+          {pendingBooking && !paymentModalOpen ? (
+            <button type="button" onClick={() => setPaymentModalOpen(true)}>
+              Continue payment
+            </button>
+          ) : null}
+          {pendingBooking && !paymentModalOpen ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPendingBooking(null);
+                setSelectedSeats([]);
+              }}
+            >
+              Discard booking
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {pendingBooking ? (
+      {pendingBooking && paymentModalOpen ? (
         <PaymentModal
           booking={pendingBooking}
-          userId={userId}
-          onClose={() => setPendingBooking(null)}
-          onPaid={handlePaid}
+          onClose={() => setPaymentModalOpen(false)}
         />
       ) : null}
     </div>

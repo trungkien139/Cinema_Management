@@ -1,12 +1,12 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 const env = require("./config/env");
+const { pool } = require("./config/db");
 const { createBookingRouter } = require("./modules/booking/booking.controller");
 const { createAuthRouter } = require("./modules/auth.controller");
 
 async function start() {
-  await mongoose.connect(env.mongoUri);
+  await pool.query("SELECT 1");
 
   const app = express();
   app.use(cors());
@@ -19,6 +19,12 @@ async function start() {
   app.listen(env.port, () => {
     console.log(`booking-order running on ${env.port}`);
   });
+
+  const shutdown = async () => {
+    await pool.end();
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
 }
 
 start().catch((error) => {

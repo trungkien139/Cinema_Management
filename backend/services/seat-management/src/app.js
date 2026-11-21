@@ -2,7 +2,6 @@ const express = require("express");
 const cors = require("cors");
 const http = require("http");
 const { Server } = require("socket.io");
-const Seat = require("./modules/seat/seat.model");
 const { createSeatRouter } = require("./modules/seat/seat.controller");
 const { RealtimePublisher } = require("./modules/realtime/realtime.publisher");
 
@@ -24,7 +23,7 @@ function buildApp({ env, redis }) {
 
   const realtimePublisher = new RealtimePublisher(io, redis.pubClient, redis.subClient);
 
-  const ctx = { env, redis, Seat, realtimePublisher };
+  const ctx = { env, redis, realtimePublisher };
 
   app.use("/health", (_req, res) => res.json({ status: "ok" }));
   app.use("/api/seats", createSeatRouter(ctx));

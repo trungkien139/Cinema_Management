@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthModal } from "../../components/AuthModal";
 import { HeaderBar } from "../../components/home/HeaderBar";
 import { HeroBanner } from "../../components/home/HeroBanner";
@@ -8,8 +8,13 @@ import { MovieDetailModal } from "../../components/movies/MovieDetailModal";
 import { ExploreEventsSection } from "../../components/home/ExploreEventsSection";
 import { Footer } from "../../components/home/Footer";
 import { BookingModal } from "../../components/checkout/BookingModal";
-import { clearAuthSession, getStoredUser, getRefreshToken } from "../../services/apiClientFixed";
-import { authApi } from "../../services/apiClientFixed";
+import {
+  authApi,
+  bookingApi,
+  clearAuthSession,
+  getStoredUser,
+  getRefreshToken,
+} from "../../services/apiClientFixed";
 import { MyTicketsPage } from "./MyTicketsPage";
 import { AdminDashboardPage } from "../admin/AdminDashboardPage";
 
@@ -277,8 +282,74 @@ export function CustomerHomePage() {
     setToastMessage(message);
     setTimeout(() => {
       setToastMessage("");
-    }, 2200);
+    }, 5000);
   }
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const paymentReturn = url.searchParams.get("paymentReturn");
+    if (!paymentReturn) return;
+
+    const bookingId = url.searchParams.get("bookingId");
+    url.searchParams.delete("paymentReturn");
+    url.searchParams.delete("bookingId");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setCurrentPage("tickets");
+
+    if (paymentReturn === "unverified" || !bookingId) {
+      showSuccessToast(
+        "Chưa xác minh được giao dịch VNPay. Vui lòng làm mới mục vé để kiểm tra."
+      );
+      return;
+    }
+
+    let cancelled = false;
+    async function checkPaymentStatus() {
+      try {
+        for (let attempt = 0; attempt < 6; attempt += 1) {
+          const response = await bookingApi.get(
+            `/status/${encodeURIComponent(bookingId)}`
+          );
+          if (cancelled) return;
+          const booking = response.data;
+
+          if (booking.bookingStatus === "BOOKED" && booking.paymentStatus === "PAID") {
+            showSuccessToast("Thanh toán đã được xác nhận. Vé của bạn đã được đặt.");
+            return;
+          }
+          if (booking.paymentStatus === "REFUNDED") {
+            showSuccessToast("Khoản thanh toán đã được hoàn lại.");
+            return;
+          }
+          if (booking.bookingStatus === "PAYMENT_REVIEW") {
+            showSuccessToast(
+              "Thanh toán chưa thể xác nhận ghế. Giao dịch đang được đối soát."
+            );
+            return;
+          }
+          if (booking.bookingStatus === "FAILED") {
+            showSuccessToast("Thanh toán không hoàn tất. Vui lòng chọn ghế và đặt lại.");
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        if (!cancelled) {
+          showSuccessToast(
+            "Giao dịch đang xử lý. Mục vé sẽ được cập nhật khi nhận xác nhận."
+          );
+        }
+      } catch (_error) {
+        if (!cancelled) {
+          showSuccessToast("Không đọc được trạng thái giao dịch. Vui lòng kiểm tra mục vé.");
+        }
+      }
+    }
+
+    checkPaymentStatus();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function openAuthModal(nextAction = null) {
     setPendingAction(nextAction);
@@ -369,7 +440,7 @@ export function CustomerHomePage() {
         </section>
       ) : currentPage === "tickets" ? (
         <section className="home-content">
-          <MyTicketsPage userId={authUser?.id || null} onPaidSuccess={showSuccessToast} />
+          <MyTicketsPage userId={authUser?.id || null} />
           <Footer />
         </section>
       ) : currentPage === "admin" ? (
@@ -382,9 +453,7 @@ export function CustomerHomePage() {
       {movieForBooking && authUser ? (
         <BookingModal
           movie={movieForBooking}
-          userId={authUser.id}
           onClose={() => setMovieForBooking(null)}
-          onPaymentSuccess={showSuccessToast}
         />
       ) : null}
 

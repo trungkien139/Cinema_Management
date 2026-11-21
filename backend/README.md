@@ -8,4 +8,5 @@ Microservices organized by business capability:
 - payment
 - notification
 
-Each service keeps code by module (controller/service/repository/model) to avoid a single oversized file.
+Each service keeps code by module (controller/service/repository) to avoid a single oversized file.
+PostgreSQL stores booking, account, seat, and payment data. Redis provides distributed seat locks and realtime pub/sub.
