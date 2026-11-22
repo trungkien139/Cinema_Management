@@ -1,6 +1,6 @@
-const crypto = require('node:crypto');
 const defaults = require('./catalog.defaults.json');
 const { transaction } = require('../../../../../shared/transaction');
+const { topUpShowtimes } = require('./schedule.seed');
 
 // Explicit recovery, never called on every startup. Existing movies and schedules remain intact.
 async function recoverWebCatalog(pool, { withDemoShowtimes = false, allowDemo = false, now = new Date() } = {}) {
@@ -38,38 +38,14 @@ async function recoverWebCatalog(pool, { withDemoShowtimes = false, allowDemo = 
 }
 
 async function addMissingDemoShowtimes(db, now) {
-  const room = (await db.query(`SELECT r.* FROM rooms r WHERE r.active
-    AND EXISTS(SELECT 1 FROM room_seats s WHERE s.room_id=r.room_id)
-    ORDER BY (r.room_id='room-main') DESC,r.room_id LIMIT 1`)).rows[0];
-  if (!room) throw new Error('NO_ACTIVE_ROOM_FOR_DEMO');
-  await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`room:${room.room_id}`]);
-  const movies = (await db.query(`SELECT m.* FROM movies m WHERE m.active
-    AND NOT EXISTS(SELECT 1 FROM showtimes s JOIN rooms r ON r.room_id=s.room_id
-      WHERE s.movie_id=m.movie_id AND s.active AND r.active AND s.starts_at>$1)
-    ORDER BY m.display_order,m.created_at`,[now])).rows;
-  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
-  const part = type => parts.find(p=>p.type===type).value;
-  const midnight = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00+07:00`).getTime();
-  const slots = [9*60,12*60+30,16*60,19*60+30,23*60];
-  let inserted=0;
-  for (const movie of movies) {
-    const minutes = Number.parseInt(movie.duration,10) || 180;
-    if (minutes<1 || minutes>480) throw new Error('INVALID_MOVIE_DURATION');
-    let scheduled=false;
-    for (let day=0;day<60 && !scheduled;day++) for (const slot of slots) {
-      const start=new Date(midnight+day*86400000+slot*60000),end=new Date(start.getTime()+minutes*60000);
-      if (start.getTime()<=now.getTime()+30*60000) continue;
-      const overlap=await db.query(`SELECT 1 FROM showtimes WHERE room_id=$1 AND active
-        AND starts_at<$3::timestamptz+INTERVAL '15 minutes'
-        AND COALESCE(ends_at,starts_at+INTERVAL '3 hours')>$2::timestamptz-INTERVAL '15 minutes' LIMIT 1`,[room.room_id,start,end]);
-      if(overlap.rowCount)continue;
-      const hour=String(Math.floor(slot/60)).padStart(2,'0'),minute=String(slot%60).padStart(2,'0');
-      await db.query(`INSERT INTO showtimes(showtime_id,movie_id,movie_title,showtime_key,label,starts_at,ends_at,seat_price,room_id)
-        VALUES($1,$2,$3,$4,$5,$6,$7,120000,$8)`,[crypto.randomUUID(),movie.movie_id,movie.title,movie.showtime_key,`${hour}:${minute}`,start,end,room.room_id]);
-      inserted++;scheduled=true;break;
-    }
-    if(!scheduled)throw new Error('NO_FREE_DEMO_SLOT');
+  // Rich demo schedule: ensures all halls exist, then tops every active movie
+  // up to a few upcoming showings spread over the next days.
+  try {
+    const result = await topUpShowtimes(db, { minFuture: 3, now });
+    return result.inserted;
+  } catch (error) {
+    if (error.message === 'NO_ACTIVE_ROOM_FOR_SCHEDULE') throw new Error('NO_ACTIVE_ROOM_FOR_DEMO');
+    throw error;
   }
-  return inserted;
 }
 module.exports={recoverWebCatalog};
