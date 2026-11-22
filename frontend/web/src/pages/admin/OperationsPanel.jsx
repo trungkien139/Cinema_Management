@@ -240,7 +240,7 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
       <h3 className="admin-list-heading">Danh sách suất chiếu</h3>
       {shows.map((s) => (
         <div className="admin-operation-row" key={s.showtimeId}>
-          {s.movieTitle} · {new Date(s.startsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} ·{" "}
+          {s.movieTitle} · {s.roomName ? `${s.roomName} · ` : ""}{new Date(s.startsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} ·{" "}
           {s.label}
           <button
             onClick={() => {

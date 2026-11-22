@@ -13,7 +13,7 @@ module.exports = {
   paymentServiceBaseUrl:
     process.env.PAYMENT_SERVICE_BASE_URL || "http://localhost:4004",
   paymentProvider: process.env.PAYMENT_PROVIDER || "vnpay",
-  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "",
+  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "cinema-dev-internal-secret",
   jwtSecret: process.env.JWT_SECRET || "cinema-dev-secret",
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
   jwtRefreshExpiresDays: Number(process.env.JWT_REFRESH_EXPIRES_DAYS || 7),

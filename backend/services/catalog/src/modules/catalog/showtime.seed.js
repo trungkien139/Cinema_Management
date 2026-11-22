@@ -1,20 +1,22 @@
-const crypto = require("crypto");
 const { Movie } = require("./catalog.model");
 const Showtime = require("./showtime.model");
-
+const { query } = require("../../config/db");
+const { ensureRooms, planShowtimes, insertPlanned } = require("./schedule.seed");
 
 async function seedShowtimes() {
+  // Rooms are ensured on every boot (idempotent) so extra halls appear even on
+  // databases that already have showtimes; the rich schedule only fills an
+  // empty showtimes table.
+  const rooms = await ensureRooms({ query });
   if ((await Showtime.countDocuments()) > 0) return;
 
   const movies = await Movie.findActive();
-  // One room: schedule movies sequentially rather than assigning overlapping sessions.
-  const showtimes = movies.map((movie,index)=>({
-    showtimeId:crypto.randomUUID(),movieId:movie.movieId,movieTitle:movie.title,showtimeKey:movie.showtimeKey,
-    label:`Suất ${index+1}`,startsAt:new Date(Date.now()+(24+index*4)*3600000),
-    roomId:'room-main',seatPrice:120000,
-  }));
+  if (!movies.length) return;
 
-  if (showtimes.length) await Showtime.insertMany(showtimes);
+  const usable = rooms.filter((room) => room.active);
+  if (!usable.length) return;
+  const plan = await planShowtimes({ query }, { mode: "catalog", movies, rooms: usable, now: new Date() });
+  await insertPlanned({ query }, plan);
 }
 
 module.exports = { seedShowtimes };

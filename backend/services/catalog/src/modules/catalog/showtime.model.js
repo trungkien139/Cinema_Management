@@ -12,6 +12,8 @@ function map(row) {
     endsAt: row.ends_at,
     seatPrice: Number(row.seat_price),
     roomId: row.room_id,
+    roomName: row.room_name,
+    cinemaName: row.cinema_name,
     active: row.active,
   };
 }
@@ -134,7 +136,7 @@ const Showtime = {
   async findActive({ movieId, all = false } = {}) {
     return (
       await query(
-        `SELECT s.* FROM showtimes s JOIN movies m ON m.movie_id=s.movie_id JOIN rooms r ON r.room_id=s.room_id
+        `SELECT s.*, r.name AS room_name, r.cinema_name FROM showtimes s JOIN movies m ON m.movie_id=s.movie_id JOIN rooms r ON r.room_id=s.room_id
       WHERE ($1::text IS NULL OR s.movie_id=$1) ${all ? "" : "AND s.active AND m.active AND r.active AND s.starts_at > NOW()"} ORDER BY starts_at`,
         [movieId || null],
       )
