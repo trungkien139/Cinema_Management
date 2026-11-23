@@ -643,3 +643,16 @@ docker compose --env-file backend/test/phase1.env.example -p cinema-phase1 -f ba
 
 
 **Số liệu giai đoạn 1 đã kiểm chứng trên bản build cuối:** tổng 1.785/1.785 GET thành công; Payment không sẵn sàng 61,9 giây; request thanh toán trả 503 sau 34,6 ms; recovery tự hội tụ sau 20,7 giây từ restart. p95 trước/trong/sau lỗi theo movies/showtimes/seats và các lần đo chưa đạt nằm trong [PHASE1.md](docs/PHASE1.md). Cả 5 service test sau khi dừng đều exit 0. Backend 35/35, browser 9/9, frontend unit 2/2; chưa kiểm chứng HA hoặc nhiều replica.
+
+
+## Giai đoạn 2 — Nhiều instance và cân bằng tải
+
+Compose tại `infra/proxy/compose.yml` dùng 2 Booking + 2 Seat, Nginx một origin cho API/WebSocket, WebSocket-only có chủ đích. Header X-Instance-Id/X-Seat-Instances và handshake instance.identity phục vụ đối chiếu. Recovery có lease owner/expiry và optimistic claim version; worker chết cho phép claim lại sau expiry. Không bật retry POST mù tại proxy.
+
+```sh
+npm run build --prefix frontend/web
+docker compose --env-file backend/test/phase1.env.example -p cinema-phase1 -f infra/proxy/compose.yml up -d --build
+node backend/test/distributed/verify.js
+```
+
+Kết quả raw: `docs/verification/phase2/result.json`. 20 client: 1 thắng/19 HTTP 409, cả hai Booking/Seat được quan sát; replay qua Booking khác cùng booking; một payment; WebSocket hai instance nhận cùng cập nhật; kill Booking sau commit rồi replay không nhân bản; hai worker chỉ một claim; không có ghế bán trùng. Test throughput 40 GET cùng workload trên một/hai instance là phép thử nhỏ trên một máy, không cam kết cải thiện tuyến tính. Bài kill hiện kiểm chứng sau commit đã nhận; không suy rộng thành mọi điểm chết trước commit.

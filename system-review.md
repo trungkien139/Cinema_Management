@@ -385,3 +385,20 @@ Form đăng nhập chấp nhận email hoặc tên tài khoản; form đăng ký
 **Giới hạn:** mới chứng minh lỗi process/container trên một host. Recovery acceptance dùng persisted-state injection vào DB test, không phải merchant thật hoặc cắt mạng thực tế. Vẫn một schema PostgreSQL dùng chung, một Redis/Kafka, chưa HA, chưa load balancer/replica/worker lease/correlation toàn tuyến. Dừng sau commit giai đoạn 1, chỉ sang giai đoạn 2 khi chủ dự án xác nhận.
 
 Tài liệu và bằng chứng: [docs/PHASE1.md](docs/PHASE1.md), [DEMO.md](DEMO.md) mục 14, `docs/verification/phase1/result.json`, `samples.csv`, `phase1-tests.json`, `phase1-shutdown.json`. Chạy lại bằng `backend/test/compose.phase1.yml` với env example riêng và `node backend/scripts/verify-service-isolation.js`.
+
+
+## Giai đoạn 2 — Nhiều instance và cân bằng tải
+
+Compose tại `infra/proxy/compose.yml` dùng 2 Booking + 2 Seat, Nginx một origin cho API/WebSocket, WebSocket-only có chủ đích. Header X-Instance-Id/X-Seat-Instances và handshake instance.identity phục vụ đối chiếu. Recovery có lease owner/expiry và optimistic claim version; worker chết cho phép claim lại sau expiry. Không bật retry POST mù tại proxy.
+
+```sh
+npm run build --prefix frontend/web
+docker compose --env-file backend/test/phase1.env.example -p cinema-phase1 -f infra/proxy/compose.yml up -d --build
+node backend/test/distributed/verify.js
+```
+
+Kết quả raw: `docs/verification/phase2/result.json`. 20 client: 1 thắng/19 HTTP 409, cả hai Booking/Seat được quan sát; replay qua Booking khác cùng booking; một payment; WebSocket hai instance nhận cùng cập nhật; kill Booking sau commit rồi replay không nhân bản; hai worker chỉ một claim; không có ghế bán trùng. Test throughput 40 GET cùng workload trên một/hai instance là phép thử nhỏ trên một máy, không cam kết cải thiện tuyến tính. Bài kill hiện kiểm chứng sau commit đã nhận; không suy rộng thành mọi điểm chết trước commit.
+
+Backend regression 35/35 đạt. PostgreSQL/Redis/Kafka vẫn dùng chung host, chưa HA.
+
+Giai đoạn 2: browser E2E 9/9 đạt sau thay đổi WebSocket-only; frontend/API contract được giữ.

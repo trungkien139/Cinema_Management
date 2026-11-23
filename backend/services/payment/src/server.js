@@ -1,3 +1,4 @@
+const { identity } = require("../../../shared/identity");
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
@@ -6,6 +7,7 @@ const { createPaymentRouter } = require("./modules/payment/payment.controller");
 const { installShutdown } = require("../../../shared/lifecycle");
 
 const app = express();
+  app.use(identity("payment"));
 app.use(cors());
 app.use(express.json());
 

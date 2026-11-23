@@ -1,3 +1,4 @@
+const { identity, instanceId } = require("../../../shared/identity");
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
@@ -7,6 +8,7 @@ const { RealtimePublisher } = require("./modules/realtime/realtime.publisher");
 
 function buildApp({ env, redis }) {
   const app = express();
+  app.use(identity("seat-management"));
   app.use(cors());
   app.use(express.json());
 
@@ -16,6 +18,7 @@ function buildApp({ env, redis }) {
   });
 
   io.on("connection", (socket) => {
+    socket.emit("instance.identity", {instanceId});
     socket.on("seat-room:leave", (showtimeId) => socket.leave(showtimeId));
     socket.on("seat-room:join", (showtimeId) => {
       socket.join(showtimeId);

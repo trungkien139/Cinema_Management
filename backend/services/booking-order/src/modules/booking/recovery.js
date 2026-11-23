@@ -1,9 +1,10 @@
+const crypto = require("node:crypto");
 const { pool } = require("../../config/db");
 const { withLock } = require("../../../../../shared/transaction");
 const { postInternal } = require("../../../../../shared/http-client");
 async function recoverBookings(env, onlyBookingId = null) {
   const { rows } = await pool.query(
-    `SELECT b.booking_id, b.user_id FROM bookings b
+    `SELECT b.booking_id, b.user_id, j.updated_at::text AS job_version FROM bookings b
     LEFT JOIN payments p ON p.booking_id = b.booking_id::text
     LEFT JOIN recovery_jobs j ON j.booking_id = b.booking_id::text
     WHERE ($1::text IS NULL OR b.booking_id::text = $1)
@@ -15,7 +16,16 @@ async function recoverBookings(env, onlyBookingId = null) {
     ORDER BY b.updated_at LIMIT 20`,
     [onlyBookingId],
   );
+  let claimed = 0;
   for (const row of rows) {
+    const owner=crypto.randomUUID();
+    const lease = await pool.query(`INSERT INTO recovery_jobs(booking_id,lease_owner,lease_until,lease_runs)
+      VALUES($1,$2,NOW()+INTERVAL '120 seconds',1)
+      ON CONFLICT(booking_id) DO UPDATE SET lease_owner=$2,lease_until=NOW()+INTERVAL '120 seconds',lease_runs=recovery_jobs.lease_runs+1,updated_at=NOW()
+      WHERE (recovery_jobs.lease_until IS NULL OR recovery_jobs.lease_until<=NOW())
+        AND recovery_jobs.updated_at IS NOT DISTINCT FROM $3::timestamptz RETURNING booking_id`,[row.booking_id,owner,row.job_version]);
+    if(!lease.rowCount)continue;
+    claimed++;
     try {
       const b = (
         await pool.query("SELECT * FROM bookings WHERE booking_id = $1", [
@@ -62,22 +72,15 @@ async function recoverBookings(env, onlyBookingId = null) {
               );
             }
         });
-      await pool.query(
-        `INSERT INTO recovery_jobs(booking_id,status) VALUES($1,'DONE')
-        ON CONFLICT(booking_id) DO UPDATE SET status = 'DONE', last_error = NULL, updated_at = NOW()`,
-        [b.booking_id],
-      );
+      await pool.query("UPDATE recovery_jobs SET status='DONE',last_error=NULL,lease_owner=NULL,lease_until=NULL,updated_at=NOW() WHERE booking_id=$1 AND lease_owner=$2",[b.booking_id,owner]);
     } catch (error) {
-      await pool.query(
-        `INSERT INTO recovery_jobs(booking_id,attempts,last_error,next_attempt_at)
-        VALUES($1,1,$2,NOW()+INTERVAL '5 seconds') ON CONFLICT(booking_id) DO UPDATE SET
-        attempts = recovery_jobs.attempts + 1, last_error = $2, updated_at = NOW(),
-        status = CASE WHEN recovery_jobs.attempts >= 9 OR $2 = 'PROVIDER_REVIEW_REQUIRED' THEN 'REVIEW' ELSE 'PENDING' END,
-        next_attempt_at = NOW() + LEAST(300, POWER(2,recovery_jobs.attempts + 1)) * INTERVAL '1 second'`,
-        [row.booking_id, error.response?.data?.error || error.message],
-      );
+      await pool.query(`UPDATE recovery_jobs SET attempts=attempts+1,last_error=$2,updated_at=NOW(),
+        status=CASE WHEN attempts>=9 OR $2='PROVIDER_REVIEW_REQUIRED' THEN 'REVIEW' ELSE 'PENDING' END,
+        next_attempt_at=NOW()+LEAST(300,POWER(2,attempts+1))*INTERVAL '1 second',
+        lease_owner=NULL,lease_until=NULL WHERE booking_id=$1 AND lease_owner=$3`,
+        [row.booking_id,error.response?.data?.error||error.message,owner]);
     }
   }
-  return { checked: rows.length };
+  return { checked: rows.length, claimed };
 }
 module.exports = { recoverBookings };

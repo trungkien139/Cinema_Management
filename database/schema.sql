@@ -235,6 +235,10 @@ DO $$ DECLARE table_name TEXT; BEGIN
 END $$;
 
 
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_owner TEXT;
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_runs INTEGER NOT NULL DEFAULT 0;
+
 -- Legacy upgrades belong to the migration transaction, not service startup.
 ALTER TABLE users
   ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '',

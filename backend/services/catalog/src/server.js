@@ -1,3 +1,4 @@
+const { identity } = require("../../../shared/identity");
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
@@ -14,6 +15,7 @@ async function start() {
 
   env.catalogCache = require('./modules/catalog/cache').createCatalogCache(env.redisUri, require('./config/db'));
   const app = express();
+  app.use(identity("catalog"));
   app.use(cors());
   app.use(express.json());
   app.use("/health", (_req, res) => res.json({ status: "ok" }));

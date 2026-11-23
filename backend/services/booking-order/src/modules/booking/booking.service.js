@@ -72,15 +72,17 @@ async function createBookingUnlocked({
 
   const bookingId = suppliedBookingId || crypto.randomUUID();
   const holdIds = [];
+  const seatInstances = new Set();
   let holdExpiresAt = null;
   try {
     for (const seatId of seatIds) {
       try {
-        const { data: hold } = await postInternal(env,
+        const { data: hold, headers } = await postInternal(env,
           `${env.seatServiceBaseUrl}/api/seats/hold`,
           { showtimeId, seatId, userId },
           { service: "SEAT", idempotencyKey: `${bookingId}-${seatId}-${userId}`, retries: 1 }
         );
+        if (headers?.["x-instance-id"]) seatInstances.add(headers["x-instance-id"]);
         const expiresAt = new Date(hold.expiresAt);
         if (!hold.holdId || !Number.isFinite(expiresAt.getTime())) {
           throw serviceError("INVALID_HOLD_RESPONSE", 502);
@@ -89,10 +91,9 @@ async function createBookingUnlocked({
         if (!holdExpiresAt || expiresAt < holdExpiresAt) holdExpiresAt = expiresAt;
       } catch (error) {
         if (error.response) {
-          throw serviceError(
-            error.response.data?.error || "SEAT_HOLD_FAILED",
-            error.response.status
-          );
+          const failure = serviceError(error.response.data?.error || "SEAT_HOLD_FAILED", error.response.status);
+          failure.seatInstance = error.response.headers?.["x-instance-id"];
+          throw failure;
         }
         throw error;
       }
@@ -114,7 +115,9 @@ async function createBookingUnlocked({
         holdIds, holdExpiresAt, requestKey || null, requestHash || null,
       ]
     );
-    return mapBooking(rows[0]);
+    const result = mapBooking(rows[0]);
+    result[Symbol.for("cinema.seatInstances")] = [...seatInstances];
+    return result;
   } catch (error) {
     await Promise.allSettled(holdIds.map((holdId) => postInternal(env,
       `${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }, { service: "SEAT" }

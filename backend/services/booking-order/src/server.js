@@ -1,3 +1,4 @@
+const { identity } = require("../../../shared/identity");
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
@@ -12,9 +13,10 @@ async function start() {
   await pool.query("SELECT 1");
   initNotificationProducer(env.kafkaBrokers);
   const stopOutbox = startWorker(() => dispatchOutbox(pool, publishNotification));
-  const stopRecovery = startWorker(() => require("./modules/booking/recovery").recoverBookings(env));
+  const stopRecovery = process.env.RECOVERY_AUTOSTART === "false" ? async () => {} : startWorker(() => require("./modules/booking/recovery").recoverBookings(env));
 
   const app = express();
+  app.use(identity("booking-order"));
   app.use(cors());
   app.use(express.json({ limit: "1mb" }));
 
