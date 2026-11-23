@@ -1,9 +1,9 @@
-const { Pool } = require("pg");
+const { createPool } = require("../../../../shared/database");
 
 let pool = null;
 
 async function connectDb(databaseUrl) {
-  pool = new Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 5000 });
+  pool = createPool(databaseUrl);
   await pool.query('SELECT 1');
   return pool;
 }

@@ -409,3 +409,17 @@ Giai đoạn 2: browser E2E 9/9 đạt sau thay đổi WebSocket-only; frontend/
 Đã bổ sung correlationId xuyên HTTP/Kafka và envelope version; log JSON có service/instance/correlation/booking/duration/outcome, che trường nhạy cảm; /live, /ready, /metrics định dạng Prometheus. Kafka suy giảm được phân biệt với DB/Redis bắt buộc cho đường phục vụ tương ứng. Outbox và SMTP claim bằng lease trong transaction ngắn rồi gọi mạng ngoài transaction. Inbox giữ aggregateVersion để bỏ event cũ/nhận lặp.
 
 Protocol và ma trận lỗi: [docs/RECOVERY_PROTOCOL.md](docs/RECOVERY_PROTOCOL.md). Chạy lại trace: `node backend/test/distributed/observe.js` trên stack proxy đã build; dữ liệu `docs/verification/phase3/result.json`. Một booking được lần theo cùng correlation qua Booking, Seat, Payment, outbox và Notification (17 log trong lần ghi nhận). Backend regression 39/39; browser 9/9. Test bao gồm che secret, correlation HTTP, event trùng/sai thứ tự, row lock không giữ khi publish/SMTP, readiness Kafka degraded và Seat thiếu Redis. Những test mất response/kill và hai worker tiếp tục được tham chiếu từ bộ regression/giai đoạn 2; chưa tuyên bố exactly-once email.
+
+## Giai đoạn 4 — PostgreSQL HA theo profile riêng — 24/11/2026
+
+Chủ dự án đã cho phép tiếp tục tất cả giai đoạn, không chờ phê duyệt từng checkpoint. Cụm thử tại `infra/postgres-ha/`: hai PostgreSQL/Patroni, ba etcd quorum và HAProxy endpoint primary. Runtime dùng pool có xử lý idle connection lỗi; transaction/advisory session mất kết nối không bị replay mù. Booking tra lại ID bền vững trước khi giải phóng hold nếu mất ACK INSERT. Profile ứng dụng riêng dùng `cinema_ha`, không chuyển DB đang dùng của chủ dự án.
+
+| Tiêu chí | Kết quả đo | Đánh giá |
+|---|---|---|
+| Hai lượt async | 30/30 ACK còn sau promote mỗi lượt; RTO 22.636 / 22.230 ms | Đạt phép thử, không kết luận async RPO=0 |
+| Hai lượt synchronous | 30/30 ACK còn mỗi lượt; RTO 26.884 / 22.724 ms | Đạt trong failure model đã thử |
+| Strict thiếu standby | Không ACK trong 3.004 / 3.005 ms; kết quả commit phía client có thể mơ hồ | Đạt chặn ACK |
+| Đổi primary qua API thật | Replay cùng booking ID, đúng 1 dòng, ghi booking mới; 21.140 ms; container ứng dụng không đổi | Đạt |
+| Regression backend | 39/39 trước → 40/40 sau; bổ sung kiểm thử mất ACK INSERT | Đạt |
+
+Bằng chứng: `docs/verification/phase4/result.json`, `repeat3/result.json`, `application.json`, journal ACK host. Giữ `repeat2/result.json`: timeout promote vì DCS chưa ghi synchronous standby dù PostgreSQL đã báo sync. Harness đã sửa chờ `/sync`; đây là precondition cần kiểm tra khi đổi chế độ. `application-startup-attempt.json` là lần chạy trước readiness, không phải kết quả nghiệm thu. Mỗi lượt là tập ghi hữu hạn 30 ID, chưa benchmark ghi liên tục dài hạn. Một host, chưa kiểm thử lỗi cả máy, partition/quorum loss; proxy/Redis/Kafka còn đơn lẻ. Cách chạy/giới hạn: `infra/postgres-ha/README.md`. Giai đoạn 5 tiếp tục tách schema/role và hợp đồng owner.

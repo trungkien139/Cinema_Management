@@ -1,13 +1,13 @@
 const { identity } = require("../../../shared/identity");
 const express = require('express');
-const { Pool } = require('pg');
+const { createPool } = require('../../../shared/database');
 const env = require('./config/env');
 const { startNotificationConsumer } = require('./modules/notification/notification.consumer');
 const { deliverNotifications, createTransport } = require('./modules/notification/delivery');
 const { installShutdown } = require('../../../shared/lifecycle');
 const { startWorker } = require('../../../shared/outbox');
 async function start() {
-  const db = new Pool({ connectionString: env.databaseUrl }); await db.query('SELECT 1');
+  const db = createPool(env.databaseUrl); await db.query('SELECT 1');
   const stopConsumer = startNotificationConsumer(env, db);
   const transport = createTransport(env);
   const stopDelivery = startWorker(() => deliverNotifications(db, transport, env.smtpFrom));

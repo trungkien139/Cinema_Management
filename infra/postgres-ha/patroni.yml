@@ -1,0 +1,41 @@
+scope: cinema-ha
+namespace: /cinema/
+restapi:
+  listen: 0.0.0.0:8008
+etcd3:
+  hosts: etcd1:2379,etcd2:2379,etcd3:2379
+bootstrap:
+  dcs:
+    ttl: 10
+    loop_wait: 2
+    retry_timeout: 3
+    maximum_lag_on_failover: 1048576
+    check_timeline: true
+    synchronous_mode: false
+    postgresql:
+      use_pg_rewind: true
+      parameters:
+        max_connections: 120
+        shared_buffers: 32MB
+        wal_level: replica
+        hot_standby: 'on'
+        max_wal_senders: 8
+        max_replication_slots: 8
+        synchronous_commit: 'on'
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+    - auth-host: scram-sha-256
+  pg_hba:
+    - host replication replicator all scram-sha-256
+    - host all all all scram-sha-256
+    - local all all trust
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data/pgdata
+  bin_dir: /usr/lib/postgresql/16/bin
+  authentication:
+    superuser: {username: postgres, password: ha-fixture-password}
+    replication: {username: replicator, password: ha-replication-fixture}
+  parameters:
+    unix_socket_directories: /tmp
