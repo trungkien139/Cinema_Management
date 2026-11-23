@@ -28,5 +28,5 @@ module.exports = {
   allowMockPayments: process.env.ALLOW_MOCK_PAYMENTS === "true",
   bookingServiceBaseUrl:
     process.env.BOOKING_SERVICE_BASE_URL || "http://localhost:4003",
-  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "",
+  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "cinema-dev-internal-secret",
 };
