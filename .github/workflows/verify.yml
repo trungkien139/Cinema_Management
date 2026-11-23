@@ -10,11 +10,11 @@ jobs:
           POSTGRES_PASSWORD: roadmap_test
           POSTGRES_DB: cinema_test
         ports: ["15432:5432"]
-        options: --health-cmd 'pg_isready -U postgres -d cinema_test' --health-interval 5s --health-timeout 5s --health-retries 15
+        options: --health-cmd "pg_isready -U postgres -d cinema_test" --health-interval 5s --health-timeout 5s --health-retries 15
       redis:
         image: redis:7
         ports: ["16379:6379"]
-        options: --health-cmd 'redis-cli ping' --health-interval 5s --health-timeout 5s --health-retries 15
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 15
       kafka:
         image: apache/kafka:3.8.0
         ports: ["19092:19092"]
@@ -29,7 +29,7 @@ jobs:
           KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
           KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
           KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-        options: --health-cmd '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092' --health-interval 10s --health-timeout 10s --health-retries 15
+        options: --health-cmd "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092" --health-interval 10s --health-timeout 10s --health-retries 15
     env:
       DATABASE_URL: postgresql://postgres:roadmap_test@127.0.0.1:15432/cinema_test
       CINEMA_TEST_DATABASE_URL: postgresql://postgres:roadmap_test@127.0.0.1:15432/cinema_test

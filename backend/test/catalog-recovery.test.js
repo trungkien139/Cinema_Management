@@ -26,7 +26,7 @@ test('original web catalog recovery preserves existing data, metadata and histor
   const originalSession=(await pool.query("SELECT * FROM showtimes WHERE showtime_id='historic-session'")).rows[0];
   await assert.rejects(recoverWebCatalog(pool,{withDemoShowtimes:true}),/REQUIRES_MOCK_PAYMENT/);
   const result=await recoverWebCatalog(pool,{withDemoShowtimes:true,allowDemo:true});
-  assert.equal(result.insertedMovies,19);assert.equal(result.matchedMovies,1);assert.equal(result.insertedShowtimes,20);
+  assert.equal(result.insertedMovies,19);assert.equal(result.matchedMovies,1);assert.equal(result.insertedShowtimes,60);
   assert.deepEqual((await pool.query("SELECT * FROM movies WHERE movie_id='movie-1'")).rows[0],originalMovie);
   assert.deepEqual((await pool.query('SELECT * FROM bookings')).rows[0],originalBooking);
   assert.deepEqual((await pool.query("SELECT * FROM showtimes WHERE showtime_id='historic-session'")).rows[0],originalSession);

@@ -5,7 +5,7 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 dotenv.config({ path: path.resolve(__dirname, "../../../../.env") });
 
 module.exports = {
-  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "",
+  internalServiceSecret: process.env.INTERNAL_SERVICE_SECRET || "cinema-dev-internal-secret",
   port: Number(process.env.PORT || 4001),
   databaseUrl:
     process.env.DATABASE_URL ||
