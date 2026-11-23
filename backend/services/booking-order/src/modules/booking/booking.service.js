@@ -76,6 +76,7 @@ async function createBookingUnlocked({
   const holdIds = [];
   const seatInstances = new Set();
   let holdExpiresAt = null;
+  let insertAttempted = false;
   try {
     for (const seatId of seatIds) {
       try {
@@ -104,6 +105,7 @@ async function createBookingUnlocked({
     const seatPrice = Number(showtime.seat_price);
     const totalAmount = seatIds.length * seatPrice;
     if (!Number.isSafeInteger(totalAmount)) throw serviceError("INVALID_BOOKING_AMOUNT", 400);
+    insertAttempted = true;
     const { rows } = await pool.query(
       `INSERT INTO bookings
         (booking_id, user_id, movie_title, showtime_id, showtime_label,
@@ -121,6 +123,13 @@ async function createBookingUnlocked({
     result[Symbol.for("cinema.seatInstances")] = [...seatInstances];
     return result;
   } catch (error) {
+    // A broken connection can hide a committed INSERT. Reconcile the stable ID before compensation.
+    if (insertAttempted) {
+      let committed;
+      try { committed = await pool.query("SELECT * FROM bookings WHERE booking_id=$1", [bookingId]); }
+      catch { throw serviceError("BOOKING_OUTCOME_UNKNOWN_RETRY_SAME_KEY", 503); }
+      if (committed.rowCount) return mapBooking(committed.rows[0]);
+    }
     await Promise.allSettled(holdIds.map((holdId) => postInternal(env,
       `${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }, { service: "SEAT" }
     )));

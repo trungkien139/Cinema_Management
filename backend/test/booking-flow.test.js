@@ -992,6 +992,26 @@ test(
       },
     );
 
+    await t.test("lost INSERT acknowledgement reconciles booking before releasing its holds", async () => {
+      const original = pool.query.bind(pool);
+      let injected = false;
+      pool.query = async (...args) => {
+        const result = await original(...args);
+        if (!injected && typeof args[0] === "string" && args[0].includes("INSERT INTO bookings")) {
+          injected = true;
+          throw Object.assign(new Error("ACK_LOST"), {code:"08006"});
+        }
+        return result;
+      };
+      let created;
+      try { created = await booking.createBooking({...details(["E8"]),requestKey:crypto.randomUUID()}); }
+      finally { pool.query = original; }
+      assert.equal(injected,true);
+      const hold = (await original("SELECT status FROM seat_holds WHERE hold_id=$1", [created.holdIds[0]])).rows[0];
+      assert.equal(hold.status,"ACTIVE");
+      await booking.cancelBooking({env,bookingId:created.bookingId,userId:session.user.id});
+    });
+
     await t.test("disabled accounts cannot log in or refresh", async () => {
       const login = await auth.loginUser({
         email: session.user.email,
