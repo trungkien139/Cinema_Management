@@ -1,3 +1,4 @@
+const { postInternal } = require("../../../../../shared/http-client");
 const { safeEqual } = require("../../../../../shared/security");
 const crypto = require("crypto");
 const express = require("express");
@@ -50,27 +51,15 @@ async function notifyBooking(env, endpoint, payload) {
   if (!env.internalServiceSecret) {
     throw paymentError("INTERNAL_SERVICE_SECRET_NOT_CONFIGURED", 503);
   }
-  const response = await fetch(
-    `${env.bookingServiceBaseUrl}/api/bookings/internal/${endpoint}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Internal-Service-Secret": env.internalServiceSecret,
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10000),
-    }
-  );
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw paymentError(
-      result.error || `BOOKING_SERVICE_${response.status}`,
-      response.status,
-      response.status >= 500 ? "99" : "00"
-    );
+  try {
+    const { data } = await postInternal(env,
+      `${env.bookingServiceBaseUrl}/api/bookings/internal/${endpoint}`, payload,
+      { service: "BOOKING", timeoutMs: 10000 });
+    return data;
+  } catch (error) {
+    const status = error.response?.status || error.statusCode || 503;
+    throw paymentError(error.response?.data?.error || error.message, status, status >= 500 ? "99" : "00");
   }
-  return result;
 }
 
 async function requestVnPayRefund(payment, params, env) {

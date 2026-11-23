@@ -1,0 +1,42 @@
+services:
+  postgres:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: postgres
+    container_name: cinema-phase1-postgres
+  redis:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: redis
+    container_name: cinema-phase1-redis
+  kafka:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: kafka
+    container_name: cinema-phase1-kafka
+  migrate:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: migrate
+  catalog:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: catalog
+  seat-management:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: seat-management
+  booking-order:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: booking-order
+  payment:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: payment
+  notification:
+    extends:
+      file: ../../database/docker-compose.yml
+      service: notification
+volumes:
+  postgres_data:

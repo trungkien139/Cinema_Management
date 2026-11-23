@@ -1,6 +1,6 @@
 # Đánh giá và bàn giao hệ thống Cinema_Management
 
-> Cập nhật: **22/11/2026**. Tài liệu kế thừa cho contributor; phản ánh working tree hiện tại, chưa commit. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
+> Cập nhật: **24/11/2026**. Tài liệu kế thừa cho contributor; phản ánh working tree hiện tại, chưa commit. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
 
 ## 1. Quyết định phạm vi và kiến trúc
 
@@ -40,7 +40,7 @@
 | Thông báo    | Outbox persistent; Kafka consumer deduplicate; history trong DB; SMTP adapter, retry/backoff/DEAD; admin gửi lại và xem lỗi.                                                                                      | SMTP thiếu cấu hình giữ PENDING/DEAD với lỗi, không giả ghi SENT. Email reset mật khẩu là luồng riêng, chưa có outbox.                                                            |
 | Phục hồi     | Worker retry giao dịch treo, bảo toàn requested outcome, xử lý mất response sau Seat/Booking/refund commit; review và xác minh refund có chứng từ/audit.                                                   | Trạng thái VNPay không xác định cần đối soát nhà cung cấp; không tự gửi lại refund mù. Có thể cần admin xử lý REVIEW.                                                      |
 | Cache          | Redis TTL 30 giây; khóa cache chứa revision PostgreSQL. Trigger cập nhật revision khi Catalog/phòng/ghế đổi; Redis lỗi thì query DB.                                                                       | Mỗi cache lookup vẫn đọc revision nhỏ từ DB; cache giảm full-list queries, không loại mọi truy vấn DB. Quyết định bán ghế vẫn kiểm tra DB.                                     |
-| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Một PostgreSQL/Redis/Kafka broker và một container backend nhiều process; chưa HA. Health endpoint chưa phải readiness sâu/metrics/tracing đầy đủ.                                   |
+| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Một PostgreSQL/Redis/Kafka broker; Compose giai đoạn 1 đã tách 5 container service và migration job, chưa HA. Supervisor nhiều process chỉ còn ở chế độ local. Health endpoint chưa phải readiness sâu/metrics/tracing đầy đủ.                                   |
 
 ## 4. Kiến trúc và hợp đồng contributor phải giữ
 
@@ -133,7 +133,7 @@ npm ci
 npm run dev
 ```
 
-Web mặc định `http://localhost:5173`. Không chạy thêm backend Node trên cùng cổng khi Compose backend đang chạy. Bản local dùng mock payment mặc định; VNPay cần merchant/IPN/config riêng, không dùng cho test tự động hiện tại.
+Web mặc định `http://localhost:5173`. Không chạy thêm backend Node trên cùng cổng khi các service Compose đang chạy. Bản local dùng mock payment mặc định; VNPay cần merchant/IPN/config riêng, không dùng cho test tự động hiện tại.
 
 ### Chạy backend bằng Node
 
@@ -359,3 +359,29 @@ Form đăng nhập chấp nhận email hoặc tên tài khoản; form đăng ký
 **Dữ liệu lịch sử cần contributor đối soát:** bản sao hiện tại có 5 booking thiếu suất chiếu, 5 booking có payment_ref không tìm thấy payment, và 9 bản ghi ở mỗi bảng seats/seat_holds/holds thiếu suất chiếu gốc. Script thêm các FK tương ứng dạng NOT VALID, phát WARNING có số lượng, vẫn kiểm soát tham chiếu mới. Tổng **20 FK validated + 5 FK chờ đối soát** trên bản sao DB thật. Không xóa hay đổi các bản ghi này chỉ để ERD hết cảnh báo. Cần phục hồi bản ghi cha từ nguồn đã xác minh hoặc migration được duyệt; sau đó chạy lại schema để tự VALIDATE các FK đã hết vi phạm.
 
 **Kiểm chứng:** đã sao lưu DB hiện tại tại `database/backups/20261122-015052-before-foreign-key-review.dump` (ignored Git), restore vào `cinema_schema_upgrade` ở PostgreSQL test riêng. Đối chiếu số dòng và hash toàn bộ JSON của **19 bảng nghiệp vụ** khớp DB nguồn sau migration và chạy lại; bộ đếm catalog_revision được loại khỏi so sánh vì phục vụ invalidation cache. Bổ sung `backend/test/schema-relationships.test.js` kiểm tra DB mới đủ FK, từ chối tham chiếu mới sai, deferred hold, nhật ký quét mã không tồn tại, upgrade UUID/TEXT, giữ booking lịch sử thiếu cha, không nhân đôi FK và tự validate khi dữ liệu cha được phục hồi. Backend **26/26 đạt** với schema mới đã được áp dụng vào DB test; browser booking/admin/payment **9/9 đạt**.
+
+
+### Kịch bản thuyết trình tính phân tán — 24/11/2026
+
+Đã bổ sung [DEMO.md](DEMO.md) làm tài liệu trình diễn/bàn giao: lịch trình 20–25 phút, lời dẫn, sơ đồ service, hai phiên độc lập tranh ghế, script 20 client, idempotency, xác nhận nhóm, hết hạn, outbox/Kafka gián đoạn, recovery mất response, kiểm vé/báo cáo và câu hỏi phản biện. Nội dung phân biệt một web/nhiều client với nhiều replica; ghi rõ các service dùng chung PostgreSQL, Docker local gom process vào một container, chưa chứng minh HA/offline/thu tiền ngân hàng thật.
+
+Đã trích đoạn script từ chính DEMO.md để chạy trên stack cách ly `cinema-demo`: 20 client cùng A1 cho đúng 1 tạo đơn thành công và 19 lỗi cạnh tranh 409; replay trả cùng booking, initiate lặp cùng payment, ghế đã bán không bán lại. Chạy lần hai khi Kafka dừng vẫn BOOKED/PAID và lưu outbox PENDING; sau bật lại Kafka, outbox SENT (attempts=2) và notification được consumer ghi bền vững. Mỗi đơn có 1 payment, 1 BOOKING_PAID event, 1 notification; email PENDING/SMTP_NOT_CONFIGURED vì fixture không cấu hình SMTP. Nhật ký ID nằm ở mục 13 của DEMO.md. Chưa chạy lại tất cả các kịch bản/test suite trong lượt soạn tài liệu; không đổi logic ứng dụng, env hoặc dữ liệu DB chính. Đã dừng riêng stack kiểm chứng sau khi hoàn tất.
+
+
+### Giai đoạn 1 — Tách service và cô lập lỗi — 24/11/2026
+
+**Phạm vi đã hoàn thiện trong repo và stack kiểm chứng riêng:** Compose tách Catalog, Seat, Booking/Auth, Payment và Notification thành 5 container service (Auth vẫn thuộc Booking) và một job migrate; URL nội bộ dùng Docker DNS. Cùng một image, chạy trực tiếp từng service, không qua supervisor local. `start-dev.sh` nhận diện legacy backend theo Compose labels, hỗ trợ chuyển đổi giữ DB/volume và rollback khi bước Compose up lỗi. Stack ứng dụng cũ đang chạy chưa bị chuyển/dừng trong lượt này; chỉ chạy thử trên `cinema-phase1`.
+
+**Migration:** schema SQL là chủ BEGIN/COMMIT và advisory lock; Node runner dùng một connection, không lồng transaction. Upgrade legacy được đưa vào schema canonical. Server Booking/Payment không tự chạy DDL. Test hai migration job đồng thời, rollback khi lỗi và hai process Payment khởi động bằng role DML-only đều đạt.
+
+**HTTP và hủy vé:** HTTP nội bộ có giới hạn agent sockets, deadline bao gồm chờ kết nối, retry opt-in với durable idempotency identity, giữ lỗi business. Refund không tự retry mù. Hủy claim CANCELLING dưới khóa ngắn rồi gọi Payment ngoài khóa Booking; callback payment-outcome quay lại trong lúc chờ refund không còn phải xin khóa đang bị chính caller giữ. Regression test HTTP re-entry đạt. Các cơ chế idempotency, transaction/version, outbox/dedup/recovery hiện có được giữ.
+
+**Shutdown:** dừng nhận HTTP/tick worker, drain công việc đang chạy, đóng agents/Kafka/Redis/DB; Socket.IO được đóng có chủ đích. Stop hook lỗi vẫn thử cleanup các resource còn lại, quá deadline thoát lỗi để recovery xử lý trạng thái bền vững. Compose grace 40 giây, deadline ứng dụng 30 giây.
+
+**Nghiệm thu:** 30 giây trước lỗi, Payment dừng ít nhất 60 giây, 30 giây sau; khoảng 5 GET/giây/endpoint. Bản build cuối: **1.785/1.785 GET** phim/suất/ghế thành công; Payment không sẵn sàng 61.911 ms; lỗi thanh toán **503 sau 34,624 ms**, không báo PAID giả; Catalog/Seat/Booking/Notification không restart. Worker tự reconcile đơn PROCESSING fixture về BOOKED/PAID sau **20.674 ms** từ restart. Hai đơn thử có đúng hai payment. Sau nghiệm thu dừng riêng stack test, cả 5 API service exit 0, không OOM, không xóa volume.
+
+**Kiểm thử:** baseline backend **26/26 → 35/35** (0 fail, 0 skip), frontend unit **2/2 → 2/2**, browser **9/9 → 9/9**, lint/build đạt. Một assertion cũ về notification được giới hạn theo runId để không tính nhầm các bản ghi SENT từ lần test trước. Có giữ raw kết quả lần đo đầu chưa đạt và ghi rõ browser từng timeout khi chạy chồng workload; không bỏ assertion hoặc tăng timeout mẫu để che lỗi.
+
+**Giới hạn:** mới chứng minh lỗi process/container trên một host. Recovery acceptance dùng persisted-state injection vào DB test, không phải merchant thật hoặc cắt mạng thực tế. Vẫn một schema PostgreSQL dùng chung, một Redis/Kafka, chưa HA, chưa load balancer/replica/worker lease/correlation toàn tuyến. Dừng sau commit giai đoạn 1, chỉ sang giai đoạn 2 khi chủ dự án xác nhận.
+
+Tài liệu và bằng chứng: [docs/PHASE1.md](docs/PHASE1.md), [DEMO.md](DEMO.md) mục 14, `docs/verification/phase1/result.json`, `samples.csv`, `phase1-tests.json`, `phase1-shutdown.json`. Chạy lại bằng `backend/test/compose.phase1.yml` với env example riêng và `node backend/scripts/verify-service-isolation.js`.
