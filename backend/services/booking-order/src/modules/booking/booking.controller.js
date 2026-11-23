@@ -17,6 +17,11 @@ const {
 function createBookingRouter(env) {
   const router = express.Router();
 
+  router.post("/internal/recover", require("../../../../../shared/security").requireInternal(env), async (req,res) => {
+    try {res.json(await require("./recovery").recoverBookings(env,req.body?.bookingId));}
+    catch(error){res.status(error.statusCode||503).json({error:error.message});}
+  });
+
   router.post("/internal/payment-confirm", async (req, res) => {
     if (
       !env.internalServiceSecret ||
@@ -77,8 +82,10 @@ function createBookingRouter(env) {
         seatIds,
       });
 
+      if (result[Symbol.for("cinema.seatInstances")]?.length) res.setHeader("X-Seat-Instances",result[Symbol.for("cinema.seatInstances")].join(","));
       res.status(201).json(result);
     } catch (error) {
+      if (error.seatInstance) res.setHeader("X-Seat-Instances",error.seatInstance);
       const status = error.response?.status || error.statusCode || 500;
       res.status(status).json({ error: error.response?.data || error.message });
     }

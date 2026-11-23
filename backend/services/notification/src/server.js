@@ -1,3 +1,4 @@
+const { identity } = require("../../../shared/identity");
 const express = require('express');
 const { Pool } = require('pg');
 const env = require('./config/env');
@@ -11,6 +12,7 @@ async function start() {
   const transport = createTransport(env);
   const stopDelivery = startWorker(() => deliverNotifications(db, transport, env.smtpFrom));
   const app = express();
+  app.use(identity("notification"));
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/notifications', require('./modules/notification/notification.controller').createNotificationRouter(env, db));
   const server = app.listen(env.port);

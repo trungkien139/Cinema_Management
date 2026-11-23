@@ -1,3 +1,4 @@
+const { instanceId } = require("../../../../../shared/identity");
 class RealtimePublisher {
   constructor(io, pubClient, subClient) {
     this.io = io;
@@ -16,7 +17,7 @@ class RealtimePublisher {
   }
 
   async broadcast(payload) {
-    await this.pubClient.publish(this.channel, JSON.stringify(payload));
+    await this.pubClient.publish(this.channel, JSON.stringify({...payload, publisherInstanceId:instanceId}));
   }
 }
 
