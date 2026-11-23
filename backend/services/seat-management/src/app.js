@@ -9,6 +9,7 @@ const { RealtimePublisher } = require("./modules/realtime/realtime.publisher");
 function buildApp({ env, redis }) {
   const app = express();
   app.use(identity("seat-management"));
+  require("../../../shared/observability").mount(app,"seat-management",{db:require("./config/db").pool,redis:redis.commandClient,env});
   app.use(cors());
   app.use(express.json());
 

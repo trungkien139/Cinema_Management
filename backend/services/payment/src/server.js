@@ -8,6 +8,7 @@ const { installShutdown } = require("../../../shared/lifecycle");
 
 const app = express();
   app.use(identity("payment"));
+  require("../../../shared/observability").mount(app,"payment",{db:pool,env});
 app.use(cors());
 app.use(express.json());
 

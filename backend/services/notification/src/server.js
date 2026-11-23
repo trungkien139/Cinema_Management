@@ -13,6 +13,7 @@ async function start() {
   const stopDelivery = startWorker(() => deliverNotifications(db, transport, env.smtpFrom));
   const app = express();
   app.use(identity("notification"));
+  require("../../../shared/observability").mount(app,"notification",{db:db,env,kafkaStatus:stopConsumer.isConnected});
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/notifications', require('./modules/notification/notification.controller').createNotificationRouter(env, db));
   const server = app.listen(env.port);
