@@ -71,6 +71,8 @@ async function createBookingUnlocked({
   showDate = part('day'); showMonth = part('month'); showYear = part('year');
 
   const bookingId = suppliedBookingId || crypto.randomUUID();
+  const trace=require("../../../../../shared/observability").context.getStore();
+  if(trace)trace.bookingId=bookingId;
   const holdIds = [];
   const seatInstances = new Set();
   let holdExpiresAt = null;

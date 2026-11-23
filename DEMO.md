@@ -656,3 +656,10 @@ node backend/test/distributed/verify.js
 ```
 
 Kết quả raw: `docs/verification/phase2/result.json`. 20 client: 1 thắng/19 HTTP 409, cả hai Booking/Seat được quan sát; replay qua Booking khác cùng booking; một payment; WebSocket hai instance nhận cùng cập nhật; kill Booking sau commit rồi replay không nhân bản; hai worker chỉ một claim; không có ghế bán trùng. Test throughput 40 GET cùng workload trên một/hai instance là phép thử nhỏ trên một máy, không cam kết cải thiện tuyến tính. Bài kill hiện kiểm chứng sau commit đã nhận; không suy rộng thành mọi điểm chết trước commit.
+
+
+## Giai đoạn 3 — Quan sát và giao thức phục hồi
+
+Đã bổ sung correlationId xuyên HTTP/Kafka và envelope version; log JSON có service/instance/correlation/booking/duration/outcome, che trường nhạy cảm; /live, /ready, /metrics định dạng Prometheus. Kafka suy giảm được phân biệt với DB/Redis bắt buộc cho đường phục vụ tương ứng. Outbox và SMTP claim bằng lease trong transaction ngắn rồi gọi mạng ngoài transaction. Inbox giữ aggregateVersion để bỏ event cũ/nhận lặp.
+
+Protocol và ma trận lỗi: [docs/RECOVERY_PROTOCOL.md](docs/RECOVERY_PROTOCOL.md). Chạy lại trace: `node backend/test/distributed/observe.js` trên stack proxy đã build; dữ liệu `docs/verification/phase3/result.json`. Một booking được lần theo cùng correlation qua Booking, Seat, Payment, outbox và Notification (17 log trong lần ghi nhận). Backend regression 39/39; browser 9/9. Test bao gồm che secret, correlation HTTP, event trùng/sai thứ tự, row lock không giữ khi publish/SMTP, readiness Kafka degraded và Seat thiếu Redis. Những test mất response/kill và hai worker tiếp tục được tham chiếu từ bộ regression/giai đoạn 2; chưa tuyên bố exactly-once email.

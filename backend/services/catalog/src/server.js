@@ -16,6 +16,7 @@ async function start() {
   env.catalogCache = require('./modules/catalog/cache').createCatalogCache(env.redisUri, require('./config/db'));
   const app = express();
   app.use(identity("catalog"));
+  require("../../../shared/observability").mount(app,"catalog",{db:getPool(),env});
   app.use(cors());
   app.use(express.json());
   app.use("/health", (_req, res) => res.json({ status: "ok" }));

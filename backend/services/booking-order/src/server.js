@@ -17,6 +17,7 @@ async function start() {
 
   const app = express();
   app.use(identity("booking-order"));
+  require("../../../shared/observability").mount(app,"booking-order",{db:pool,env,kafkaStatus:require("./config/kafka").isConnected});
   app.use(cors());
   app.use(express.json({ limit: "1mb" }));
 

@@ -1,0 +1,209 @@
+{
+  "passed": true,
+  "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+  "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+  "services": [
+    "booking-order",
+    "seat-management",
+    "payment",
+    "notification"
+  ],
+  "logCount": 17,
+  "metrics": "cinema_http_requests_total{service=\"booking-order\",method=\"POST\",route=\"/create\",status=\"201\"} 1\ncinema_http_requests_total{service=\"booking-order\",method=\"POST\",route=\"/mock-payment\",status=\"200\"} 1\ncinema_http_requests_total{service=\"booking-order\",method=\"GET\",route=\"/ready\",status=\"200\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.005\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.01\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.025\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.05\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.1\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.25\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"0.5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"1\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"2\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"10\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/create\",le=\"+Inf\"} 1\ncinema_http_duration_seconds_sum{service=\"booking-order\",route=\"/create\"} 0.12463383299999987\ncinema_http_duration_seconds_count{service=\"booking-order\",route=\"/create\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.005\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.01\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.025\"} 0\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.05\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.1\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.25\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"0.5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"1\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"2\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"10\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/mock-payment\",le=\"+Inf\"} 1\ncinema_http_duration_seconds_sum{service=\"booking-order\",route=\"/mock-payment\"} 0.04368458300000202\ncinema_http_duration_seconds_count{service=\"booking-order\",route=\"/mock-payment\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.005\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.01\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.025\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.05\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.1\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.25\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"0.5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"1\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"2\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"5\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"10\"} 1\ncinema_http_duration_seconds_bucket{service=\"booking-order\",route=\"/ready\",le=\"+Inf\"} 1\ncinema_http_duration_seconds_sum{service=\"booking-order\",route=\"/ready\"} 0.0016256659999999102\ncinema_http_duration_seconds_count{service=\"booking-order\",route=\"/ready\"} 1\ncinema_async_pending{service=\"booking-order\"} 0\ncinema_async_oldest_seconds{service=\"booking-order\"} 0\ncinema_recovery_pending 0\n",
+  "logs": [
+    {
+      "service": "booking-order",
+      "instanceId": "booking-1",
+      "time": "2026-11-23T19:50:26.312Z",
+      "event": "internal.http",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "targetService": "SEAT",
+      "durationMs": 44,
+      "outcome": 201
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-1",
+      "time": "2026-11-23T19:50:26.317Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/create",
+      "durationMs": 125,
+      "outcome": 201
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-1",
+      "time": "2026-11-23T19:50:26.421Z",
+      "event": "internal.http",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "targetService": "PAYMENT",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 41,
+      "outcome": 200
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-1",
+      "time": "2026-11-23T19:50:26.422Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/mock-payment",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 44,
+      "outcome": 200
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:26.114Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/register",
+      "durationMs": 330,
+      "outcome": 201
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:26.373Z",
+      "event": "internal.http",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "targetService": "PAYMENT",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 38,
+      "outcome": 201
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:26.375Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/pay",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 56,
+      "outcome": 200
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:26.414Z",
+      "event": "internal.http",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "targetService": "SEAT",
+      "durationMs": 17,
+      "outcome": 200
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:26.417Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/internal/payment-confirm",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 23,
+      "outcome": 200
+    },
+    {
+      "service": "booking-order",
+      "instanceId": "booking-2",
+      "time": "2026-11-23T19:50:30.415Z",
+      "event": "outbox.published",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "eventId": "24b60e66-b252-4484-b8d9-2b1334507ec0:BOOKING_PAID",
+      "outcome": "SENT"
+    },
+    {
+      "service": "seat-management",
+      "instanceId": "seat-1",
+      "time": "2026-11-23T19:50:26.311Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/hold",
+      "durationMs": 28,
+      "outcome": 201
+    },
+    {
+      "service": "seat-management",
+      "instanceId": "seat-2",
+      "time": "2026-11-23T19:50:26.184Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "GET",
+      "route": "/:showtimeId",
+      "durationMs": 12,
+      "outcome": 200
+    },
+    {
+      "service": "seat-management",
+      "instanceId": "seat-2",
+      "time": "2026-11-23T19:50:26.413Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/confirm",
+      "durationMs": 13,
+      "outcome": 200
+    },
+    {
+      "service": "payment",
+      "instanceId": "2d74d73d3a1d-7",
+      "time": "2026-11-23T19:50:26.371Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/initiate",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 23,
+      "outcome": 201
+    },
+    {
+      "service": "payment",
+      "instanceId": "2d74d73d3a1d-7",
+      "time": "2026-11-23T19:50:26.419Z",
+      "event": "internal.http",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "targetService": "BOOKING",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 33,
+      "outcome": 200
+    },
+    {
+      "service": "payment",
+      "instanceId": "2d74d73d3a1d-7",
+      "time": "2026-11-23T19:50:26.421Z",
+      "event": "http.request",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "method": "POST",
+      "route": "/mock/complete",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "durationMs": 38,
+      "outcome": 200
+    },
+    {
+      "service": "notification",
+      "instanceId": "5565a990c683-7",
+      "time": "2026-11-23T19:50:30.421Z",
+      "event": "notification.received",
+      "eventId": "24b60e66-b252-4484-b8d9-2b1334507ec0:BOOKING_PAID",
+      "bookingId": "24b60e66-b252-4484-b8d9-2b1334507ec0",
+      "correlationId": "trace-3da06242-d9bf-4fa6-9c78-389104e7ebca",
+      "outcome": "persisting"
+    }
+  ],
+  "regression": {
+    "backendPass": 39,
+    "backendFail": 0,
+    "browserPass": 9,
+    "browserFail": 0
+  }
+}
