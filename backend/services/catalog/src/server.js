@@ -1,7 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
-const { connectDb } = require("./config/db");
+const { connectDb, getPool } = require("./config/db");
+const { installShutdown } = require("../../../shared/lifecycle");
 const { createCatalogRouter } = require("./modules/catalog/catalog.controller");
 const { seedCatalog } = require("./modules/catalog/catalog.seed");
 const { seedShowtimes } = require("./modules/catalog/showtime.seed");
@@ -18,9 +19,10 @@ async function start() {
   app.use("/health", (_req, res) => res.json({ status: "ok" }));
   app.use("/api/catalog", createCatalogRouter(env));
 
-  app.listen(env.port, () => {
+  const server = app.listen(env.port, () => {
     console.log(`catalog service running on ${env.port}`);
   });
+  installShutdown({ server, close: [() => env.catalogCache.close(), () => getPool().end()] });
 }
 
 start().catch((error) => {

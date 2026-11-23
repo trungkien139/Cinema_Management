@@ -12,10 +12,5 @@ function requireInternal(env) {
       ? next()
       : res.status(401).json({ error: "INTERNAL_AUTH_REQUIRED" });
 }
-function internalConfig(env) {
-  return {
-    headers: { "X-Internal-Service-Secret": env.internalServiceSecret },
-    timeout: 8000,
-  };
-}
+const { internalConfig } = require('./http-client');
 module.exports = { safeEqual, requireInternal, internalConfig };

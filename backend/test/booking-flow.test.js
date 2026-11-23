@@ -453,6 +453,36 @@ test(
       },
     );
 
+    await t.test("refund callback can re-enter Booking before Payment replies without waiting on its lock", async () => {
+      const b = await booking.createBooking(details(["D5"]));
+      await booking.payBooking({ env, bookingId: b.bookingId, userId: session.user.id });
+      await booking.simulateBookingPayment({ env, bookingId: b.bookingId, userId: session.user.id, outcome: "SUCCESS" });
+      const axios = require("axios"), original = axios.post;
+      let called = false;
+      axios.post = async (...args) => {
+        const response = await original(...args);
+        if (!called && args[0].endsWith("/api/payments/refund")) {
+          called = true;
+          const callback = await fetch(`${env.bookingServiceBaseUrl}/api/bookings/internal/payment-outcome`, {
+            method: "POST", signal: AbortSignal.timeout(1500),
+            headers: { "Content-Type": "application/json", "X-Internal-Service-Secret": env.internalServiceSecret },
+            body: JSON.stringify({ bookingId: b.bookingId, userId: session.user.id,
+              paymentRef: b.paymentRef || response.data.paymentRef, amount: b.totalAmount, outcome: "REFUNDED" }),
+          });
+          assert.equal(callback.status, 200, JSON.stringify(await callback.json()));
+        }
+        return response;
+      };
+      // createBooking snapshot predates initiate; use the persisted payment identity.
+      b.paymentRef = (await booking.getBookingStatus({ bookingId: b.bookingId, userId: session.user.id })).paymentRef;
+      try {
+        const cancelled = await booking.cancelBooking({ env, bookingId: b.bookingId, userId: session.user.id });
+        assert.equal(cancelled.bookingStatus, "CANCELLED");
+        assert.equal(cancelled.paymentStatus, "REFUNDED");
+        assert.ok(called);
+      } finally { axios.post = original; }
+    });
+
     await t.test(
       "batch confirmation rolls back when any hold is expired",
       async () => {
@@ -624,7 +654,7 @@ test(
         assert.ok(
           (
             await pool.query(
-              "SELECT * FROM outbox WHERE attempts > 0 AND status='PENDING'",
+              "SELECT * FROM outbox WHERE attempts > 0 AND status='PENDING' AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)", [runId],
             )
           ).rowCount > 0,
         );
@@ -661,7 +691,7 @@ test(
         assert.equal(
           (
             await pool.query(
-              "SELECT * FROM notifications WHERE status='SENT' AND attempts > 0",
+              "SELECT * FROM notifications WHERE status='SENT' AND attempts > 0 AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)", [runId],
             )
           ).rowCount,
           0,

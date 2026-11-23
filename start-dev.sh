@@ -103,35 +103,61 @@ NODE
 export FRONTEND_URL="http://localhost:$WEB_PORT"
 compose() { docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"; }
 
-printf '\nĐang khởi động PostgreSQL, Redis, Kafka và backend...\n'
+# Only retire the legacy all-in-one backend when its Compose working directory
+# proves that it belongs to this checkout. Never stop another project's container.
+legacy_id="$(docker ps -q --filter 'name=^/cinema-backend$')"
+if [[ -n "$legacy_id" ]]; then
+  legacy_owner="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$legacy_id")"
+  legacy_service="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$legacy_id")"
+  if [[ "$legacy_owner" != "$ROOT_DIR/database" || "$legacy_service" != "backend" ]]; then
+    printf 'Container cinema-backend không xác minh được là của checkout này; hãy kiểm tra chủ sở hữu trước khi đổi deployment.\n' >&2
+    exit 1
+  fi
+  printf 'Chuyển backend cũ của dự án sang các container độc lập; giữ nguyên PostgreSQL và volume.\n'
+  docker stop --time 35 "$legacy_id" >/dev/null
+fi
+
+printf '\nĐang chạy migration job rồi khởi động 5 service độc lập...\n'
 if ! compose up -d --build; then
-  printf 'Không khởi động được Docker stack. PostgreSQL dùng POSTGRES_PORT (mặc định 55432); kiểm tra thêm các cổng 6379, 9092, 4001, 4003, 4004, 4006.\n' >&2
   compose ps -a
+  compose logs --tail=40 migrate
+  if [[ -n "$legacy_id" ]]; then
+    printf 'Rollout lỗi; dừng các API mới rồi khôi phục backend cũ của dự án.\n' >&2
+    compose stop catalog seat-management booking-order payment notification
+    docker start "$legacy_id" >/dev/null
+  fi
   exit 1
 fi
 
-for service_port in 4001 4003 4004 4006; do
-  printf 'Chờ dịch vụ tại cổng %s...\n' "$service_port"
+booking_port=4003
+for service_name in seat-management booking-order payment catalog; do
+  case "$service_name" in
+    seat-management) internal_port=4001 ;;
+    booking-order) internal_port=4003 ;;
+    payment) internal_port=4004 ;;
+    catalog) internal_port=4006 ;;
+  esac
+  binding="$(compose port "$service_name" "$internal_port")"
+  host_port="${binding##*:}"
+  if [[ "$service_name" == booking-order ]]; then booking_port="$host_port"; fi
+  printf 'Chờ %s tại cổng %s...\n' "$service_name" "$host_port"
   ready=false
   for ((attempt = 0; attempt < 90; attempt++)); do
-    if curl --fail --silent --max-time 2 "http://127.0.0.1:$service_port/health" >/dev/null; then
+    if curl --fail --silent --max-time 2 "http://127.0.0.1:$host_port/health" >/dev/null; then
       ready=true
       break
     fi
-    backend_id="$(compose ps -a -q backend)"
-    if [[ -n "$backend_id" ]]; then
-      backend_state="$(docker inspect --format '{{.State.Status}}' "$backend_id")"
-      if [[ "$backend_state" == "restarting" || "$backend_state" == "exited" || "$backend_state" == "dead" ]]; then
-        compose logs --tail=40 backend
-        printf 'Backend đang lỗi (%s). Nếu log báo authentication failed, kiểm tra POSTGRES_USER/PASSWORD/DB và DOCKER_DATABASE_URL trong database/.env theo volume hiện có; không xóa volume.\n' "$backend_state" >&2
-        exit 1
-      fi
+    service_id="$(compose ps -a -q "$service_name")"
+    service_state="$(docker inspect --format '{{.State.Status}}' "$service_id")"
+    if [[ "$service_state" == restarting || "$service_state" == exited || "$service_state" == dead ]]; then
+      compose logs --tail=40 "$service_name" migrate
+      printf '%s đang lỗi (%s). Kiểm tra cấu hình theo volume hiện có; không xóa volume.\n' "$service_name" "$service_state" >&2
+      exit 1
     fi
     sleep 1
   done
   if [[ "$ready" != true ]]; then
-    compose logs --tail=60 backend
-    printf 'Dịch vụ cổng %s chưa sẵn sàng. Docker stack được giữ lại để kiểm tra.\n' "$service_port" >&2
+    compose logs --tail=60 "$service_name"
     exit 1
   fi
 done
@@ -139,14 +165,14 @@ done
 printf 'Chờ Kafka và dịch vụ thông báo...\n'
 messaging_ready=false
 for ((attempt = 0; attempt < 30; attempt++)); do
-  if compose exec -T backend node -e '
+  if compose exec -T notification node -e '
     const { Kafka, logLevel } = require("kafkajs");
     const admin = new Kafka({ brokers: process.env.KAFKA_BROKERS.split(","), logLevel: logLevel.NOTHING,
       connectionTimeout: 2000, requestTimeout: 3000, retry: { retries: 0 } }).admin();
     (async () => {
       try {
         await admin.connect(); await admin.listTopics();
-        const response = await fetch("http://localhost:4005/health", { signal: AbortSignal.timeout(2000) });
+        const response = await fetch("http://127.0.0.1:4005/health", { signal: AbortSignal.timeout(2000) });
         if (!response.ok) throw new Error("Notification unavailable");
       } catch { process.exitCode = 1; }
       finally { await admin.disconnect().catch(() => {}); }
@@ -158,7 +184,7 @@ for ((attempt = 0; attempt < 30; attempt++)); do
   sleep 1
 done
 if [[ "$messaging_ready" != true ]]; then
-  printf 'Kafka hoặc notification chưa sẵn sàng. Xem log bằng: docker compose -f database/docker-compose.yml logs backend kafka\n' >&2
+  printf 'Kafka hoặc notification chưa sẵn sàng. Xem logs notification booking-order kafka.\n' >&2
   exit 1
 fi
 
@@ -167,5 +193,5 @@ if [[ ! -d node_modules ]] || ! npm ls --depth=0 >/dev/null 2>&1; then
   printf '\nĐang cài dependencies frontend theo package-lock.json...\n'
   npm ci
 fi
-printf '\nWeb: %s\nBackend API: http://localhost:4003\nPostgreSQL host port: cấu hình POSTGRES_PORT trong database/.env (mặc định 55432).\nCtrl+C dừng frontend; DB/backend vẫn chạy trong Docker.\n\n' "$FRONTEND_URL"
+printf '\nWeb: %s\nBackend API: http://localhost:%s\nPostgreSQL host port: cấu hình POSTGRES_PORT trong database/.env (mặc định 55432).\nCtrl+C dừng frontend; DB/backend vẫn chạy trong Docker.\n\n' "$FRONTEND_URL" "$booking_port"
 exec npm run dev -- --host 127.0.0.1 --port "$WEB_PORT" --strictPort

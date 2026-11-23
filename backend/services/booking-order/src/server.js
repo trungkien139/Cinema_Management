@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
-const { ensureBookingSchema } = require("./config/migrations");
+const { installShutdown } = require("../../../shared/lifecycle");
 const { dispatchOutbox, startWorker } = require("../../../shared/outbox");
 const { initNotificationProducer, publishNotification, stopNotificationProducer } = require("./config/kafka");
 const { pool } = require("./config/db");
@@ -10,7 +10,6 @@ const { createAuthRouter } = require("./modules/auth.controller");
 
 async function start() {
   await pool.query("SELECT 1");
-  await ensureBookingSchema(pool);
   initNotificationProducer(env.kafkaBrokers);
   const stopOutbox = startWorker(() => dispatchOutbox(pool, publishNotification));
   const stopRecovery = startWorker(() => require("./modules/booking/recovery").recoverBookings(env));
@@ -23,18 +22,15 @@ async function start() {
   app.use("/api/auth", createAuthRouter());
   app.use("/api/bookings", createBookingRouter(env));
 
-  app.listen(env.port, () => {
+  const server = app.listen(env.port, () => {
     console.log(`booking-order running on ${env.port}`);
   });
 
-  const shutdown = async () => {
-    stopOutbox(); stopRecovery();
-    await stopNotificationProducer();
-    await require("../../../shared/transaction").closeLocks(pool);
-    await pool.end();
-  };
-  process.once("SIGINT", shutdown);
-  process.once("SIGTERM", shutdown);
+  installShutdown({ server, stop: [stopOutbox, stopRecovery], close: [
+    stopNotificationProducer,
+    () => require("../../../shared/transaction").closeLocks(pool),
+    () => pool.end(),
+  ] });
 }
 
 start().catch((error) => {

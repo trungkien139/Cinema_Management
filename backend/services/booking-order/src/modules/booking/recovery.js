@@ -1,7 +1,6 @@
-const axios = require("axios");
 const { pool } = require("../../config/db");
 const { withLock } = require("../../../../../shared/transaction");
-const { internalConfig } = require("../../../../../shared/security");
+const { postInternal } = require("../../../../../shared/http-client");
 async function recoverBookings(env, onlyBookingId = null) {
   const { rows } = await pool.query(
     `SELECT b.booking_id, b.user_id FROM bookings b
@@ -38,10 +37,10 @@ async function recoverBookings(env, onlyBookingId = null) {
         p &&
         ["PROCESSING", "PAID", "FAILED", "REFUNDED"].includes(p.status)
       ) {
-        await axios.post(
+        await postInternal(env,
           `${env.paymentServiceBaseUrl}/api/payments/reconcile`,
           { paymentRef: p.payment_ref },
-          { ...internalConfig(env), timeout: 20000 },
+          { service: "PAYMENT", timeoutMs: 20000 },
         );
       } else if (p && ["REVIEW", "REFUND_PENDING"].includes(p.status))
         throw new Error("PROVIDER_REVIEW_REQUIRED");
@@ -56,10 +55,10 @@ async function recoverBookings(env, onlyBookingId = null) {
           );
           if (result.rowCount)
             for (const holdId of result.rows[0].hold_ids) {
-              await axios.post(
+              await postInternal(env,
                 `${env.seatServiceBaseUrl}/api/seats/release`,
                 { holdId, userId: b.user_id },
-                internalConfig(env),
+                { service: "SEAT" },
               );
             }
         });

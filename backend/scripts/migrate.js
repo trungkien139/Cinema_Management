@@ -1,30 +1,21 @@
 const fs = require("node:fs");
 const path = require("node:path");
-async function migrate() {
+async function migrate(options = {}) {
   const env = require("../services/booking-order/src/config/env");
   const { Pool } = require("pg");
-  const pool = new Pool({ connectionString: env.databaseUrl });
-  const { transaction } = require("../shared/transaction");
+  const pool = new Pool({ connectionString: options.databaseUrl || env.databaseUrl, max: 1, connectionTimeoutMillis: 10000 });
+  let client;
   try {
-    await transaction(pool, async (client) => {
-      await client.query(
-        "SELECT pg_advisory_xact_lock(hashtextextended('cinema-schema',0))",
-      );
-      await client.query(
-        fs.readFileSync(
-          process.env.CINEMA_SCHEMA_PATH ||
-            path.resolve(__dirname, "../../database/schema.sql"),
-          "utf8",
-        ),
-      );
-      await require("../services/booking-order/src/config/migrations").ensureBookingSchema(
-        client,
-      );
-      await require("../services/payment/src/modules/payment/payment.migrations").ensurePaymentSchema(
-        client,
-      );
-    });
+    client = await pool.connect();
+    // schema.sql owns BEGIN/COMMIT and its advisory lock, including legacy upgrades.
+    // Use one connection; never wrap a transaction-owning SQL file in another BEGIN.
+    await client.query(fs.readFileSync(options.schemaPath || process.env.CINEMA_SCHEMA_PATH ||
+      path.resolve(__dirname, "../../database/schema.sql"), "utf8"));
+  } catch (error) {
+    if (client) await client.query("ROLLBACK").catch(() => {});
+    throw error;
   } finally {
+    client?.release();
     await pool.end();
   }
 }

@@ -54,18 +54,12 @@ async function dispatchOutbox(pool, publish) {
   }
 }
 function startWorker(work, interval = 5000) {
-  let running = false,
-    stopped = false;
-  const tick = async () => {
-    if (running || stopped) return;
-    running = true;
-    try {
-      await work();
-    } catch (error) {
+  let active = null, stopped = false;
+  const tick = () => {
+    if (active || stopped) return;
+    active = Promise.resolve().then(work).catch(error => {
       console.error("worker:", error.message);
-    } finally {
-      running = false;
-    }
+    }).finally(() => { active = null; });
   };
   const timer = setInterval(tick, interval);
   timer.unref();
@@ -73,6 +67,7 @@ function startWorker(work, interval = 5000) {
   return () => {
     stopped = true;
     clearInterval(timer);
+    return active || Promise.resolve();
   };
 }
 module.exports = { enqueueBookingEvent, dispatchOutbox, startWorker };

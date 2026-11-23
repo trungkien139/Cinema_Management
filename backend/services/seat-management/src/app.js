@@ -29,7 +29,7 @@ function buildApp({ env, redis }) {
   app.use("/health", (_req, res) => res.json({ status: "ok" }));
   app.use("/api/seats", createSeatRouter(ctx));
 
-  return { app, server, realtimePublisher };
+  return { app, server, realtimePublisher, io };
 }
 
 module.exports = { buildApp };

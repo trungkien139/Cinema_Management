@@ -55,7 +55,7 @@ function startNotificationConsumer(env, db) {
     });
   }, 5000);
   return async () => {
-    stopRetry();
+    await stopRetry();
     await consumer?.disconnect();
   };
 }

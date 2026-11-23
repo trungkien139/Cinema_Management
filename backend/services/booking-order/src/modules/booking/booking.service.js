@@ -1,7 +1,6 @@
 const { validateSelection } = require("../../../../../shared/inventory");
-const { internalConfig } = require("../../../../../shared/security");
+const { postInternal } = require("../../../../../shared/http-client");
 const crypto = require("crypto");
-const axios = require("axios");
 const { transaction, withLock } = require("../../../../../shared/transaction");
 const { enqueueBookingEvent } = require("../../../../../shared/outbox");
 const { pool } = require("../../config/db");
@@ -77,10 +76,10 @@ async function createBookingUnlocked({
   try {
     for (const seatId of seatIds) {
       try {
-        const { data: hold } = await axios.post(
+        const { data: hold } = await postInternal(env,
           `${env.seatServiceBaseUrl}/api/seats/hold`,
           { showtimeId, seatId, userId },
-          { headers: { ...internalConfig(env).headers, "Idempotency-Key": `${bookingId}-${seatId}-${userId}` }, timeout: 8000 }
+          { service: "SEAT", idempotencyKey: `${bookingId}-${seatId}-${userId}`, retries: 1 }
         );
         const expiresAt = new Date(hold.expiresAt);
         if (!hold.holdId || !Number.isFinite(expiresAt.getTime())) {
@@ -117,8 +116,8 @@ async function createBookingUnlocked({
     );
     return mapBooking(rows[0]);
   } catch (error) {
-    await Promise.allSettled(holdIds.map((holdId) => axios.post(
-      `${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }, internalConfig(env)
+    await Promise.allSettled(holdIds.map((holdId) => postInternal(env,
+      `${env.seatServiceBaseUrl}/api/seats/release`, { holdId, userId }, { service: "SEAT" }
     )));
     throw error;
   }
@@ -168,7 +167,7 @@ async function payBookingUnlocked({ env, bookingId, userId, clientIp }) {
   }
 
   try {
-    const { data } = await axios.post(
+    const { data } = await postInternal(env,
       `${env.paymentServiceBaseUrl}/api/payments/initiate`,
       {
         bookingId,
@@ -177,11 +176,8 @@ async function payBookingUnlocked({ env, bookingId, userId, clientIp }) {
         clientIp,
       },
       {
-        headers: {
-          "X-Internal-Service-Secret": env.internalServiceSecret,
-          "Idempotency-Key": `booking-${bookingId}`,
-        },
-        timeout: 10000,
+        service: "PAYMENT", idempotencyKey: `booking-${bookingId}`,
+        retries: 1, timeoutMs: 10000, attemptTimeoutMs: 5000,
       }
     );
     if (data.status !== "PENDING" || !data.paymentRef || !data.paymentUrl) {
@@ -239,7 +235,7 @@ async function simulateBookingPayment({ env, bookingId, userId, outcome }) {
   }
 
   try {
-    const { data } = await axios.post(
+    const { data } = await postInternal(env,
       `${env.paymentServiceBaseUrl}/api/payments/mock/complete`,
       {
         bookingId,
@@ -248,10 +244,7 @@ async function simulateBookingPayment({ env, bookingId, userId, outcome }) {
         outcome,
       },
       {
-        headers: {
-          "X-Internal-Service-Secret": env.internalServiceSecret,
-        },
-        timeout: 20000,
+        service: "PAYMENT", timeoutMs: 20000,
       }
     );
     return data;
@@ -295,10 +288,10 @@ async function completeBookingPaymentUnlocked({ env, bookingId, userId, amount, 
   }
 
   try {
-    await axios.post(`${env.seatServiceBaseUrl}/api/seats/confirm`, {
+    await postInternal(env, `${env.seatServiceBaseUrl}/api/seats/confirm`, {
       holdIds: booking.hold_ids,
       userId,
-    }, internalConfig(env));
+    }, { service: "SEAT" });
   } catch (error) {
     if (error.response) {
       throw serviceError(
@@ -418,20 +411,24 @@ async function getAdminStats() {
 
 async function cancelBookingUnlocked({ env, bookingId, userId }) {
   // Claim cancellation once. Retrying CANCELLING resumes idempotent refund/release steps.
-  const claim = await pool.query(`UPDATE bookings SET booking_status = 'CANCELLING', updated_at = NOW()
-    WHERE booking_id = $1 AND user_id = $2
-      AND booking_status IN ('PENDING_PAYMENT', 'BOOKED') AND checked_in_at IS NULL
-      AND (booking_status <> 'BOOKED' OR EXISTS(SELECT 1 FROM showtimes s WHERE s.showtime_id=bookings.showtime_id AND s.starts_at>NOW())) RETURNING *`, [bookingId, userId]);
-  const result = claim.rowCount ? claim : await pool.query(
-    "SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2", [bookingId, userId]);
-  if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
-  const booking = result.rows[0];
+  const booking = await withLock(pool, `booking:${bookingId}`, async () => {
+    const claim = await pool.query(`UPDATE bookings SET booking_status = 'CANCELLING', updated_at = NOW()
+      WHERE booking_id = $1 AND user_id = $2
+        AND booking_status IN ('PENDING_PAYMENT', 'BOOKED') AND checked_in_at IS NULL
+        AND (booking_status <> 'BOOKED' OR EXISTS(SELECT 1 FROM showtimes s WHERE s.showtime_id=bookings.showtime_id AND s.starts_at>NOW())) RETURNING *`, [bookingId, userId]);
+    const result = claim.rowCount ? claim : await pool.query(
+      "SELECT * FROM bookings WHERE booking_id = $1 AND user_id = $2", [bookingId, userId]);
+    if (!result.rowCount) throw serviceError("BOOKING_NOT_FOUND", 404);
+    const current = result.rows[0];
+    if (!["CANCELLING", "CANCELLED"].includes(current.booking_status)) throw serviceError("BOOKING_NOT_CANCELLABLE", 409);
+    return current;
+  });
   if (booking.booking_status === "CANCELLED") return mapBooking(booking);
-  if (booking.booking_status !== "CANCELLING") throw serviceError("BOOKING_NOT_CANCELLABLE", 409);
+  // No booking lock is held across HTTP. Payment may callback into Booking before replying.
   if (booking.payment_status === "PAID") {
-    const { data } = await axios.post(`${env.paymentServiceBaseUrl}/api/payments/refund`, {
+    const { data } = await postInternal(env, `${env.paymentServiceBaseUrl}/api/payments/refund`, {
       bookingId, userId, paymentRef: booking.payment_ref,
-    }, { headers: { "X-Internal-Service-Secret": env.internalServiceSecret }, timeout: 20000 });
+    }, { service: "PAYMENT", timeoutMs: 20000 });
     if (data.status !== "REFUNDED") throw serviceError("REFUND_NOT_CONFIRMED", 409);
     await pool.query(`UPDATE bookings SET payment_status = 'REFUNDED', refund_ref = $2,
       refunded_at = NOW(), updated_at = NOW() WHERE booking_id = $1 AND booking_status = 'CANCELLING'`,
@@ -439,7 +436,7 @@ async function cancelBookingUnlocked({ env, bookingId, userId }) {
   }
   const releasePath = ["PAID", "REFUNDED"].includes(booking.payment_status) ? "release-booked" : "release";
   for (const holdId of booking.hold_ids) {
-    await axios.post(`${env.seatServiceBaseUrl}/api/seats/${releasePath}`, { holdId, userId }, internalConfig(env));
+    await postInternal(env, `${env.seatServiceBaseUrl}/api/seats/${releasePath}`, { holdId, userId }, { service: "SEAT" });
   }
   const updated = await transaction(pool, async client => {
     const result = await client.query(`UPDATE bookings SET booking_status = 'CANCELLED', updated_at = NOW()
@@ -471,7 +468,7 @@ async function createBooking(args) {
 const payBooking = args => withLock(pool, `booking:${args.bookingId}`, () => payBookingUnlocked(args));
 const completeBookingPayment = args => withLock(pool, `booking:${args.bookingId}`, () => completeBookingPaymentUnlocked(args));
 const recordPaymentOutcome = args => withLock(pool, `booking:${args.bookingId}`, () => recordPaymentOutcomeUnlocked(args));
-const cancelBooking = args => withLock(pool, `booking:${args.bookingId}`, () => cancelBookingUnlocked(args));
+const cancelBooking = args => cancelBookingUnlocked(args);
 
 module.exports = {
   cancelBooking,

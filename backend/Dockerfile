@@ -11,4 +11,4 @@ ENV CINEMA_SCHEMA_PATH=/app/database/schema.sql
 RUN npm ci --omit=dev
 
 ENV NODE_ENV=production
-CMD ["npm", "run", "dev"]
+CMD ["node", "services/booking-order/src/server.js"]
