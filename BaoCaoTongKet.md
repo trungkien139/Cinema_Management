@@ -17,9 +17,22 @@ Ngày lập: **24/11/2026**. Dự án: **Cinema_Management**. Nhánh triển kha
 ## MỤC LỤC
 
 1. PHẦN I. Nghiên cứu, khảo sát yêu cầu.
+   - I. Hiện trạng đơn vị
+   - II. Hiện trạng thị trường về giải pháp trong và ngoài nước
+   - III. Kết luận khảo sát và yêu cầu
 2. PHẦN II. Nghiên cứu, phân tích thiết kế hệ thống.
+   - I. Kiến trúc tổng thể và danh sách chức năng (Kiến trúc mức cao HLD)
+     - 1. Thiết kế kiến trúc mức cao (High-Level Design - HLD)
+     - 2. Thành phần và giao thức giao tiếp
+     - 3. Danh sách chức năng phần mềm
+   - II. Thiết kế chức năng phần mềm
+   - III. Thiết kế cơ sở dữ liệu
 3. PHẦN III. Xây dựng, phát triển hệ thống.
+   - I. Mô tả công nghệ sử dụng
+   - II. Mô tả giao diện hệ thống
 4. PHẦN IV. Thử nghiệm và đánh giá hệ thống.
+   - I. Kiểm thử hệ thống
+   - II. Tổng kết triển khai và hướng phát triển
 5. Phụ lục A. Từ điển dữ liệu chi tiết.
 6. Phụ lục B. Hướng dẫn kiểm chứng và bàn giao.
 7. Phụ lục C. Kết quả triển khai trên hệ thống đang phục vụ.
@@ -109,13 +122,37 @@ Hệ thống cần đáp ứng đồng thời ba nhóm yêu cầu: đủ luồng
 
 ## I. KIẾN TRÚC TỔNG THỂ VÀ DANH SÁCH CHỨC NĂNG
 
-### 1. Kiến trúc mức cao
+### 1. Thiết kế kiến trúc mức cao (High-Level Design - HLD)
 
-Website React cung cấp giao diện khách hàng và quản trị. Nginx định tuyến API, nội dung tĩnh và kết nối WebSocket từ một origin. Catalog quản lý thông tin bán; Seat quyết định quyền giữ/xác nhận ghế; Booking điều phối đơn và chứa Auth; Payment quyết định trạng thái giao dịch; Notification quản lý nhận sự kiện và gửi thư.
+Kiến trúc mức cao (High-Level Design - HLD) mô tả cấu trúc phân tầng tổng thể, ranh giới dịch vụ và các luồng giao tiếp dữ liệu cốt lõi trong hệ thống quản lý rạp và đặt vé xem phim CineMax. Hệ thống được xây dựng theo kiến trúc Microservices phân tán kết hợp mô hình hướng sự kiện (Event-Driven Architecture), giải quyết triệt để các bài toán đặt vé đồng thời, tính nhất quán tài chính và khả năng phục hồi khi từng thành phần gặp sự cố.
 
-Năm service được đóng gói trong các container độc lập. Profile nhiều replica chạy hai Booking và hai Seat. Nhân bản số lượng instance không chuyển trách nhiệm bảo vệ dữ liệu sang load balancer: các kiểm tra version, định danh và ràng buộc database vẫn là nơi thực thi bất biến.
+![Hình 3. Sơ đồ kiến trúc mức cao của hệ thống (High-Level Design - HLD)](docs/report/assets/03-architecture.png)
 
-![Hình 3. Kiến trúc tổng thể sau củng cố](docs/report/assets/03-architecture.png)
+Mô hình kiến trúc tổng thể được phân tách thành các phân tầng chức năng độc lập với định nghĩa và vai trò cụ thể như sau:
+
+- **Tầng Client (Trình duyệt người dùng & Quản trị viên)**: Ứng dụng Single Page Application (SPA) phát triển trên nền tảng React 18 và Vite. Phục vụ hai nhóm tác nhân chính: Khách hàng (tra cứu lịch chiếu, chọn ghế trực quan theo thời gian thực, thanh toán và quản lý vé) và Quản trị viên (quản lý danh mục phim, phòng chiếu, suất chiếu, kiểm soát trạng thái vận hành và đối soát giao dịch). Tương tác với backend thông qua giao thức RESTful API (HTTP/JSON) cho các yêu cầu dữ liệu chuẩn và giao thức WebSocket (Socket.IO) để duy trì kết nối hai chiều nhận cập nhật sơ đồ ghế tức thời.
+- **Tầng Biên mạng (Edge Layer)**: Máy chủ Nginx Gateway đóng vai trò Reverse Proxy và phục vụ tệp tĩnh (Static File Server), lắng nghe tại cổng `8080`. Nginx là điểm tiếp nhận duy nhất từ phía mạng ngoài (Single Origin), giúp loại bỏ hoàn toàn các rào cản về Cross-Origin Resource Sharing (CORS), đồng thời che giấu cấu trúc mạng nội bộ. Nginx trực tiếp phân phối tài nguyên web tĩnh và định tuyến phân tải các yêu cầu `/api/*` và `/socket.io/*` đến các microservice tương ứng trong mạng nội bộ Docker.
+- **Tầng Dịch vụ nghiệp vụ (Node.js + Express Services)**: Gồm năm microservice nghiệp vụ được đóng gói độc lập trong các container riêng biệt:
+  - **Seat Service (:4001)**: Quản lý sơ đồ ghế, trạng thái ghế (`AVAILABLE`, `HELD`, `BOOKED`), và kiểm soát vòng đời của phiên giữ ghế tạm thời (hold TTL). Đóng vai trò Socket.IO Server để phát tán (broadcast) sự kiện thay đổi trạng thái ghế tức thời đến tất cả các client đang theo dõi cùng suất chiếu. Tích hợp trực tiếp với Redis để thực thi khóa phân tán và lưu phiên giữ ghế.
+  - **Booking Service (:4003)**: Trung tâm điều phối đơn đặt vé và xác thực người dùng (Auth JWT: Access Token và Refresh Token). Chịu trách nhiệm tạo booking, kiểm tra tính hợp lệ của suất chiếu và giá vé, điều phối giao dịch giữ ghế và khởi tạo thanh toán. Áp dụng mô hình Transactional Outbox: ghi nhận sự kiện nghiệp vụ (`outbox → event`) vào cơ sở dữ liệu trong cùng transaction với booking, bảo đảm tính tin cậy tuyệt đối khi chuyển phát sự kiện sang hàng đợi Kafka.
+  - **Payment Service (:4004)**: Tiếp nhận yêu cầu thanh toán từ Booking, tạo giao dịch thanh toán, quản lý hoàn tiền (refund) và đối soát giao dịch (reconciliation). Đảm bảo tính lũy đẳng (idempotency) cho từng giao dịch; xử lý các trạng thái bất định từ cổng thanh toán. Tương tác với cổng thanh toán điện tử VNPay và cập nhật kết quả giao dịch về Booking Service.
+  - **Catalog Service (:4006)**: Quản lý danh mục phim, sự kiện, rạp chiếu, phòng chiếu, lịch chiếu và chính sách giá vé. Đóng vai trò là nguồn dữ liệu chuẩn (Source of Truth) cho thông tin bán vé; cung cấp bảng báo giá snapshot kèm phiên bản giá (`priceVersion`) phục vụ kiểm soát tính toàn vẹn khi tạo đơn.
+  - **Notification Service (:4005)**: Hoạt động dưới vai trò Kafka Consumer, lắng nghe các sự kiện từ topic `cinema.notifications`. Khi nhận được sự kiện thanh toán thành công hoặc hủy vé, dịch vụ thực hiện khử trùng lặp (Idempotent Consumer qua bảng inbox) và gửi email thông báo xác nhận tới khách hàng thông qua máy chủ SMTP.
+- **Tầng Ngoại vi và Dịch vụ Phụ trợ (Ngoài / độc lập)**:
+  - **VNPay**: Cổng thanh toán ngoại vi, giao tiếp qua HTTPS với Payment Service, hỗ trợ xác thực tính toàn vẹn giao dịch bằng chữ ký số HMAC SHA512 qua callback URL và webhook IPN.
+  - **Fraud API (:8000, FastAPI + XGBoost)**: Dịch vụ trí tuệ nhân tạo độc lập phát hiện bất thường và gian lận đặt vé (phát hiện bot, hành vi gom giữ ghế bất thường). Được biểu diễn bằng **nét đứt** trên sơ đồ để thể hiện đây là thành phần chạy độc lập, chưa can thiệp trực tiếp vào luồng giao dịch đồng bộ chính nhằm bảo toàn độ trễ và tính liên tục của hệ thống lõi.
+  - **SMTP Server**: Hạ tầng máy chủ thư điện tử tiếp nhận yêu cầu gửi mail xác nhận vé từ Notification Service.
+- **Tầng Dữ liệu và Truyền thông điệp (Tầng dữ liệu và messaging)**:
+  - **Redis 7 (:6379)**: Hệ thống lưu trữ dữ liệu in-memory tốc độ cao, đảm nhiệm ba chức năng phân tán trọng yếu: Quản lý khóa phân tán (Distributed Lock) ngăn chặn tình trạng ghi đè cạnh tranh (Race Condition) và đặt trùng ghế (Double Booking); Lưu trữ tạm thời trạng thái giữ ghế có thời hạn (Hold TTL); Đệm dữ liệu truy vấn (Query Cache) cho Catalog và kênh Pub/Sub sự kiện ghế giữa các replica của Seat Service.
+  - **Apache Kafka (1 broker, :29092)**: Hàng đợi thông điệp phân tán (Distributed Streaming Event Log) bảo đảm tính bền vững và thứ tự của thông điệp theo partition key (`bookingId`). Đóng vai trò giải phóng liên kết đồng bộ giữa Booking Service và Notification Service, giúp hệ thống không bị nghẽn khi khối lượng thông báo tăng đột biến.
+  - **Migrate Job (Chạy DDL một lần `schema.sql`)**: Thể hiện bằng **nét đứt**, biểu thị tác vụ khởi tạo cơ sở dữ liệu ban đầu (Init Container). Job này chỉ thực thi một lần duy nhất khi triển khai hệ thống để kiến tạo cấu trúc bảng, khóa, chỉ mục và phân quyền trên các schema của PostgreSQL, không tham gia vào chu kỳ phục vụ nghiệp vụ thường trực.
+- **Cụm Cơ sở dữ liệu độ sẵn sàng cao (PostgreSQL HA · Patroni + etcd)**:
+  - **HAProxy (:5432)**: Bộ cân bằng tải và điểm truy cập cơ sở dữ liệu duy nhất cho cả 4 dịch vụ nghiệp vụ (Catalog, Seat, Booking, Payment) và Migrate Job. HAProxy định kỳ thăm dò trạng thái qua REST API của Patroni (cổng 8008, endpoint `/primary`) để luôn định tuyến các thao tác ghi/đọc chính xác đến node Primary hiện hành.
+  - **Primary Node (Patroni · Ghi + Đọc)**: Instance PostgreSQL đang nắm quyền lãnh đạo cụm (Master/Leader), tiếp nhận và thực thi các giao dịch ACID từ ứng dụng. Trạng thái Leader được duy trì liên tục qua cơ chế Lease và đồng thuận đa số (Quorum 2/3) của cụm etcd. Dữ liệu thay đổi được sao chép lập tức sang node dự phòng thông qua cơ chế Streaming Replication (WAL log).
+  - **Replica Node (Patroni · Dự phòng)**: Instance PostgreSQL hoạt động ở chế độ Standby, nhận luồng WAL từ Primary để duy trì trạng thái đồng bộ dữ liệu. Khi node Primary gặp sự cố, Patroni cùng etcd sẽ tự động kích hoạt tiến trình failover, bầu chọn node Replica này thăng cấp thành Primary mới, đảm bảo tính sẵn sàng cao mà không cần can thiệp thủ công.
+- **Quy ước thể hiện trên sơ đồ**:
+  - **Đường nét liền (Solid line)**: Các luồng giao tiếp đồng bộ (HTTP/REST, WebSocket, TCP SQL) hoặc bất đồng bộ (Kafka Event) đang vận hành trực tiếp trong luồng nghiệp vụ chuẩn của hệ thống.
+  - **Đường nét đứt (Dashed line)**: Các thành phần độc lập trong lộ trình mở rộng (Fraud API) hoặc các tác vụ chỉ kích hoạt một lần duy nhất trong vòng đời triển khai (Migrate Job).
 
 Deployment đang phục vụ dùng project cinema-live: năm schema/role trên cùng database PostgreSQL HA, hai node Patroni, DCS quorum và endpoint primary. Ngoài deployment hiện hành, repository giữ các profile fixture riêng cho kiểm thử và cấu hình legacy schema public. Ownership và HA đã được kết hợp, chuyển dữ liệu thực và nghiệm thu trên stack đang phục vụ ngày 24/11/2026; xem Phụ lục C.
 

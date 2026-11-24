@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-24T02:52:06.397Z",
+  "checkedAt": "2026-11-24T11:50:32.449Z",
   "failureDomains": 1,
   "multiHostDeployed": false,
   "databases": [
@@ -79,13 +79,29 @@
           "port": 19094
         }
       ],
-      "controller": 1,
+      "controller": 3,
       "clusterId": "CMliveHA24November2026A"
     },
     "topics": [
       {
         "name": "cinema.notifications",
         "partitions": [
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 0,
+            "leader": 2,
+            "replicas": [
+              2,
+              3,
+              1
+            ],
+            "isr": [
+              2,
+              1,
+              3
+            ],
+            "offlineReplicas": []
+          },
           {
             "partitionErrorCode": 0,
             "partitionId": 2,
@@ -112,25 +128,9 @@
               2
             ],
             "isr": [
-              3,
               1,
-              2
-            ],
-            "offlineReplicas": []
-          },
-          {
-            "partitionErrorCode": 0,
-            "partitionId": 0,
-            "leader": 2,
-            "replicas": [
               2,
-              3,
-              1
-            ],
-            "isr": [
-              2,
-              3,
-              1
+              3
             ],
             "offlineReplicas": []
           }
@@ -182,24 +182,8 @@
             ],
             "isr": [
               2,
-              3,
-              1
-            ],
-            "offlineReplicas": []
-          },
-          {
-            "partitionErrorCode": 0,
-            "partitionId": 0,
-            "leader": 3,
-            "replicas": [
-              3,
               1,
-              2
-            ],
-            "isr": [
-              3,
-              1,
-              2
+              3
             ],
             "offlineReplicas": []
           },
@@ -214,8 +198,24 @@
             ],
             "isr": [
               2,
+              1,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 0,
+            "leader": 3,
+            "replicas": [
               3,
-              1
+              1,
+              2
+            ],
+            "isr": [
+              1,
+              2,
+              3
             ],
             "offlineReplicas": []
           },
@@ -229,9 +229,9 @@
               2
             ],
             "isr": [
-              3,
               1,
-              2
+              2,
+              3
             ],
             "offlineReplicas": []
           }

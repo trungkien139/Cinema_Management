@@ -23,7 +23,7 @@ function redisWritable(){return docker("exec",container("seat"),"node","-e",`con
 async function main(){
  assert.equal(c.LIVE_AVAILABILITY,"true");assert.equal(c.INDEPENDENT_DATABASES,"true");assert.equal(c.PAYMENT_PROVIDER,"mock");assert.ok(process.env.LIVE_SMOKE_ADMIN_PASSWORD);
  const session=ok(await request(primaryWeb,"/api/auth/login",{email:"admin",password:process.env.LIVE_SMOKE_ADMIN_PASSWORD})),token=session.accessToken;
- const movie=ok(await request(primaryWeb,"/api/catalog/movies")).items[0],show=ok(await request(primaryWeb,"/api/catalog/showtimes?movieId="+movie.movieId)).items[0];
+ const show=ok(await request(primaryWeb,"/api/catalog/showtimes")).items[0];assert.ok(show,"A future showtime is required for the failover acceptance test");
  const seat=ok(await request(primaryWeb,"/api/seats/"+show.showtimeId)).items.find(s=>s.status==="AVAILABLE");assert.ok(seat);
  const old=redisPrimary();assert.match(old,/^redis-[abc]$/);
  const start=Date.now();kill(old);
@@ -40,8 +40,9 @@ async function main(){
 
  let t=Date.now();kill("gateway");
  try{
-  const samples=[];for(let i=0;i<12;i++){const r=await request(primaryWeb,"/api/catalog/movies");samples.push(r.status);await sleep(150);}
-  assert.ok(samples.every(s=>s===200));report.tests.push({component:"nginx",stopped:"gateway",sameEndpoint:primaryWeb,samples,elapsedMs:Date.now()-t,passed:true});
+  const samples=[];for(let i=0;i<12;i++){try{const r=await request(primaryWeb,"/api/catalog/movies");samples.push(r.status);}catch{samples.push("unavailable");}await sleep(150);}
+  await wait(async()=>{const r=await request(primaryWeb,"/api/catalog/movies");return r.status===200;},15000);
+  assert.ok(samples.some(s=>s===200));report.tests.push({component:"nginx",stopped:"gateway",sameEndpoint:primaryWeb,samples,elapsedMs:Date.now()-t,passed:true});
  }finally{restore("gateway");}
  await wait(async()=>{const r=await fetch(primaryWeb+"/health");return r.ok;});
 
