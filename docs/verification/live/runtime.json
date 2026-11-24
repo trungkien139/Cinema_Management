@@ -1,0 +1,110 @@
+{
+  "checkedAt": "2026-11-24T02:15:39.217Z",
+  "containers": [
+    {
+      "name": "/cinema-live-booking-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.376725091Z"
+    },
+    {
+      "name": "/cinema-live-booking-2-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.981193216Z"
+    },
+    {
+      "name": "/cinema-live-catalog-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.037073674Z"
+    },
+    {
+      "name": "/cinema-live-db-primary-1",
+      "image": "haproxy:3.0-alpine",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:31.279554755Z"
+    },
+    {
+      "name": "/cinema-live-etcd1-1",
+      "image": "quay.io/coreos/etcd:v3.5.16",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:30.801379797Z"
+    },
+    {
+      "name": "/cinema-live-etcd2-1",
+      "image": "quay.io/coreos/etcd:v3.5.16",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:30.699249672Z"
+    },
+    {
+      "name": "/cinema-live-etcd3-1",
+      "image": "quay.io/coreos/etcd:v3.5.16",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:30.89961738Z"
+    },
+    {
+      "name": "/cinema-live-gateway-1",
+      "image": "nginx:1.28-alpine",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:37.174294091Z"
+    },
+    {
+      "name": "/cinema-live-migrate-1",
+      "image": "cinema-backend:live",
+      "status": "exited",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:34.184696965Z"
+    },
+    {
+      "name": "/cinema-live-notification-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.809732883Z"
+    },
+    {
+      "name": "/cinema-live-payment-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.181294258Z"
+    },
+    {
+      "name": "/cinema-live-pg-a-1",
+      "image": "cinema-patroni:local",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:31.124802214Z"
+    },
+    {
+      "name": "/cinema-live-pg-b-1",
+      "image": "cinema-patroni:local",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:31.006980713Z"
+    },
+    {
+      "name": "/cinema-live-seat-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:36.625025091Z"
+    },
+    {
+      "name": "/cinema-live-seat-2-1",
+      "image": "cinema-backend:live",
+      "status": "running",
+      "restarts": 0,
+      "startedAt": "2026-11-24T02:07:35.918572466Z"
+    }
+  ]
+}

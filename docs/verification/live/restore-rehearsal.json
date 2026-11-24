@@ -1,0 +1,8 @@
+{
+  "database": "cinema_restore_check_20261124_v2",
+  "tables": 19,
+  "matched": true,
+  "sourceSha256": "de614e63258a22f517f8e8efe1d888857c6d86abc9e3018ab9b76c98d8bceb3a",
+  "verifiedAt": "2026-11-24T01:42:44.241Z",
+  "backup": "/Users/trungkien/Cinema_Management/database/backups/live-rehearsal-2026-11-24T01-41-28-667Z/database.dump"
+}

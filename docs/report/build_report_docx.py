@@ -1,6 +1,7 @@
 """Build the Word companion from BaoCaoTongKet.md. No business data or credentials are read."""
 from pathlib import Path
 import re
+import argparse
 from datetime import datetime, timezone
 from docx import Document
 from docx.shared import Pt, Cm, Inches, RGBColor
@@ -13,7 +14,12 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'BaoCaoTongKet.md'
-OUTPUT=ROOT/'BaoCaoTongKet.docx'
+parser=argparse.ArgumentParser()
+parser.add_argument('--output',default='BaoCaoTongKet.docx')
+args=parser.parse_args()
+OUTPUT=ROOT/args.output
+if (OUTPUT.parent/('.~lock.'+OUTPUT.name+'#')).exists():
+    raise SystemExit('Report is open in an editor; use --output to preserve the open document.')
 FONT='Times New Roman'
 DARK='17324D'
 doc=Document()

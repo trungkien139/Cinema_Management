@@ -1,0 +1,112 @@
+{
+  "startedAt": "2026-11-24T01:50:37.053Z",
+  "phase": "active",
+  "trafficMayHaveStarted": true,
+  "legacyStopped": true,
+  "backup": "/Users/trungkien/Cinema_Management/database/backups/live-cutover-2026-11-24T01-51-17-773Z/database.dump",
+  "backupManifest": "/Users/trungkien/Cinema_Management/database/backups/live-cutover-2026-11-24T01-51-17-773Z/manifest.json",
+  "sourceSha256": "7faf0632e923f2d09d2f00fd2db0bd188d222431ec9d1ca11463ec492662da42",
+  "restore": {
+    "database": "cinema_management",
+    "tables": 19,
+    "matched": true,
+    "sourceSha256": "7faf0632e923f2d09d2f00fd2db0bd188d222431ec9d1ca11463ec492662da42"
+  },
+  "preservation": {
+    "checkedTables": 19,
+    "matchedOriginalColumns": true,
+    "excludedCounters": [
+      "catalog_revision"
+    ],
+    "mismatches": [],
+    "originalCounts": [
+      {
+        "table": "bookings",
+        "rows": 0
+      },
+      {
+        "table": "catalog_imports",
+        "rows": 0
+      },
+      {
+        "table": "catalog_revision",
+        "rows": 1
+      },
+      {
+        "table": "events",
+        "rows": 5
+      },
+      {
+        "table": "movies",
+        "rows": 20
+      },
+      {
+        "table": "notification_errors",
+        "rows": 0
+      },
+      {
+        "table": "notifications",
+        "rows": 0
+      },
+      {
+        "table": "outbox",
+        "rows": 0
+      },
+      {
+        "table": "payment_attempts",
+        "rows": 0
+      },
+      {
+        "table": "payments",
+        "rows": 0
+      },
+      {
+        "table": "recovery_jobs",
+        "rows": 0
+      },
+      {
+        "table": "refresh_tokens",
+        "rows": 0
+      },
+      {
+        "table": "room_seats",
+        "rows": 170
+      },
+      {
+        "table": "rooms",
+        "rows": 3
+      },
+      {
+        "table": "seat_holds",
+        "rows": 0
+      },
+      {
+        "table": "seats",
+        "rows": 0
+      },
+      {
+        "table": "showtimes",
+        "rows": 5
+      },
+      {
+        "table": "ticket_scans",
+        "rows": 0
+      },
+      {
+        "table": "users",
+        "rows": 0
+      }
+    ]
+  },
+  "adminProvisioned": true,
+  "futureShowsBeforeProvision": 0,
+  "scheduleProvision": {
+    "rooms": 3,
+    "planned": 60,
+    "inserted": 60,
+    "moviesNeeding": 20,
+    "minFuture": 3
+  },
+  "completedAt": "2026-11-24T01:51:36.801Z",
+  "web": "http://localhost:5174"
+}

@@ -1,0 +1,213 @@
+name: cinema-live
+x-runtime-env: &runtime-env
+  DATA_OWNERSHIP: 'true'
+  REDIS_URI: redis://cinema-redis:6379
+  KAFKA_BROKERS: cinema-kafka:29092
+  CATALOG_SERVICE_BASE_URL: http://catalog:4006
+  SEAT_SERVICE_BASE_URL: http://gateway:8080
+  BOOKING_SERVICE_BASE_URL: http://gateway:8080
+  PAYMENT_SERVICE_BASE_URL: http://payment:4004
+  NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  JWT_SECRET: ${JWT_SECRET:?}
+  JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+  JWT_REFRESH_EXPIRES_DAYS: ${JWT_REFRESH_EXPIRES_DAYS:-7}
+  ADMIN_REG_SECRET: ${ADMIN_REG_SECRET:?}
+  INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?}
+  FRONTEND_URL: ${FRONTEND_URL:?}
+  SEAT_HOLD_MINUTES: ${SEAT_HOLD_MINUTES:-1}
+  PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:?}
+  ALLOW_MOCK_PAYMENTS: ${ALLOW_MOCK_PAYMENTS:-false}
+  VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+  VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+  VNPAY_PAYMENT_URL: ${VNPAY_PAYMENT_URL:-}
+  VNPAY_REFUND_URL: ${VNPAY_REFUND_URL:-}
+  VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-}
+  VNPAY_IPN_URL: ${VNPAY_IPN_URL:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  DB_POOL_MAX: '6'
+  NODE_OPTIONS: --max-old-space-size=96
+x-runtime: &runtime
+  image: cinema-backend:live
+  pull_policy: never
+  init: true
+  restart: unless-stopped
+  mem_limit: 192m
+  stop_grace_period: 40s
+  networks: [default, existing]
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+  healthcheck:
+    test: [CMD, node, -e, "fetch('http://127.0.0.1:'+(process.env.PORT||4003)+'/ready',{signal:AbortSignal.timeout(2500)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 15s
+    timeout: 4s
+    retries: 4
+    start_period: 25s
+services:
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.16
+    restart: unless-stopped
+    mem_limit: 96m
+    command: [etcd, --name=etcd1, --data-dir=/etcd-data, --listen-client-urls=http://0.0.0.0:2379, --advertise-client-urls=http://etcd1:2379, --listen-peer-urls=http://0.0.0.0:2380, --initial-advertise-peer-urls=http://etcd1:2380, "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", --initial-cluster-state=new, --initial-cluster-token=cinema-live, --quota-backend-bytes=16777216, --auto-compaction-retention=1]
+    volumes: [etcd1:/etcd-data]
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.16
+    restart: unless-stopped
+    mem_limit: 96m
+    command: [etcd, --name=etcd2, --data-dir=/etcd-data, --listen-client-urls=http://0.0.0.0:2379, --advertise-client-urls=http://etcd2:2379, --listen-peer-urls=http://0.0.0.0:2380, --initial-advertise-peer-urls=http://etcd2:2380, "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", --initial-cluster-state=new, --initial-cluster-token=cinema-live, --quota-backend-bytes=16777216, --auto-compaction-retention=1]
+    volumes: [etcd2:/etcd-data]
+  etcd3:
+    image: quay.io/coreos/etcd:v3.5.16
+    restart: unless-stopped
+    mem_limit: 96m
+    command: [etcd, --name=etcd3, --data-dir=/etcd-data, --listen-client-urls=http://0.0.0.0:2379, --advertise-client-urls=http://etcd3:2379, --listen-peer-urls=http://0.0.0.0:2380, --initial-advertise-peer-urls=http://etcd3:2380, "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", --initial-cluster-state=new, --initial-cluster-token=cinema-live, --quota-backend-bytes=16777216, --auto-compaction-retention=1]
+    volumes: [etcd3:/etcd-data]
+  pg-a:
+    image: cinema-patroni:live
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      PATRONI_NAME: pg-a
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg-a:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg-a:5432
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: ${LIVE_PG_PASSWORD:?}
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: ${LIVE_REPLICATION_PASSWORD:?}
+    ports: ['127.0.0.1:18008:8008']
+    volumes:
+      - pg-a:/var/lib/postgresql/data
+      - ./patroni.yml:/etc/patroni.yml:ro
+    depends_on: [etcd1,etcd2,etcd3]
+    stop_grace_period: 20s
+  pg-b:
+    image: cinema-patroni:live
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      PATRONI_NAME: pg-b
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg-b:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg-b:5432
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: ${LIVE_PG_PASSWORD:?}
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: ${LIVE_REPLICATION_PASSWORD:?}
+    ports: ['127.0.0.1:18009:8008']
+    volumes:
+      - pg-b:/var/lib/postgresql/data
+      - ./patroni.yml:/etc/patroni.yml:ro
+    depends_on: [etcd1,etcd2,etcd3]
+    stop_grace_period: 20s
+  db-primary:
+    image: haproxy:3.0-alpine
+    restart: unless-stopped
+    mem_limit: 48m
+    ports: ['127.0.0.1:${LIVE_PG_PORT:-55432}:5432']
+    volumes: ['./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro']
+    depends_on: [pg-a,pg-b]
+  migrate:
+    image: cinema-backend:live
+    pull_policy: never
+    build: {context: ../.., dockerfile: backend/Dockerfile}
+    command: [node, scripts/migrate-live.js]
+    restart: 'no'
+    mem_limit: 192m
+    environment:
+      DATABASE_URL: ${LIVE_ADMIN_DATABASE_URL:?}
+      LIVE_CATALOG_DATABASE_URL: ${LIVE_CATALOG_DATABASE_URL:?}
+      LIVE_SEAT_DATABASE_URL: ${LIVE_SEAT_DATABASE_URL:?}
+      LIVE_BOOKING_DATABASE_URL: ${LIVE_BOOKING_DATABASE_URL:?}
+      LIVE_PAYMENT_DATABASE_URL: ${LIVE_PAYMENT_DATABASE_URL:?}
+      LIVE_NOTIFICATION_DATABASE_URL: ${LIVE_NOTIFICATION_DATABASE_URL:?}
+    depends_on: [db-primary]
+  catalog:
+    <<: *runtime
+    command: [node, services/catalog/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_CATALOG_DATABASE_URL:?}
+      SERVICE_DOMAIN: catalog
+      INSTANCE_ID: live-catalog
+      PORT: '4006'
+    ports: ['127.0.0.1:4006:4006']
+  booking:
+    <<: *runtime
+    command: [node, services/booking-order/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_BOOKING_DATABASE_URL:?}
+      SERVICE_DOMAIN: booking
+      INSTANCE_ID: live-booking
+      PORT: '4003'
+    ports: ['127.0.0.1:4003:4003']
+  booking-2:
+    <<: *runtime
+    command: [node, services/booking-order/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_BOOKING_DATABASE_URL:?}
+      SERVICE_DOMAIN: booking
+      INSTANCE_ID: live-booking-2
+      PORT: '4003'
+  seat:
+    <<: *runtime
+    command: [node, services/seat-management/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_SEAT_DATABASE_URL:?}
+      SERVICE_DOMAIN: seat
+      INSTANCE_ID: live-seat
+      PORT: '4001'
+    ports: ['127.0.0.1:4001:4001']
+  seat-2:
+    <<: *runtime
+    command: [node, services/seat-management/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_SEAT_DATABASE_URL:?}
+      SERVICE_DOMAIN: seat
+      INSTANCE_ID: live-seat-2
+      PORT: '4001'
+  payment:
+    <<: *runtime
+    command: [node, services/payment/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_PAYMENT_DATABASE_URL:?}
+      SERVICE_DOMAIN: payment
+      INSTANCE_ID: live-payment
+      PORT: '4004'
+    ports: ['127.0.0.1:4004:4004']
+  notification:
+    <<: *runtime
+    command: [node, services/notification/src/server.js]
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: ${LIVE_NOTIFICATION_DATABASE_URL:?}
+      SERVICE_DOMAIN: notification
+      INSTANCE_ID: live-notification
+      PORT: '4005'
+  gateway:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    mem_limit: 48m
+    ports: ['127.0.0.1:${LIVE_WEB_PORT:-5174}:8080']
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../../frontend/web/dist:/usr/share/nginx/html:ro
+    depends_on: [catalog,booking,booking-2,seat,seat-2,payment,notification]
+networks:
+  existing:
+    external: true
+    name: database_default
+volumes:
+  pg-a:
+  pg-b:
+  etcd1:
+  etcd2:
+  etcd3:

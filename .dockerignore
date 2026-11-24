@@ -4,3 +4,6 @@
 **/.env.*
 frontend/web/dist
 *.log
+
+# Real data and recovery secrets are never part of the image build context.
+database/backups
