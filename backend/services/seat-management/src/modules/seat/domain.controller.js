@@ -1,6 +1,14 @@
 const domains = require("../../../../../shared/domains");
 function createDomainRouter(env, db) {
   return domains.router(env, {
+    "sales-freeze": async ({ operationId }) => {
+      if (!require("../../../../../shared/sales-barrier").independent()) throw new Error("INDEPENDENT_DATABASES_REQUIRED");
+      return require("../../../../../shared/sales-barrier").freeze(db, operationId);
+    },
+    "sales-thaw": async ({ operationId }) => {
+      if (!require("../../../../../shared/sales-barrier").independent()) throw new Error("INDEPENDENT_DATABASES_REQUIRED");
+      return require("../../../../../shared/sales-barrier").thaw(db, operationId);
+    },
     "sales-guard": async ({ showtimeIds }) => ({
       blocked:
         (

@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-11-24T02:55:25.609Z",
+  "checks": [],
+  "showtimeId": "7f82b74b-f0a1-4bf1-b9a6-a25a32e8bbf8",
+  "roomId": "096dd068-1463-49df-960b-08a7aa4ca789",
+  "passed": false,
+  "error": "error: relation \"sales_operations\" does not exist\n    at /Users/trungkien/Cinema_Management/backend/node_modules/pg-pool/index.js:45:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.recoverCatalog (/Users/trungkien/Cinema_Management/backend/shared/sales-barrier.js:66:3)\n    at async main (/Users/trungkien/Cinema_Management/backend/scripts/verify-independent-sales.js:36:3)",
+  "finishedAt": "2026-11-24T02:55:26.192Z"
+}

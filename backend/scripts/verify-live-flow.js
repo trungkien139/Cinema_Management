@@ -6,6 +6,7 @@ const { chromium } = require("../../frontend/web/node_modules/playwright");
 const live = require("./live-data");
 const c = live.config(),
   base = c.FRONTEND_URL;
+const evidenceDir=c.INDEPENDENT_DATABASES === "true" ? "docs/verification/availability" : "docs/verification/live";
 const report = {
   startedAt: new Date().toISOString(),
   origin: base,
@@ -29,7 +30,7 @@ async function api(route, body, token, key, method) {
 (async () => {
   let browser;
   const db = new Pool({
-    connectionString: live.hostUrl(),
+    connectionString: live.hostUrl(c.INDEPENDENT_DATABASES === "true" ? "cinema_payment" : undefined),
     connectionTimeoutMillis: 3000,
   });
   try {
@@ -100,13 +101,13 @@ async function api(route, body, token, key, method) {
       .getByRole("heading", { name: "Hoàn tất thanh toán", exact: true })
       .waitFor();
     await page.getByRole("button", { name: /Thẻ ngân hàng/ }).click();
-    await page.screenshot({ path: "docs/verification/live/ui-checkout.png" });
+    await page.screenshot({ path: evidenceDir + "/ui-checkout.png" });
     await page
       .getByRole("button", { name: "Xác nhận thanh toán", exact: true })
       .click();
-    await page.getByText("Tải mã QR", { exact: true }).waitFor();
+    await page.locator(`a[download="ticket-${booking.bookingId}.png"]`).waitFor();
     await page.screenshot({
-      path: "docs/verification/live/ui-paid-ticket.png",
+      path: evidenceDir + "/ui-paid-ticket.png",
     });
     const paid = (
       await api("/api/bookings/status/" + booking.bookingId, undefined, token)
@@ -162,6 +163,14 @@ async function api(route, body, token, key, method) {
       });
       try {
         for (const foreign of Object.keys(owners).filter((x) => x !== owner)) {
+          if (c.INDEPENDENT_DATABASES === "true") {
+            const foreignUrl = new URL(u);
+            foreignUrl.pathname = "/cinema_" + foreign;
+            const other = new Pool({ connectionString: foreignUrl.toString(), connectionTimeoutMillis: 3000 });
+            try { await assert.rejects(other.query("SELECT 1"), e => e.code === "42501"); denied++; }
+            finally { await other.end(); }
+            continue;
+          }
           for (const sql of [
             `SELECT * FROM ${foreign}.${owners[foreign]} LIMIT 1`,
             `DELETE FROM ${foreign}.${owners[foreign]} WHERE FALSE`,
@@ -185,7 +194,7 @@ async function api(route, body, token, key, method) {
     await db.end();
     report.finishedAt = new Date().toISOString();
     fs.writeFileSync(
-      "docs/verification/live/flow.json",
+      c.INDEPENDENT_DATABASES === "true" ? "docs/verification/availability/flow.json" : "docs/verification/live/flow.json",
       JSON.stringify(report, null, 2) + "\n",
     );
     console.log(JSON.stringify(report));

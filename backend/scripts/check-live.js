@@ -75,6 +75,14 @@ const { config, hostUrl, compose, primary } = require("./live-data");
         `SELECT current_database() database,(SELECT count(*)::int FROM catalog.movies) movies,(SELECT count(*)::int FROM booking.users) users,(SELECT count(*)::int FROM catalog.showtimes WHERE active AND starts_at>NOW()) future_shows,(SELECT count(*)::int FROM pg_stat_replication WHERE sync_state='sync') sync_standbys`,
       )
     ).rows[0];
+    if (c.INDEPENDENT_DATABASES === "true") {
+      const catalog = new Pool({ connectionString: hostUrl("cinema_catalog") });
+      const booking = new Pool({ connectionString: hostUrl("cinema_booking") });
+      try {
+        const counts = (await catalog.query("SELECT (SELECT count(*)::int FROM catalog.movies) movies,(SELECT count(*)::int FROM catalog.showtimes WHERE active AND starts_at>NOW()) future_shows")).rows[0];
+        db = { ...db, ...counts, users:(await booking.query("SELECT count(*)::int n FROM booking.users")).rows[0].n, independentDatabases:5 };
+      } finally { await catalog.end(); await booking.end(); }
+    }
   } finally {
     await p.end();
   }

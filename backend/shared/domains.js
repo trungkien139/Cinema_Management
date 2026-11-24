@@ -54,6 +54,8 @@ function router(env, actions) {
   return r;
 }
 async function salesTransaction(pool, work) {
+  if (require("./sales-barrier").independent())
+    return require("./sales-barrier").catalogTransaction(pool, work);
   return require("./transaction").transaction(pool, async (db) => {
     if (enabled()) {
       await db.query("SET LOCAL lock_timeout='5s'");

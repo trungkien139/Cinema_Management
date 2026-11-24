@@ -1,6 +1,16 @@
 const { Pool } = require("pg");
 const { migrate } = require("./migrate-ownership");
 (async () => {
+  if (process.env.INDEPENDENT_DATABASES === "true") {
+    const { domains, migrateDomain } = require("./independent-databases");
+    const admin = new URL(process.env.DATABASE_URL);
+    for (const domain of domains) {
+      admin.pathname = "/cinema_" + domain;
+      await migrateDomain(admin.toString(), domain);
+    }
+    console.log("Five independent databases verified; domain migrations ready.");
+    return;
+  }
   const url = process.env.DATABASE_URL,
     p = new Pool({
       connectionString: url,

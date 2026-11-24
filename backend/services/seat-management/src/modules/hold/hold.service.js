@@ -51,11 +51,15 @@ async function beginTransaction(sales = false) {
             "SELECT pg_try_advisory_xact_lock(hashtextextended('catalog:sales',0)) AS locked",
           )
         ).rows[0].locked
-      )
+      ) {
+        if (sales && require("../../../../../shared/sales-barrier").independent())
+          await require("../../../../../shared/sales-barrier").assertOpen(client);
         return client;
+      }
       await client.query("ROLLBACK");
       client.release();
     } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
       client.release(error);
       throw error;
     }

@@ -5,6 +5,8 @@ const crypto = require("node:crypto");
 const { Pool } = require("pg");
 const live = require("./live-data");
 async function backupLive() {
+  if (live.config().INDEPENDENT_DATABASES === "true")
+    return require("./backup-independent-live").backupIndependent();
   if (!fs.existsSync(path.join(live.root, "infra/live/.active.json")))
     throw new Error("LIVE_NOT_ACTIVE");
   const node = await live.primary();
@@ -98,7 +100,7 @@ if (require.main === module)
   backupLive()
     .then((r) =>
       console.log(
-        JSON.stringify({
+        JSON.stringify(r.directory ? r : {
           file: r.file,
           manifest: r.manifest,
           bytes: r.meta.bytes,

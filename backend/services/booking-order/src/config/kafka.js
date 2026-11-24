@@ -56,6 +56,7 @@ async function publishNotification(payload) {
   try {
     await producer.send({
       topic: NOTIFICATION_TOPIC,
+      acks: -1,
       messages: [
         {
           key: String(payload.bookingId || payload.to || "event"),
