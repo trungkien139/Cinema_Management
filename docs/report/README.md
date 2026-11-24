@@ -17,3 +17,14 @@ Bản DOCX đặt Times New Roman 14 cho body, heading, table, code và footer; 
 `backend/scripts/capture-report-ui.js` tạo tài khoản fixture, kiểm tra admin tải xong và thực hiện checkout qua localhost34800; không đọc session thật. Kết quả ở ui-verification.json; không so tổng UI hiện tại với checkpoint revenue cũ vì fixture có thể được chạy thêm. Chỉ sử dụng trên profile cinema-owned được hướng dẫn ở infra/ownership/README.md.
 
 Kiểm tra phát hành: mọi ảnh/link nội bộ tồn tại, DOCX XML hợp lệ, 24 ảnh và các run/style font14TNR, không còn placeholder, số liệu khớp JSON verification. Bố cục được kiểm tra ở mức OOXML và ảnh nguồn; chưa có nghiệm thu phân trang toàn bộ trong Microsoft Word/LibreOffice trên máy này.
+
+## Bản cập nhật sau triển khai thật
+
+Bản Word ban đầu đang được mở có lock nên được giữ nguyên. Để xuất phiên bản cập nhật mà không ghi đè phần có thể đang chỉnh sửa:
+
+```sh
+/tmp/cinema-report-venv/bin/python docs/report/build_report_docx.py --output BaoCaoTongKet-TrienKhai.docx
+/tmp/cinema-report-venv/bin/python docs/report/validate_report.py --docx BaoCaoTongKet-TrienKhai.docx --output docs/report/live-validation.json
+```
+
+Phụ lục C của Markdown ghi cutover dữ liệu, kết hợp HA/ownership trên stack đang phục vụ, các phép thử live và lệnh start/backup mới. Phiên bản nguồn mới nhất là Markdown cùng BaoCaoTongKet-TrienKhai.docx.

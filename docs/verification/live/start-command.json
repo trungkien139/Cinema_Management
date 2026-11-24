@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-11-24T02:06:21.626Z",
+  "postgresNotRecreated": true,
+  "before": [
+    "/cinema-live-pg-a-1|82c277d47eee543ddf5a9e401e230dd2eb7f2692376b1e231c821e7fb319cd0f|2026-11-24T02:01:39.325087926Z",
+    "/cinema-live-pg-b-1|272cdc36344ca55ea151e1d95e5e3a674db1adb20e44ba5868abafc8c34894b3|2026-11-24T02:01:39.144866134Z"
+  ],
+  "after": [
+    "/cinema-live-pg-a-1|82c277d47eee543ddf5a9e401e230dd2eb7f2692376b1e231c821e7fb319cd0f|2026-11-24T02:01:39.325087926Z",
+    "/cinema-live-pg-b-1|272cdc36344ca55ea151e1d95e5e3a674db1adb20e44ba5868abafc8c34894b3|2026-11-24T02:01:39.144866134Z"
+  ]
+}

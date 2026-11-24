@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-11-24T02:29:43.438Z",
+  "checks": [
+    {
+      "service": "catalog",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "booking",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "booking-2",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "seat",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "seat-2",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "payment",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    },
+    {
+      "service": "notification",
+      "ownDatabaseRole": true,
+      "jwtPreserved": true,
+      "internalSecretPreserved": true,
+      "rootDatabaseUrlAbsent": true
+    }
+  ]
+}

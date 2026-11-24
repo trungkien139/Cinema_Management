@@ -22,7 +22,8 @@ Ngày lập: **24/11/2026**. Dự án: **Cinema_Management**. Nhánh triển kha
 4. PHẦN IV. Thử nghiệm và đánh giá hệ thống.
 5. Phụ lục A. Từ điển dữ liệu chi tiết.
 6. Phụ lục B. Hướng dẫn kiểm chứng và bàn giao.
-7. Tài liệu tham khảo.
+7. Phụ lục C. Kết quả triển khai trên hệ thống đang phục vụ.
+8. Tài liệu tham khảo.
 
 ## DANH MỤC THUẬT NGỮ
 
@@ -115,7 +116,7 @@ Năm service được đóng gói trong các container độc lập. Profile nhi
 
 ![Hình 3. Kiến trúc tổng thể sau củng cố](docs/report/assets/03-architecture.png)
 
-Có ba cấu hình cần phân biệt. Cấu hình mặc định giữ schema public để tương thích dữ liệu hiện có. Profile ownership dùng năm schema và năm role trên một PostgreSQL vật lý. Profile HA dùng hai PostgreSQL/Patroni, DCS quorum và một endpoint primary. Các phép thử ownership và HA đã chạy riêng; chưa có nghiệm thu kết hợp hai profile trong cùng một bài thử.
+Deployment đang phục vụ dùng project cinema-live: năm schema/role trên cùng database PostgreSQL HA, hai node Patroni, DCS quorum và endpoint primary. Ngoài deployment hiện hành, repository giữ các profile fixture riêng cho kiểm thử và cấu hình legacy schema public. Ownership và HA đã được kết hợp, chuyển dữ liệu thực và nghiệm thu trên stack đang phục vụ ngày 24/11/2026; xem Phụ lục C.
 
 ### 2. Thành phần và giao thức giao tiếp
 
@@ -297,7 +298,7 @@ Event envelope chứa eventId, eventType, aggregateId, aggregateVersion, schemaV
 
 ### 1. Các cơ sở dữ liệu và quyền sở hữu
 
-Cấu hình mặc định dùng một PostgreSQL với schema public để tiếp tục tương thích dữ liệu hiện có. Profile ownership phân chia 23 bảng nghiệp vụ/kỹ thuật vào năm schema. Đây là biên quyền truy cập trên cùng cluster, chưa phải năm database hoặc năm failure domain độc lập. Bảng legacy `holds`, nếu có, được xếp vào Seat; không được tạo lại chỉ để tăng số lượng bảng.
+Deployment hiện hành đã chuyển 23 bảng nghiệp vụ/kỹ thuật vào năm schema với năm role trên database cinema_management trong cụm PostgreSQL HA. Cấu hình public được giữ cho legacy và fixture. Đây là biên quyền truy cập trên cùng cluster, chưa phải năm database hoặc năm failure domain độc lập. Bảng legacy `holds`, nếu có, được xếp vào Seat; không được tạo lại chỉ để tăng số lượng bảng.
 
 ![Hình 15. Schema, role và đường trao đổi dữ liệu](docs/report/assets/04-ownership.png)
 
@@ -337,7 +338,7 @@ Canonical `database/schema.sql` sở hữu BEGIN/COMMIT và advisory migration l
 
 Ownership được chuẩn bị khi dừng ghi: thêm snapshot, feed và projection; chuyển lần lượt Catalog, Seat, Booking, Payment, Notification. Mỗi bước có transaction và journal. Rollback theo thứ tự ngược, trả bảng về public và khôi phục FK chéo khi mọi miền đã trở lại. Các cột bổ sung được giữ để không xóa dữ liệu. Không chạy canonical public migration giữa một database đang split.
 
-Kiểm thử migration dùng database scratch có dữ liệu ở cả năm miền, kiểm tra quyền và rollback. Chưa thực hiện migration ownership trên database đang phục vụ của chủ dự án. Trước triển khai thực tế vẫn phải có backup đã thử restore và kế hoạch maintenance phù hợp dữ liệu lịch sử.
+Kiểm thử migration dùng database scratch có dữ liệu ở cả năm miền, kiểm tra quyền và rollback. Sau đó đã áp dụng lên deployment thực: backup/restore, đối chiếu 19 bảng nguồn và chuyển ownership trước khi mở traffic. Backup active sau chuyển đổi được restore riêng và so sánh 27 bảng gồm dữ liệu miền và quản trị triển khai. Kế hoạch backup và rollback phải tiếp tục bảo toàn các giao dịch mới sau cutover.
 
 ### 5. Thiết kế PostgreSQL failover
 
@@ -365,7 +366,7 @@ Phụ lục A liệt kê đầy đủ 23 bảng và 198 cột của profile owne
 | Điều phối nhanh | Redis 7, ioredis. | Khóa có TTL/token, cache Catalog và Pub/Sub realtime giữa Seat replica. |
 | Sự kiện | Apache Kafka 3.8, KafkaJS. | Sự kiện booking tới Notification; một broker trong các fixture. |
 | Proxy | Nginx 1.28. | Một origin, cân bằng Booking/Seat, WebSocket-only, đúng MIME cho static module. |
-| HA database | Patroni 4.1.5, etcd 3.5, HAProxy 3.0. | Profile failover riêng, không ép dev luôn chạy cụm nặng. |
+| HA database | Patroni 4.1.5, etcd 3.5, HAProxy 3.0. | Cụm HA đang phục vụ và profile kiểm thử riêng; có giới hạn bộ nhớ cho host chia sẻ. |
 | Kiểm thử | node:test, Playwright và harness Node.js. | Regression, nhiều client/replica, fault injection, ACK journal và evidence JSON/CSV. |
 | Tài liệu | Markdown, Mermaid, DOCX. | Sơ đồ có nguồn sửa được; bản Word đặt Times New Roman 14, giãn dòng 1,5. |
 
@@ -539,7 +540,7 @@ Projection giữ nguyên khi event lặp/cũ tới lại; replay đầy đủ kh
 | HA database | Tự đổi primary trong mô hình dừng container, đo ACK/RTO, strict standby loss. | Toàn hệ thống HA; Redis, Kafka và proxy còn đơn lẻ. |
 | Ownership | Quyền DB chặn chéo miền và các hợp đồng thay JOIN chạy được. | Độc lập vật lý, giao dịch qua các PostgreSQL cluster khác nhau. |
 | Thanh toán/thư | Mock, kiểm thử chữ ký và SMTP adapter đạt phạm vi đã mô tả. | Merchant VNPay thực, refund thực, email khách hàng và exactly-once delivery. |
-| Triển khai | Có profile, migration, rollback và công cụ chạy lại. | Rollout ownership/HA trên database đang phục vụ của chủ dự án. |
+| Triển khai | Đã cutover dữ liệu thực, kết hợp ownership/HA, kiểm tra restart và restore. | Chưa chứng minh disaster recovery mất toàn máy hoặc toàn bộ secret. |
 
 ## II. TỔNG KẾT TRIỂN KHAI VÀ HƯỚNG PHÁT TRIỂN
 
@@ -556,7 +557,7 @@ Tính phân tán được thể hiện ở nơi ra quyết định và xử lý 
 | 1 | Merchant VNPay/SMTP thật và đối soát. | Chạy kết quả thành công, thất bại, callback lặp, timeout/refund mơ hồ trên môi trường được cấp. |
 | 2 | Bảo mật vận hành. | TLS/mTLS, secret riêng, rate limit, audit quyền, CORS và quy tắc lưu PII được kiểm tra. |
 | 3 | Chịu lỗi toàn hệ thống. | Tách failure domain, HA Redis/Kafka/proxy, fencing và thử partition/quorum loss. |
-| 4 | Backup/PITR và rollout dữ liệu thật. | Restore drill, kiểm tra orphan lịch sử, maintenance/rollback có số liệu và smoke sau chuyển. |
+| 4 | PITR và khôi phục khi mất host. | Rollout/restore trên cụm hiện hành đã đạt; tiếp tục WAL archive, restore sang host mới và bảo quản secret. |
 | 5 | Tải và quan sát dài hạn. | Workload đại diện, p99, pool saturation theo thời gian, cảnh báo backlog/lag và retry. |
 | 6 | Độc lập cluster theo miền. | Thay khóa sales dùng chung bằng giao thức publish/close/fencing và kiểm thử hợp đồng khi mất liên lạc. |
 | 7 | Hoàn thiện nghiệp vụ vận hành. | Camera QR, phân trang/xuất báo cáo, nhân viên riêng và partial refund theo yêu cầu xác nhận. |
@@ -1009,7 +1010,8 @@ Ràng buộc của bảng:
 
 | Cấu hình | Mục đích | Đầu vào và lưu ý |
 |---|---|---|
-| start-dev.sh / database/docker-compose.yml | Khởi động dự án với dữ liệu đang cấu hình. | Đọc .env của người vận hành; không tự chuyển sang database fixture. |
+| start-dev.sh / infra/live/start.sh | Khởi động deployment HA/ownership đang active. | Giữ dữ liệu đã chuyển; đợi DB và standby, migration marker, rồi API; không recreate PG thường ngày. |
+| database/docker-compose.yml | Cấu hình legacy và tham chiếu tương thích. | Không chạy up trực tiếp để thay deployment live đang phục vụ. |
 | infra/proxy/compose.yml | Hai Booking/hai Seat và một origin cho kiểm thử phân tán. | Dùng backend/test/phase1.env.example, project cinema-phase1, web 24800. |
 | infra/postgres-ha/compose.yml | Cụm Patroni/etcd/HAProxy thử failover. | Endpoint PostgreSQL 26432; database thử, không thay DB chính. |
 | infra/ownership/compose.yml | Role/schema và owner API/projection. | Dùng fixture.env.example, project cinema-owned, web 34800, DB 35432. |
@@ -1061,6 +1063,46 @@ node backend/scripts/capture-report-ui.js
 `system-review.md` là chỉ mục trạng thái và quyết định mới nhất; các checkpoint cũ được giữ như lịch sử. `DEMO.md` hướng dẫn trình diễn và đối chiếu chứng cứ. `docs/RECOVERY_PROTOCOL.md` quy định trạng thái, owner, retry và REVIEW. `docs/DATA_OWNERSHIP.md` cùng README các profile nêu biên dữ liệu và migration/rollback.
 
 Contributor cần cập nhật hành vi, contract, migration/config, test thực chạy và giới hạn sau mỗi thay đổi có ý nghĩa. Không đổi kiến trúc một web thành nhiều ứng dụng chỉ để thể hiện số lượng thành phần; không chạy canonical schema public trên database đang split; không thay watermark bằng thời gian hiện tại nếu chưa kiểm tra nguồn.
+
+# PHỤ LỤC C. TRIỂN KHAI TRÊN HỆ THỐNG ĐANG PHỤC VỤ
+
+## C.1. Cấu hình đã kích hoạt
+
+Từ ngày 24/11/2026, website tại **http://localhost:5174** được Nginx phục vụ trong project cinema-live. Năm service nghiệp vụ chạy bằng bảy container ứng dụng: Catalog, Booking/Auth hai instance, Seat hai instance, Payment và Notification. Redis/Kafka cũ được giữ; backend gộp và PostgreSQL đơn lẻ cũ đã dừng, volume vẫn tồn tại để đối chiếu.
+
+Database cinema_management tại **127.0.0.1:55432** đi qua HAProxy tới primary của cụm hai PostgreSQL/Patroni. Ba etcd giữ DCS quorum. Synchronous strict đã bật, có standby đồng bộ. Runtime dùng role theo miền, không dùng quyền quản trị chung. Toàn bộ vẫn ở một Docker host; đây chưa phải chịu lỗi mất cả máy.
+
+## C.2. Chuyển dữ liệu và nghiệm thu thực tế
+
+| Nội dung | Bằng chứng và kết quả |
+|---|---|
+| Bản sao nguồn | Backup snapshot, khôi phục thử và khôi phục cuối đều khớp 19 bảng. |
+| Sau chuyển ownership | Các cột gốc giữ nguyên; chỉ catalog_revision được loại rõ khỏi hash vì là bộ đếm cache. |
+| Dữ liệu trước cutover | 20 phim, 5 suất cũ đã qua; DB đang chạy chưa có tài khoản/booking. Các dữ liệu này được giữ nguyên. |
+| Thiết lập truy cập | Tạo admin theo yêu cầu trước; thêm 60 suất tương lai cho 20 phim, giữ 5 suất cũ. |
+| Web và giao dịch | Login form, Admin, checkout cùng origin, BOOKED/PAID rồi CANCELLED/REFUNDED; một payment và ghế được trả lại. Provider giữ mock, không chuyển tiền ngân hàng. |
+| Quyền runtime | 40 phép SELECT/DELETE chéo miền bị từ chối 42501 trên role đang dùng. |
+| Chuyển primary | pg-a sang pg-b sau 19,553 giây; ghi xác nhận phục hồi 22,108 giây; 5/5 probe ACK còn, bảy instance ứng dụng không restart trong bài thử. |
+| Khả dụng trong failover | 75 mẫu HTTP: 11 thành công và 64 unavailable; không diễn giải thành zero-downtime. |
+| Backup active | Restore riêng và khớp 27 bảng (23 bảng miền, 4 bảng quản trị), kiểm tra lại quyền role. |
+| Khởi động lại | Warm start giữ ID/startedAt PostgreSQL; cold stop/start đã chạy qua start-dev.sh và giữ dữ liệu, tài khoản, trạng thái đơn. |
+| Chặn DB trống | Migration từ chối DB không có import marker, không tạo bảng hoặc seed dữ liệu trống. |
+
+Lượt thử lệnh start ban đầu phát hiện build image PostgreSQL khiến hai node bị recreate và migration chạy sớm. Script hiện chỉ build image ứng dụng, start hạ tầng bằng no-recreate, đợi primary/standby, chạy migration rồi mới mở API. HAProxy dùng DNS resolver và reload master-worker. Lỗi và cách khắc phục này được ghi nhận để contributor không lặp lại.
+
+Bản sao trước cutover và bản sao active nằm trong database/backups với quyền truy cập riêng, không đưa secret lên Git. Đơn checkout nghiệm thu được giữ làm audit ở trạng thái đã hủy/hoàn. Sau khi đã mở traffic, không chuyển lại DB cũ mà bỏ các ghi mới trên cụm HA.
+
+## C.3. Vận hành và đối chiếu
+
+```sh
+./start-dev.sh
+node backend/scripts/check-live.js
+node backend/scripts/backup-live.js
+```
+
+Hướng dẫn chi tiết: [LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md). Bằng chứng thực tế nằm tại [cutover](docs/verification/live/cutover.json), [checkout](docs/verification/live/flow.json), [login form](docs/verification/live/browser-login.json), [failover](docs/verification/live/failover.json), [restore active](docs/verification/live/active-backup-restore.json), [cold start](docs/verification/live/cold-start.json) và [chặn DB trống](docs/verification/live/startup-safety.json).
+
+Bản Word đang mở được giữ nguyên để không ghi đè phần có thể đang chỉnh sửa. Bản cập nhật sau triển khai được xuất riêng thành BaoCaoTongKet-TrienKhai.docx, định dạng Times New Roman 14 theo cùng nguồn Markdown.
 
 # TÀI LIỆU THAM KHẢO
 

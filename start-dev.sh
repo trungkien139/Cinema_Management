@@ -3,6 +3,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "${CINEMA_STACK:-}" == live || -f "$ROOT_DIR/infra/live/.active.json" ]]; then
+  exec "$ROOT_DIR/infra/live/start.sh" "$@"
+fi
 COMPOSE_FILE="$ROOT_DIR/database/docker-compose.yml"
 ENV_FILE="$ROOT_DIR/database/.env"
 WEB_PORT_EXPLICIT="${WEB_PORT:+1}"

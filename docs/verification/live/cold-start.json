@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-24T02:09:37.364Z",
+  "coldStartSucceeded": true,
+  "web": "http://localhost:5174",
+  "originalMovies": 20,
+  "futureShows": 60,
+  "smokeBookingPreserved": {
+    "booking_status": "CANCELLED",
+    "payment_status": "REFUNDED"
+  },
+  "originalMovieHashMatched": true,
+  "actualMovies": 20
+}

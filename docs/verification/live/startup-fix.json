@@ -1,0 +1,6 @@
+{
+  "observedInitialFailure": "Routine compose up --build recreated both PG nodes; migration exited 1 with Connection terminated unexpectedly before DB readiness.",
+  "dataLossObserved": false,
+  "repair": ["Restore APIs against the healthy live database", "Pin the PostgreSQL image and never rebuild it during application startup", "Start stateful infrastructure with --no-recreate", "Wait for primary and synchronous standby", "Wait for migration exit 0 before starting APIs with --no-deps", "Use Docker DNS resolution and master-worker reload in HAProxy"],
+  "verification": ["start-command.json", "cold-start.json", "startup-safety.json", "health.json"]
+}

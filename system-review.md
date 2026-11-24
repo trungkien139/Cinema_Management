@@ -7,7 +7,7 @@
 | Quyết định         | Nội dung đã chốt                                                                                                                                                                                                                                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | D1 — Một web        | Chủ dự án xác nhận chỉ dùng `frontend/web` cho khách hàng và quản trị. Không tạo app, frontend POS hay POS API riêng. Auth `:4007` và POS `:4002` cũ đã được bỏ.                                                                                                                                                    |
-| D2 — Dữ liệu       | PostgreSQL là nguồn sự thật cho tài khoản, Catalog, ghế, booking, payment, outbox và notification. Cấu hình mặc định vẫn dùng schema public để giữ dữ liệu hiện có. Profile `infra/ownership/` đã kiểm chứng **5 schema + 5 role riêng**, thay truy cập chéo bằng owner API và projection; vẫn cùng PostgreSQL vật lý. Chưa chuyển database của chủ dự án sang profile này. |
+| D2 — Dữ liệu       | PostgreSQL là nguồn sự thật cho tài khoản, Catalog, ghế, booking, payment, outbox và notification. Deployment đang phục vụ đã chuyển sang **PostgreSQL HA và 5 schema/role riêng** tại `infra/live/`; owner API/projection thay truy cập chéo. Dữ liệu nguồn đã backup/restore và đối chiếu19 bảng trước khi mở traffic. `database/docker-compose.yml` giữ làm cấu hình legacy, không dùng để khởi động deployment hiện hành. |
 | D3 — Phân quyền    | Auth chuẩn thuộc Booking `:4003`, JWT có `sub/role/ver`. Middleware đối chiếu user/role/token version trong DB. API ghi ghế chỉ nhận xác thực dịch vụ nội bộ; trình duyệt thao tác qua Booking API có JWT.                                                                                                                |
 | D4 — Nhất quán     | Xác nhận nhóm ghế atomic trong Seat. Booking commit trạng thái và outbox cùng transaction. Giao dịch xuyên dịch vụ dùng idempotency, khóa nghiệp vụ và recovery; không tuyên bố có distributed transaction xuyên nhiều DB.                                                                                                |
 | D5 — Thông báo     | Outbox/Kafka/notification có khả năng gửi lại. Consumer deduplicate `event_id`. SMTP có thể gửi lặp nếu server đã nhận nhưng client mất ACK; không cam kết exactly-once email.                                                                                                                                                |
@@ -30,10 +30,10 @@
 | 1. Cô lập service | Hoàn thành | phase1: 1.785/1.785 request Catalog/Seat khi Payment lỗi |
 | 2. Nhiều replica | Hoàn thành | phase2: 20 client, 1 thắng/19 cạnh tranh, cả hai Booking và Seat |
 | 3. Quan sát/phục hồi | Hoàn thành các kiểm thử đã ghi nhận | phase3: correlation toàn chuỗi, event lặp/cũ, lease, readiness, metrics |
-| 4. PostgreSQL failover | Hoàn thành profile thử một host | phase4: async/sync, ghi liên tục, ACK journal, strict standby loss, API reconnect |
-| 5. Schema/role ownership | Hoàn thành profile fixture | phase5: 40 thao tác chéo bị từ chối, 10 nhóm test HTTP, rollback, projection/replay |
+| 4. PostgreSQL failover | Đã triển khai trên stack đang phục vụ | Live: primary pg-b, standby pg-a, failover ghi 22,108 giây; xem docs/verification/live/ |
+| 5. Schema/role ownership | Đã chuyển DB đang phục vụ | Live: bảo toàn 19 bảng nguồn, 40 thao tác chéo bị từ chối; backup active/restore đạt |
 
-**44/44 backend, 9/9 browser, 2/2 frontend unit; lint/build đạt.** Profile thử không tự chuyển DB hoặc restart stack đang dùng của chủ dự án. Những giới hạn production ở mục 8 vẫn có hiệu lực. Báo cáo theo mẫu: `BaoCaoTongKet.md` và bản Word cùng tên.
+**44/44 backend, 9/9 browser, 2/2 frontend unit; lint/build đạt.** Sau các profile thử, đã cutover thực tế sang `cinema-live`; xem checkpoint triển khai bên dưới và docs/LIVE_DEPLOYMENT.md. Những giới hạn production ở mục 8 vẫn có hiệu lực. Báo cáo theo mẫu: `BaoCaoTongKet.md`; bản Word cập nhật sau triển khai là `BaoCaoTongKet-TrienKhai.docx` (giữ bản đang mở để không ghi đè chỉnh sửa).
 
 ## 3. Hệ thống hiện đã làm được gì?
 
@@ -52,7 +52,7 @@
 | Thông báo    | Outbox persistent; Kafka consumer deduplicate; history trong DB; SMTP adapter, retry/backoff/DEAD; admin gửi lại và xem lỗi.                                                                                      | SMTP thiếu cấu hình giữ PENDING/DEAD với lỗi, không giả ghi SENT. Email reset mật khẩu là luồng riêng, chưa có outbox.                                                            |
 | Phục hồi     | Worker retry giao dịch treo, bảo toàn requested outcome, xử lý mất response sau Seat/Booking/refund commit; review và xác minh refund có chứng từ/audit.                                                   | Trạng thái VNPay không xác định cần đối soát nhà cung cấp; không tự gửi lại refund mù. Có thể cần admin xử lý REVIEW.                                                      |
 | Cache          | Redis TTL 30 giây; khóa cache chứa revision PostgreSQL. Trigger cập nhật revision khi Catalog/phòng/ghế đổi; Redis lỗi thì query DB.                                                                       | Mỗi cache lookup vẫn đọc revision nhỏ từ DB; cache giảm full-list queries, không loại mọi truy vấn DB. Quyết định bán ghế vẫn kiểm tra DB.                                     |
-| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Mặc định: 5 container service độc lập và migration job. Profile proxy có 2 Booking/2 Seat, /live /ready /metrics và correlation HTTP/Kafka; HA database và ownership có profile fixture riêng. Redis/Kafka/proxy vẫn đơn lẻ, chưa có dashboard/cảnh báo tập trung.                                   |
+| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Đang chạy 7 container ứng dụng cho 5 service (2 Booking/2 Seat), Nginx, 2 PostgreSQL/Patroni, 3 etcd và HAProxy; schema/role riêng đã áp dụng lên dữ liệu đang phục vụ. Redis/Kafka/proxy vẫn đơn lẻ; toàn bộ cùng một host, chưa có dashboard/cảnh báo tập trung.                                   |
 
 ## 4. Kiến trúc và hợp đồng contributor phải giữ
 
@@ -437,7 +437,7 @@ Chủ dự án đã cho phép tiếp tục tất cả giai đoạn, không chờ
 Bằng chứng: `docs/verification/phase4/result.json`, `repeat3/result.json`, `application.json`, journal ACK host. Giữ `repeat2/result.json`: timeout promote vì DCS chưa ghi synchronous standby dù PostgreSQL đã báo sync. Harness đã sửa chờ `/sync`; đây là precondition cần kiểm tra khi đổi chế độ. `application-startup-attempt.json` là lần chạy trước readiness, không phải kết quả nghiệm thu. Mỗi lượt là tập ghi hữu hạn 30 ID, chưa benchmark ghi liên tục dài hạn. Một host, chưa kiểm thử lỗi cả máy, partition/quorum loss; proxy/Redis/Kafka còn đơn lẻ. Cách chạy/giới hạn: `infra/postgres-ha/README.md`. Giai đoạn 5 tiếp tục tách schema/role và hợp đồng owner.
 
 
-## Giai đoạn 5 — Quyền sở hữu dữ liệu theo miền — 24/11/2026
+## Giai đoạn 5 — Quyền sở hữu dữ liệu theo miền — checkpoint trước rollout thực tế
 
 Thiết kế trước chuyển đổi: [docs/DATA_OWNERSHIP.md](docs/DATA_OWNERSHIP.md). Đã bổ sung 5 schema/role DML, job di chuyển từng miền có journal và rollback FK; không dùng view hoặc grant bảng chéo để che coupling. Cấu hình cũ tiếp tục phục vụ schema public. Profile mới ở [infra/ownership/README.md](infra/ownership/README.md), DB `cinema_owned` riêng.
 
@@ -472,3 +472,18 @@ Bằng chứng `docs/verification/phase5/` giữ cả lần harness sai route/st
 Kiểm thử cuối bổ sung tình huống PROCESSING đã cũ nhưng thiếu cả requested_outcome/provider_payload. Payment chuyển REVIEW, Booking PAYMENT_REVIEW/UNPAID và recovery job REVIEW; không phát lại tiền, không polling vô hạn. So sánh phiên bản timestamp giữ microsecond qua TEXT, tránh guard không bao giờ match khi JavaScript Date cắt microsecond. Regression cuối **44/44**; lượt test phát hiện guard sai được giữ ở `phase5/review-before-timestamp-fix.txt`, không phải evidence nghiệm thu. Profile ownership chạy lại tại `phase5/final-after-review/`.
 
 Kiểm tra runtime cuối: backend/PostgreSQL/Redis của stack chính restart=0; Kafka chính restart=2, startedAt 2026-11-23T21:52:58Z. Chưa có event lịch sử đủ xác định nguyên nhân; không tuyên bố host chia sẻ không bị ảnh hưởng. Các stack fixture đều đã stop, không xóa volume hoặc chuyển schema DB chính. Evidence `docs/verification/host-runtime.json`.
+
+
+## Checkpoint triển khai thực tế — 24/11/2026
+
+Trạng thái hiện hành ưu tiên checkpoint này so với các snapshot trước ghi “chưa rollout”. Stack `cinema-live` đã phục vụ tại **http://localhost:5174**, PostgreSQL qua endpoint **127.0.0.1:55432/cinema_management**. `start-dev.sh` nhận diện deployment đang active và gọi `infra/live/start.sh`; frontend là Nginx trong Docker, không phải Vite chạy tạm. Cổng 5173 của IDE không bị đổi.
+
+- 5 service độc lập,7 container ứng dụng: Catalog, Booking/Auth×2, Seat×2, Payment, Notification. Dùng HTTP DNS nội bộ và owner role thực, không chạy supervisor gộp. Container backend/PG legacy đã stop, giữ nguyên volume để đối chiếu.
+- 2 PostgreSQL/Patroni và3 etcd; HAProxy có Docker DNS resolver. Synchronous strict đã bật và có standby đồng bộ. API hiện dùng chính cụm này, không phải DB fixture.
+- 19 bảng nguồn backup theo snapshot, restore thử và restore cuối khớp count/hash. Sau migration, mọi cột gốc giữ nguyên ngoài bộ đếm cache được loại rõ. Trước cutover:20 phim,5 suất hết hạn,0 user/booking. Đã thiết lập admin theo yêu cầu trước và thêm60 suất mới; không xóa/sửa5 suất cũ.
+- Login form và Admin thật đạt; checkout cùng origin tới BOOKED/PAID rồi hủy/hoàn CANCELLED/REFUNDED,1 payment, ghế vềAVAILABLE. Provider vẫn mock theo cấu hình trước; không có chuyển tiền ngân hàng. Đơn kiểm tra giữ làm audit.
+- 40 thao tác chéo miền bị42501 trên role live. Failover pg-a→pg-b: promote19,553 giây; ghi phục hồi22,108 giây;5/5 ACK còn,7 instance ứng dụng không restart trong bài thử. HTTP có giai đoạn unavailable, không tuyên bố zero downtime.
+- Backup active đã restore đối chiếu27 bảng (23 bảng miền+4quản trị), kiểm tra role/grant. Backup cùng secrets.env nằm trong thư mục ignored quyền riêng, không commit secret.
+- Lần kiểm thử start-dev ban đầu phát hiện build/recreatePG đồng thời và migration chạy sớm. Đã sửa khởi động theo giai đoạn, chỉ build image ứng dụng, không recreatePG khi start thường ngày; đợi DB+standby rồi migration rồi API. Warm start đã kiểm chứng giữ nguyên ID/startedAt của2PG. Cold restart được ghi riêng trong evidence.
+
+Hướng dẫn vận hành/rollback: [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md). Evidence: `docs/verification/live/`. Không bật lại DB legacy để thay DB mới sau khi đã có ghi mới; ưu tiên sửa tiếp/backup hiện hành để không mất giao dịch. Mọi giới hạn một-host, Redis/Kafka/proxy đơn lẻ, merchant/SMTP thực, TLS và PITR chưa nghiệm thu vẫn có hiệu lực.

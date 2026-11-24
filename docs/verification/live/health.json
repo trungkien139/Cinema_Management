@@ -1,0 +1,105 @@
+{
+  "checkedAt": "2026-11-24T02:27:47.251Z",
+  "web": "http://localhost:5174",
+  "health": [
+    {
+      "status": "ready",
+      "service": "catalog",
+      "dependencies": {
+        "postgres": "ready"
+      },
+      "containerService": "catalog"
+    },
+    {
+      "status": "ready",
+      "service": "booking-order",
+      "dependencies": {
+        "postgres": "ready",
+        "kafka": "ready"
+      },
+      "containerService": "booking"
+    },
+    {
+      "status": "ready",
+      "service": "booking-order",
+      "dependencies": {
+        "postgres": "ready",
+        "kafka": "ready"
+      },
+      "containerService": "booking-2"
+    },
+    {
+      "status": "ready",
+      "service": "seat-management",
+      "dependencies": {
+        "postgres": "ready",
+        "redis": "ready"
+      },
+      "containerService": "seat"
+    },
+    {
+      "status": "ready",
+      "service": "seat-management",
+      "dependencies": {
+        "postgres": "ready",
+        "redis": "ready"
+      },
+      "containerService": "seat-2"
+    },
+    {
+      "status": "ready",
+      "service": "payment",
+      "dependencies": {
+        "postgres": "ready"
+      },
+      "containerService": "payment"
+    },
+    {
+      "status": "ready",
+      "service": "notification",
+      "dependencies": {
+        "postgres": "ready",
+        "kafka": "ready"
+      },
+      "containerService": "notification"
+    }
+  ],
+  "database": {
+    "database": "cinema_management",
+    "movies": 20,
+    "users": 1,
+    "future_shows": 60,
+    "sync_standbys": 1
+  },
+  "cluster": {
+    "members": [
+      {
+        "name": "pg-a",
+        "role": "sync_standby",
+        "state": "streaming",
+        "api_url": "http://pg-a:8008/patroni",
+        "host": "pg-a",
+        "port": 5432,
+        "timeline": 4,
+        "receive_lag": 0,
+        "receive_lsn": "0/469A718",
+        "replay_lag": 0,
+        "replay_lsn": "0/469A718",
+        "lag": 0,
+        "lsn": "0/469A718"
+      },
+      {
+        "name": "pg-b",
+        "role": "leader",
+        "state": "running",
+        "api_url": "http://pg-b:8008/patroni",
+        "host": "pg-b",
+        "port": 5432,
+        "timeline": 4
+      }
+    ],
+    "scope": "cinema-live"
+  },
+  "moviesInApi": 20,
+  "passed": true
+}

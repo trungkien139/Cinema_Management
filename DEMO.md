@@ -681,3 +681,12 @@ Trong pgAdmin, kết nối fixture port35432, xem schema catalog/seat/booking/pa
 Phase2/final có thêm kill Booking khi INSERT đang bị chặn bởi table lock, trước khi quan sát commit. Retry cùng key qua survivor giữ đúng một booking và một hold; không suy rằng kill client chắc chắn đã rollback câu SQL tại server. Bài so sánh một/hai instance hiện bắt buộc header thực sự thấy cả hai replica; kết quả cũ chỉ thấy một instance không được dùng kết luận scale.
 
 Phase4/continuous1 và continuous2 chạy writer xuyên hard-stop/promote/rejoin. Async: ACK so sánh56/56 mỗi lượt, ACK đầu sau promote18,994/18,452 giây; sync:55/55 mỗi lượt, ACK đầu21,815/23,150 giây. Không ID đã ACK bị thiếu trong các tập này; lỗi ghi trong outage vẫn được đếm. Đây vẫn là một host và không chứng minh async RPO=0. Xem journal và result.json, không chỉ đọc dòng passed.
+
+
+## Trình diễn deployment đang phục vụ
+
+Chạy `./start-dev.sh`, mở **http://localhost:5174**; đây là stack `cinema-live` với dữ liệu đã chuyển thật. Đăng nhập admin theo thông tin đã thiết lập trước. Hiển thị `docker compose --env-file infra/live/.env -f infra/live/compose.yml ps`:7 container cho5 service,2 PostgreSQL,3 etcd,HAProxy,Nginx. Không dùng compose fixture để thay deployment này.
+
+Trong pgAdmin giữ host 127.0.0.1/port 55432/database cinema_management và mật khẩu trước đây; refresh thấy5 schema owner. Mở `docs/verification/live/cutover.json` chứng minh19 bảng được bảo toàn, `flow.json`/`browser-login.json` cho checkout+Admin, `failover.json` cho chuyểnprimary22,108 giây với5 ACK giữ nguyên, `active-backup-restore.json` cho bản sao27 bảng và quyền restore. Lưu ý5 ACK là probe quản trị, không phải5giao dịch ngân hàng. Đơn checkout nghiệm thu đã hủy/hoàn và còn audit.
+
+Chỉ thực hiện lại fault injection khi chấp nhận gián đoạn trong cửa sổ demo; bài đã ghi nhận75 mẫu HTTP với64 mẫu unavailable trong lúc đổi primary, không trình bày thành zero-downtime. Backup mới: `node backend/scripts/backup-live.js`. Hướng dẫn đầy đủ tại docs/LIVE_DEPLOYMENT.md.
