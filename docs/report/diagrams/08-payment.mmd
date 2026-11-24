@@ -1,0 +1,20 @@
+sequenceDiagram
+ participant W as Web
+ participant B as Booking
+ participant P as Payment
+ participant S as Seat
+ participant D as PostgreSQL
+ W->>B: Pay booking
+ B->>D: Claim PAYING
+ B->>P: Initiate theo bookingId
+ P->>B: Booking context chỉ đọc
+ P->>D: Một payment / booking
+ P-->>W: URL thanh toán qua Booking
+ W->>P: Kết quả thanh toán / callback
+ P->>B: Payment-confirm có định danh
+ B->>S: Confirm nhóm hold
+ S->>D: Atomic HELD sang BOOKED
+ B->>D: Transaction BOOKED + PAID + outbox
+ B-->>P: Kết quả đơn
+ P->>D: Ghi trạng thái Payment cuối
+ Note over B,P: Mất response: tra trạng thái và reconcile, không thu tiền lại

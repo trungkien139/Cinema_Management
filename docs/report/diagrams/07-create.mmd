@@ -1,0 +1,23 @@
+sequenceDiagram
+ participant W as Web
+ participant B as Booking
+ participant C as Catalog
+ participant S as Seat
+ participant D as PostgreSQL
+ W->>B: POST create + JWT + Idempotency-Key
+ B->>D: Tra user/key đã xử lý
+ alt Đã có cùng request hash
+ D-->>B: Booking hiện hữu
+ B-->>W: Cùng bookingId
+ else Yêu cầu mới
+ B->>C: Offer suất, ghế, giá, version, expiry
+ C-->>B: Snapshot + quote
+ B->>S: Hold từng ghế + quote + request key
+ S->>D: BEGIN, khóa sales theo transaction
+ S->>C: Kiểm tra lại offer
+ C-->>S: Version và trạng thái hiện tại
+ S->>D: Version CAS + INSERT hold, COMMIT
+ S-->>B: HoldId và hạn giữ
+ B->>D: INSERT booking + snapshot + stable ID
+ B-->>W: PENDING_PAYMENT
+ end

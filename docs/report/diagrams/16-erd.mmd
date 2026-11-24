@@ -1,0 +1,17 @@
+erDiagram
+ USERS ||--o{ REFRESH_TOKENS : owns
+ USERS ||--o{ BOOKINGS : places
+ USERS ||--o{ TICKET_SCANS : scans
+ BOOKINGS ||--o{ OUTBOX : emits
+ BOOKINGS ||--o| RECOVERY_JOBS : recovers
+ ROOMS ||--o{ ROOM_SEATS : contains
+ ROOMS ||--o{ SHOWTIMES : hosts
+ MOVIES ||--o{ SHOWTIMES : schedules
+ MOVIES ||--o{ CATALOG_IMPORTS : imports
+ SEATS ||--o{ SEAT_HOLDS : history
+ PAYMENTS ||--o{ PAYMENT_ATTEMPTS : audit
+ BOOKINGS ||..o| PAYMENTS : "API bookingId, no cross-domain FK"
+ SHOWTIMES ||..o{ BOOKINGS : "snapshot, no cross-domain FK"
+ BOOKINGS ||..o{ NOTIFICATIONS : "eventId, no cross-domain FK"
+ SHOWTIMES ||..o{ CATALOG_EVENTS : snapshots
+ CATALOG_EVENTS ||..o{ REPORTING_SESSIONS : "HTTP replay / watermark"

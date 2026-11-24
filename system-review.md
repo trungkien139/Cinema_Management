@@ -469,4 +469,6 @@ Bằng chứng `docs/verification/phase5/` giữ cả lần harness sai route/st
 
 ### Chặn vòng polling không có cơ sở quyết định
 
-Kiểm thử cuối bổ sung tình huống PROCESSING đã cũ nhưng thiếu cả requested_outcome/provider_payload. Payment chuyển REVIEW, Booking PAYMENT_REVIEW/UNPAID và recovery job REVIEW; không phát lại tiền, không polling vô hạn. So sánh phiên bản timestamp giữ microsecond qua TEXT, tránh guard không bao giờ match khi JavaScript Date cắt microsecond. Regression cuối **44/44**; lượt test phát hiện guard sai được giữ ở `phase5/review-before-timestamp-fix.log`, không phải evidence nghiệm thu. Profile ownership chạy lại tại `phase5/final-after-review/`.
+Kiểm thử cuối bổ sung tình huống PROCESSING đã cũ nhưng thiếu cả requested_outcome/provider_payload. Payment chuyển REVIEW, Booking PAYMENT_REVIEW/UNPAID và recovery job REVIEW; không phát lại tiền, không polling vô hạn. So sánh phiên bản timestamp giữ microsecond qua TEXT, tránh guard không bao giờ match khi JavaScript Date cắt microsecond. Regression cuối **44/44**; lượt test phát hiện guard sai được giữ ở `phase5/review-before-timestamp-fix.txt`, không phải evidence nghiệm thu. Profile ownership chạy lại tại `phase5/final-after-review/`.
+
+Kiểm tra runtime cuối: backend/PostgreSQL/Redis của stack chính restart=0; Kafka chính restart=2, startedAt 2026-11-23T21:52:58Z. Chưa có event lịch sử đủ xác định nguyên nhân; không tuyên bố host chia sẻ không bị ảnh hưởng. Các stack fixture đều đã stop, không xóa volume hoặc chuyển schema DB chính. Evidence `docs/verification/host-runtime.json`.
