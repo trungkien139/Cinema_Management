@@ -1,0 +1,2509 @@
+{
+  "collectedAt": "2026-11-24T00:58:04.833Z",
+  "columns": [
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "user_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "movie_title",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "showtime_label",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "show_date",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "show_month",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "show_year",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "seat_ids",
+      "udt_name": "_text",
+      "data_type": "text[]",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "seat_price",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "total_amount",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "hold_ids",
+      "udt_name": "_text",
+      "data_type": "text[]",
+      "is_nullable": "NO",
+      "column_default": "'{}'::text[]",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "hold_expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "booking_status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'PENDING_PAYMENT'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "payment_status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'UNPAID'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "payment_ref",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "refund_ref",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "refunded_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "request_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "request_hash",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "checked_in_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "checked_in_by",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "event_version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "show_starts_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "show_ends_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "snapshot_movie_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "snapshot_room_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "snapshot_room_name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "snapshot_cinema_name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "price_version",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "column_name": "payment_sync_pending",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "event_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "event_type",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "payload",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'PENDING'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "attempts",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "next_attempt_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "last_error",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "sent_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "lease_owner",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "column_name": "lease_until",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "projection_offsets",
+      "column_name": "name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "projection_offsets",
+      "column_name": "last_version",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "projection_offsets",
+      "column_name": "synced_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "attempts",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "next_attempt_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'PENDING'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "last_error",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "lease_owner",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "lease_until",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "column_name": "lease_runs",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "token_hash",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "user_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "revoked",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "column_name": "token_version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "reporting_sessions",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "reporting_sessions",
+      "column_name": "event_version",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "reporting_sessions",
+      "column_name": "payload",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "reporting_sessions",
+      "column_name": "deleted",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "column_name": "id",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "BY DEFAULT"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "column_name": "scanned_by",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "column_name": "result",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "full_name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "email",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "phone",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "avatar_url",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "active",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "password_reset_token_hash",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "password_reset_expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "password_hash",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "role",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'CUSTOMER'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "column_name": "token_version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_events",
+      "column_name": "event_id",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": "nextval('catalog.catalog_events_event_id_seq'::regclass)",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_events",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_events",
+      "column_name": "payload",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_events",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "column_name": "source_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "column_name": "movie_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "column_name": "source_data",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "column_name": "imported_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_revision",
+      "column_name": "id",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_revision",
+      "column_name": "version",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "event_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "title",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "count",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "banner",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "active",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "movie_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "title",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "genre",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "rating",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "poster",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "showtime_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "active",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "backdrop_url",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "trailer_url",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "duration",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "release_date",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "column_name": "display_order",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "1000",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "room_seats",
+      "column_name": "room_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "room_seats",
+      "column_name": "seat_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "room_seats",
+      "column_name": "seat_type",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'STANDARD'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "rooms",
+      "column_name": "room_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "rooms",
+      "column_name": "cinema_name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "rooms",
+      "column_name": "name",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "rooms",
+      "column_name": "active",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "movie_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "movie_title",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "showtime_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "label",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "starts_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "seat_price",
+      "udt_name": "numeric",
+      "data_type": "numeric(12,2)",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "active",
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "room_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'room-main'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "ends_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "column_name": "quote_version",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": "1",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_aggregates",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_aggregates",
+      "column_name": "last_version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_errors",
+      "column_name": "source_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_errors",
+      "column_name": "payload",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_errors",
+      "column_name": "error",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_errors",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "event_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "recipient",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "subject",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "content",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'PENDING'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "attempts",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "next_attempt_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "last_error",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "sent_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "delivery_owner",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "column_name": "delivery_lease_until",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "column_name": "id",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "BY DEFAULT"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "column_name": "payment_ref",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "column_name": "outcome",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "column_name": "details",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'{}'::jsonb",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "payment_ref",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "booking_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "user_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "amount",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "provider",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'VNPAY'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "provider_txn_ref",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "provider_transaction_no",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "provider_paid_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "processing_started_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "refund_request_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "refunded_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "requested_outcome",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "column_name": "provider_payload",
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "hold_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "seat_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "user_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'ACTIVE'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "column_name": "request_key",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "id",
+      "udt_name": "int8",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES",
+      "identity_generation": "BY DEFAULT"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "showtime_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "seat_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "status",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'AVAILABLE'::text",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "hold_id",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "held_by",
+      "udt_name": "text",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "hold_expires_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "created_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "column_name": "updated_at",
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO",
+      "identity_generation": null
+    }
+  ],
+  "constraints": [
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_booking_status_check",
+      "definition": "CHECK ((booking_status = ANY (ARRAY['PENDING_PAYMENT'::text, 'PAYING'::text, 'BOOKED'::text, 'FAILED'::text, 'PAYMENT_REVIEW'::text, 'CANCELLING'::text, 'CANCELLED'::text])))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_checked_in_by_fkey",
+      "definition": "FOREIGN KEY (checked_in_by) REFERENCES booking.users(id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_payment_status_check",
+      "definition": "CHECK ((payment_status = ANY (ARRAY['UNPAID'::text, 'PAID'::text, 'REFUNDED'::text])))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_pkey",
+      "definition": "PRIMARY KEY (booking_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_seat_price_check",
+      "definition": "CHECK ((seat_price > 0))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_total_amount_check",
+      "definition": "CHECK ((total_amount > 0))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "bookings",
+      "conname": "bookings_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES booking.users(id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "conname": "outbox_booking_id_fkey",
+      "definition": "FOREIGN KEY (booking_id) REFERENCES booking.bookings(booking_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "conname": "outbox_pkey",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "outbox",
+      "conname": "outbox_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'DEAD'::text])))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "projection_offsets",
+      "conname": "projection_offsets_pkey",
+      "definition": "PRIMARY KEY (name)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "conname": "recovery_jobs_booking_id_fkey",
+      "definition": "FOREIGN KEY (booking_id) REFERENCES booking.bookings(booking_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "conname": "recovery_jobs_pkey",
+      "definition": "PRIMARY KEY (booking_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "recovery_jobs",
+      "conname": "recovery_jobs_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'DONE'::text, 'REVIEW'::text])))"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "conname": "refresh_tokens_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "conname": "refresh_tokens_token_hash_key",
+      "definition": "UNIQUE (token_hash)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "refresh_tokens",
+      "conname": "refresh_tokens_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES booking.users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "reporting_sessions",
+      "conname": "reporting_sessions_pkey",
+      "definition": "PRIMARY KEY (showtime_id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "conname": "ticket_scans_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "ticket_scans",
+      "conname": "ticket_scans_scanned_by_fkey",
+      "definition": "FOREIGN KEY (scanned_by) REFERENCES booking.users(id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "conname": "users_email_key",
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "conname": "users_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "booking",
+      "table_name": "users",
+      "conname": "users_role_check",
+      "definition": "CHECK ((role = ANY (ARRAY['CUSTOMER'::text, 'ADMIN'::text])))"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_events",
+      "conname": "catalog_events_pkey",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "conname": "catalog_imports_movie_id_fkey",
+      "definition": "FOREIGN KEY (movie_id) REFERENCES catalog.movies(movie_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_imports",
+      "conname": "catalog_imports_pkey",
+      "definition": "PRIMARY KEY (source_key)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_revision",
+      "conname": "catalog_revision_id_check",
+      "definition": "CHECK ((id = 1))"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "catalog_revision",
+      "conname": "catalog_revision_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "events",
+      "conname": "events_pkey",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "conname": "movies_pkey",
+      "definition": "PRIMARY KEY (movie_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "movies",
+      "conname": "movies_showtime_key_key",
+      "definition": "UNIQUE (showtime_key)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "room_seats",
+      "conname": "room_seats_pkey",
+      "definition": "PRIMARY KEY (room_id, seat_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "room_seats",
+      "conname": "room_seats_room_id_fkey",
+      "definition": "FOREIGN KEY (room_id) REFERENCES catalog.rooms(room_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "rooms",
+      "conname": "rooms_pkey",
+      "definition": "PRIMARY KEY (room_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "conname": "showtimes_movie_id_fkey",
+      "definition": "FOREIGN KEY (movie_id) REFERENCES catalog.movies(movie_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "conname": "showtimes_pkey",
+      "definition": "PRIMARY KEY (showtime_id)"
+    },
+    {
+      "table_schema": "catalog",
+      "table_name": "showtimes",
+      "conname": "showtimes_room_id_fkey",
+      "definition": "FOREIGN KEY (room_id) REFERENCES catalog.rooms(room_id)"
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_aggregates",
+      "conname": "notification_aggregates_pkey",
+      "definition": "PRIMARY KEY (booking_id)"
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notification_errors",
+      "conname": "notification_errors_pkey",
+      "definition": "PRIMARY KEY (source_key)"
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "conname": "notifications_pkey",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "table_schema": "notification",
+      "table_name": "notifications",
+      "conname": "notifications_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'DEAD'::text])))"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "conname": "payment_attempts_payment_ref_fkey",
+      "definition": "FOREIGN KEY (payment_ref) REFERENCES payment.payments(payment_ref)"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payment_attempts",
+      "conname": "payment_attempts_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "conname": "payments_amount_check",
+      "definition": "CHECK ((amount > 0))"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "conname": "payments_booking_id_key",
+      "definition": "UNIQUE (booking_id)"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "conname": "payments_pkey",
+      "definition": "PRIMARY KEY (payment_ref)"
+    },
+    {
+      "table_schema": "payment",
+      "table_name": "payments",
+      "conname": "payments_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'PAID'::text, 'FAILED'::text, 'REFUND_PENDING'::text, 'REFUNDED'::text, 'REVIEW'::text])))"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "conname": "seat_holds_pkey",
+      "definition": "PRIMARY KEY (hold_id)"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "conname": "seat_holds_seat_fkey",
+      "definition": "FOREIGN KEY (showtime_id, seat_id) REFERENCES seat.seats(showtime_id, seat_id)"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seat_holds",
+      "conname": "seat_holds_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'CONFIRMED'::text, 'EXPIRED'::text, 'RELEASED'::text])))"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "conname": "seats_hold_id_fkey",
+      "definition": "FOREIGN KEY (hold_id) REFERENCES seat.seat_holds(hold_id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "conname": "seats_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "conname": "seats_showtime_id_seat_id_key",
+      "definition": "UNIQUE (showtime_id, seat_id)"
+    },
+    {
+      "table_schema": "seat",
+      "table_name": "seats",
+      "conname": "seats_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['AVAILABLE'::text, 'HELD'::text, 'BOOKED'::text])))"
+    }
+  ]
+}

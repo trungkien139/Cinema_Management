@@ -1,0 +1,30 @@
+{
+  "observedAt": "2026-11-24T01:11:19.469Z",
+  "containers": [
+    {
+      "name": "/cinema-backend",
+      "restarts": 0,
+      "startedAt": "2026-11-23T18:10:51.126831596Z",
+      "lastStateOomKilled": false
+    },
+    {
+      "name": "/cinema-postgres",
+      "restarts": 0,
+      "startedAt": "2026-11-21T19:38:45.250875055Z",
+      "lastStateOomKilled": false
+    },
+    {
+      "name": "/cinema-redis",
+      "restarts": 0,
+      "startedAt": "2026-11-21T19:38:45.023928639Z",
+      "lastStateOomKilled": false
+    },
+    {
+      "name": "/cinema-kafka",
+      "restarts": 2,
+      "startedAt": "2026-11-23T21:52:58.720713633Z",
+      "lastStateOomKilled": false
+    }
+  ],
+  "limitations": "Shared Docker host. Kafka restart counter advanced to 2 during the overall session; no retained historical events establish cause. No main database migration or volume deletion was performed."
+}
