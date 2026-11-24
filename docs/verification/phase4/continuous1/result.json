@@ -1,0 +1,42 @@
+{
+  "startedAt": "2026-11-24T00:43:16.772Z",
+  "rounds": [
+    {
+      "continuousWrites": true,
+      "writeErrors": 736,
+      "totalAcknowledged": 188,
+      "rtoFirstRecoveredAckMs": 18994,
+      "mode": "async",
+      "oldPrimary": "pg-b",
+      "newPrimary": "pg-a",
+      "acknowledged": 56,
+      "missingAfterPromotion": 0,
+      "missingIds": [],
+      "rtoUntilWriteMs": 22225,
+      "meetsTarget": true
+    },
+    {
+      "continuousWrites": true,
+      "writeErrors": 671,
+      "totalAcknowledged": 100,
+      "rtoFirstRecoveredAckMs": 21815,
+      "mode": "sync",
+      "oldPrimary": "pg-a",
+      "newPrimary": "pg-b",
+      "acknowledged": 55,
+      "missingAfterPromotion": 0,
+      "missingIds": [],
+      "rtoUntilWriteMs": 22920,
+      "meetsTarget": true
+    }
+  ],
+  "failureModel": "Single host; async test intentionally pauses standby to expose replication lag. Only disposable cinema-ha data.",
+  "targetRtoMs": 30000,
+  "strictStandbyLoss": {
+    "acknowledged": false,
+    "durationMs": 3003,
+    "ambiguousCommitPossible": true
+  },
+  "passed": true,
+  "finishedAt": "2026-11-24T00:44:23.808Z"
+}
