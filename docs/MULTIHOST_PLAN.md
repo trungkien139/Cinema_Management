@@ -2,6 +2,8 @@
 
 **Cập nhật: 24/11/2026. Trạng thái: kế hoạch cấu hình, chưa triển khai trên máy đích.**
 
+> **Cập nhật 25/11/2026: chuyển sang Tailscale.** Ba máy hiện ở ba nơi khác nhau và thường đổi mạng, nên cụm dùng IP Tailscale `100.x` thay cho IP LAN. Mạng giữa các máy đã kiểm chứng (giai đoạn 1–2, container gọi chéo đủ 6 chiều, hiện đi qua relay khoảng 80 ms). Cấu hình chạy được nằm ở [infra/multihost/](../infra/multihost/README.md). Các điểm khác so với tài liệu dưới đây: PostgreSQL chỉ chạy trên B và C, `synchronous_mode_strict` tắt, dùng một database với 5 schema/role, timeout đã nới. Các phần về IP LAN, DHCP reservation và LAN-2 bên dưới chỉ còn dùng khi gom ba máy về chung một mạng.
+
 Phương án hiện hành dùng **địa chỉ LAN của ba máy vật lý**: Mac A, Windows B và Windows C. Không dựng VM Ubuntu bằng UTM, VirtualBox, Hyper-V Manager hoặc một OS khách do người vận hành tự quản lý. Các service tiếp tục đóng gói bằng Docker, chạy trong Docker Desktop trên từng máy và publish cổng lên IP LAN của máy đó.
 
 **Giới hạn cần hiểu đúng:** Docker Desktop chạy Linux containers bằng môi trường Linux ảo hóa nội bộ; Windows thường dùng backend WSL 2. Phương án này không tạo thêm VM riêng, nhưng không phải “không có bất kỳ lớp ảo hóa nào”. Nếu cấm cả backend của Docker Desktop/WSL 2 thì stack Linux-container hiện tại không đáp ứng; phải thiết kế lại cách cài native từng thành phần, ngoài phạm vi kế hoạch này. [Docker Desktop Windows](https://docs.docker.com/desktop/setup/install/windows-install/), [WSL backend](https://docs.docker.com/desktop/features/wsl/).
