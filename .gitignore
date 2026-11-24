@@ -17,3 +17,8 @@ infra/live/.deployment-state.json
 # Office editor lock files contain local user/session metadata.
 .~lock.*#
 ~$*
+
+# Real multihost inventory/rendered configuration is host-specific and may contain secrets.
+infra/multihost/inventory.json
+infra/multihost/secrets/
+infra/multihost/generated/

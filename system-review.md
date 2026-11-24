@@ -487,3 +487,23 @@ Trạng thái hiện hành ưu tiên checkpoint này so với các snapshot trư
 - Lần kiểm thử start-dev ban đầu phát hiện build/recreatePG đồng thời và migration chạy sớm. Đã sửa khởi động theo giai đoạn, chỉ build image ứng dụng, không recreatePG khi start thường ngày; đợi DB+standby rồi migration rồi API. Warm start đã kiểm chứng giữ nguyên ID/startedAt của2PG. Cold restart được ghi riêng trong evidence.
 
 Hướng dẫn vận hành/rollback: [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md). Evidence: `docs/verification/live/`. Không bật lại DB legacy để thay DB mới sau khi đã có ghi mới; ưu tiên sửa tiếp/backup hiện hành để không mất giao dịch. Mọi giới hạn một-host, Redis/Kafka/proxy đơn lẻ, merchant/SMTP thực, TLS và PITR chưa nghiệm thu vẫn có hiệu lực.
+
+## Checkpoint mở rộng hạ tầng và slide bảo vệ — 24/11/2026
+
+Checkpoint này thay thế mô tả Redis/Kafka/proxy đơn lẻ và một database logic trong các snapshot trước. Đã chuyển dữ liệu sang `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification` trên cụm PostgreSQL HA hiện hành; dữ liệu năm miền khớp hash khi nhập, mỗi service sử dụng database/role riêng. 20 kết nối sang database miền khác bị từ chối. Source database cũ được giữ để đối chiếu, không phải nơi service đang ghi.
+
+Redis hiện có ba node dữ liệu, ba Sentinel; Kafka có ba broker/controller KRaft, topic RF=3/min ISR=2; hai Nginx và hai HAProxy đã chạy. Thử lỗi thực tế ghi tại `docs/verification/availability/failover.json`: Redis chuyển primary, sau đó 20 client một thắng/19 xung đột; Nginx có một mẫu unavailable trước khi route sang node còn lại; HAProxy chính dừng thì endpoint phụ 25174 và kết nối DB dự phòng vẫn tạo/hủy đơn; một Kafka voter dừng vẫn ACK với ISR tối thiểu 2 và checkout/hoàn tiền đạt. Không tuyên bố zero downtime hoặc endpoint web tự chuyển bằng VIP.
+
+Khóa `catalog:sales` dùng chung trước đây đã được thay ở chế độ independent bằng journal Catalog + barrier Seat bền vững. Kiểm chứng intent đang thực thi không bị recovery hủy, intent bỏ dở phải ghi ABORTED trước mở bán, quote cũ bị từ chối và giữ ghế chặn sửa giá. Bằng chứng tại `sales-barrier.json`; đây gồm thử trạng thái/transaction có kiểm soát, không được diễn giải thành mọi tình huống lỗi mạng đã nghiệm thu.
+
+**Còn thiếu bắt buộc để gọi là HA đa máy:** IP/SSH và các máy đích độc lập, phân bố quorum/replica, VIP hoặc load balancer dự phòng, thử mất host từ client ngoài cụm. Hiện chỉ một failure domain; năm database vẫn chung một cụm PostgreSQL vật lý. Merchant, SMTP, TLS, backup ngoài máy và PITR chưa hoàn tất.
+
+Đã tạo `CineMax_BaoVe_16Slides.pptx` theo báo cáo và evidence hiện hành: 16 trang, sơ đồ native chỉnh sửa được, Speaker Notes cho từng trang. Nguồn tái tạo và kiểm tra ở `docs/slides/`; không thay đổi các phần báo cáo chủ dự án đang chỉnh sửa chỉ để xuất slide.
+
+## Kế hoạch chuyển sang đa máy — 24/11/2026
+
+Đã lập [MULTIHOST_PLAN.md](docs/MULTIHOST_PLAN.md) cùng inventory thiết kế tại `infra/multihost/inventory.example.json`. Phương án: ba host Linux độc lập trong LAN; mỗi host một PostgreSQL/Patroni, etcd, Kafka broker/controller và Redis/Sentinel; hai instance cho đủ năm service đặt khác host; hai Nginx/HAProxy và VIP Keepalived trên hai edge. Năm database logic tiếp tục được replication trong cùng một cụm PostgreSQL ba data node.
+
+Đã chỉ rõ thay đổi bắt buộc: địa chỉ routable và Kafka advertised listeners, Redis announce, bỏ guard HTTP failover theo tên container cố định, upstream cho Catalog/Payment/Notification replica, connection budget và các script inventory-aware. Lộ trình G0–G7 bao gồm preflight, rehearsal, freeze writer/worker nguồn, chuyển dữ liệu đang được ghi, rollback có mốc và thử lỗi từng host từ client ngoài cụm.
+
+**Trạng thái: mới lập kế hoạch; chưa triển khai đa máy.** Chưa có inventory IP/OS/SSH/VIP/fencing thực. Không thay đổi runtime local, di chuyển dữ liệu hoặc đánh dấu HA toàn host đã hoàn thành trong lượt này. IP trong tài liệu là ví dụ, không phải máy đã được cấp phát.

@@ -1,0 +1,97 @@
+{
+  "status": "design-only-not-deployed",
+  "environment": "cinema-lan",
+  "network": {
+    "mode": "three-linux-hosts-same-layer2-lan",
+    "subnet_example": "192.168.50.0/24",
+    "vip_example": "192.168.50.10",
+    "frontend_hostname_example": "cinema.test",
+    "frontend_scheme": "https",
+    "frontend_port": 443,
+    "postgres_proxy_port": 6432,
+    "internal_api_proxy_port": 8081,
+    "addresses_are_examples": true
+  },
+  "nodes": [
+    {
+      "name": "cinema-a",
+      "ip_example": "192.168.50.11",
+      "ssh_alias": "REQUIRED_CINEMA_A",
+      "interface": "REQUIRED_LAN_INTERFACE_A",
+      "failure_domain": "physical-host-a",
+      "postgres_member": "pg-a",
+      "etcd_member": "etcd-a",
+      "kafka_node_id": 1,
+      "redis_member": "redis-a",
+      "sentinel_member": "sentinel-a",
+      "edge": true,
+      "applications": ["catalog", "booking", "seat", "payment"]
+    },
+    {
+      "name": "cinema-b",
+      "ip_example": "192.168.50.12",
+      "ssh_alias": "REQUIRED_CINEMA_B",
+      "interface": "REQUIRED_LAN_INTERFACE_B",
+      "failure_domain": "physical-host-b",
+      "postgres_member": "pg-b",
+      "etcd_member": "etcd-b",
+      "kafka_node_id": 2,
+      "redis_member": "redis-b",
+      "sentinel_member": "sentinel-b",
+      "edge": true,
+      "applications": ["booking", "seat", "notification"]
+    },
+    {
+      "name": "cinema-c",
+      "ip_example": "192.168.50.13",
+      "ssh_alias": "REQUIRED_CINEMA_C",
+      "interface": "REQUIRED_LAN_INTERFACE_C",
+      "failure_domain": "physical-host-c",
+      "postgres_member": "pg-c",
+      "etcd_member": "etcd-c",
+      "kafka_node_id": 3,
+      "redis_member": "redis-c",
+      "sentinel_member": "sentinel-c",
+      "edge": false,
+      "applications": ["catalog", "payment", "notification"]
+    }
+  ],
+  "postgres": {
+    "data_nodes": 3,
+    "databases": ["cinema_catalog", "cinema_seat", "cinema_booking", "cinema_payment", "cinema_notification"],
+    "synchronous_mode": true,
+    "synchronous_mode_strict": true,
+    "synchronous_node_count": 1,
+    "synchronous_commit": "on",
+    "fencing": "REQUIRED_VERIFIED_WATCHDOG_OR_EXTERNAL_FENCING"
+  },
+  "kafka": {
+    "new_target_cluster": true,
+    "voters": 3,
+    "replication_factor": 3,
+    "min_insync_replicas": 2,
+    "producer_acks": "all"
+  },
+  "redis": {
+    "data_nodes": 3,
+    "sentinels": 3,
+    "sentinel_quorum": 2,
+    "master_name": "cinema",
+    "min_replicas_to_write": 1,
+    "min_replicas_max_lag_seconds": 5
+  },
+  "application": {
+    "replicas_per_service": 2,
+    "data_ownership": true,
+    "independent_databases": true,
+    "payment_provider": "mock",
+    "smtp": "preserve-existing-unconfigured-state",
+    "database_pool_max_proposed": 4,
+    "database_lock_pool_max_proposed": 2
+  },
+  "secrets": {
+    "storage": "outside-git-per-host-0600",
+    "values_in_this_file": false,
+    "preserve_existing_application_identity_secrets": true
+  }
+}
