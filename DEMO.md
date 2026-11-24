@@ -614,7 +614,6 @@ ID để tra cứu nếu stack thử vẫn được giữ lại:
 
 Notification của cả hai đơn ở PENDING với `SMTP_NOT_CONFIGURED`, phù hợp cấu hình fixture. Không có bằng chứng gửi email khách thật trong lần chạy này. Các kịch bản UI hai người, Redis lỗi, hết hạn, kiểm vé và fault injection mất phản hồi được hướng dẫn/tham chiếu kiểm thử trong tài liệu; **không ghi nhận là đã chạy lại tất cả trong lượt soạn tài liệu này**. Kết thúc kiểm chứng đã dừng riêng stack thử nghiệm.
 
-
 ## 14. Giai đoạn 1 — cô lập Payment, có số liệu trước/trong/sau lỗi
 
 Đọc [docs/PHASE1.md](docs/PHASE1.md) trước khi trình diễn. Đây là bổ sung sau mốc commit 56e227d ở mục 13; giữ nguyên nhật ký cũ để phân biệt bằng chứng theo từng phiên bản.
@@ -641,9 +640,7 @@ docker compose --env-file backend/test/phase1.env.example -p cinema-phase1 -f ba
 
 Để chuyển deployment web chính sang mã giai đoạn 1: chạy `./start-dev.sh`. Script chỉ dừng legacy backend nếu labels xác minh đúng checkout; không xóa DB/volume. Phần chi tiết rollout/rollback, kết quả đo cuối và baseline nằm trong [PHASE1.md](docs/PHASE1.md).
 
-
 **Số liệu giai đoạn 1 đã kiểm chứng trên bản build cuối:** tổng 1.785/1.785 GET thành công; Payment không sẵn sàng 61,9 giây; request thanh toán trả 503 sau 34,6 ms; recovery tự hội tụ sau 20,7 giây từ restart. p95 trước/trong/sau lỗi theo movies/showtimes/seats và các lần đo chưa đạt nằm trong [PHASE1.md](docs/PHASE1.md). Cả 5 service test sau khi dừng đều exit 0. Backend 35/35, browser 9/9, frontend unit 2/2; chưa kiểm chứng HA hoặc nhiều replica.
-
 
 ## Giai đoạn 2 — Nhiều instance và cân bằng tải
 
@@ -656,7 +653,6 @@ node backend/test/distributed/verify.js
 ```
 
 Kết quả raw: `docs/verification/phase2/result.json`. 20 client: 1 thắng/19 HTTP 409, cả hai Booking/Seat được quan sát; replay qua Booking khác cùng booking; một payment; WebSocket hai instance nhận cùng cập nhật; kill Booking sau commit rồi replay không nhân bản; hai worker chỉ một claim; không có ghế bán trùng. Test throughput 40 GET cùng workload trên một/hai instance là phép thử nhỏ trên một máy, không cam kết cải thiện tuyến tính. Bài kill hiện kiểm chứng sau commit đã nhận; không suy rộng thành mọi điểm chết trước commit.
-
 
 ## Giai đoạn 3 — Quan sát và giao thức phục hồi
 
@@ -681,7 +677,6 @@ Trong pgAdmin, kết nối fixture port35432, xem schema catalog/seat/booking/pa
 Phase2/final có thêm kill Booking khi INSERT đang bị chặn bởi table lock, trước khi quan sát commit. Retry cùng key qua survivor giữ đúng một booking và một hold; không suy rằng kill client chắc chắn đã rollback câu SQL tại server. Bài so sánh một/hai instance hiện bắt buộc header thực sự thấy cả hai replica; kết quả cũ chỉ thấy một instance không được dùng kết luận scale.
 
 Phase4/continuous1 và continuous2 chạy writer xuyên hard-stop/promote/rejoin. Async: ACK so sánh56/56 mỗi lượt, ACK đầu sau promote18,994/18,452 giây; sync:55/55 mỗi lượt, ACK đầu21,815/23,150 giây. Không ID đã ACK bị thiếu trong các tập này; lỗi ghi trong outage vẫn được đếm. Đây vẫn là một host và không chứng minh async RPO=0. Xem journal và result.json, không chỉ đọc dòng passed.
-
 
 ## Trình diễn deployment đang phục vụ
 

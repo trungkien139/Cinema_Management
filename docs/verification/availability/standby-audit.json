@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-11-24T11:51:03.836Z",
+  "postgres": {
+    "cluster": {
+      "members": [
+        {
+          "name": "pg-a",
+          "role": "sync_standby",
+          "state": "streaming",
+          "api_url": "http://pg-a:8008/patroni",
+          "host": "pg-a",
+          "port": 5432,
+          "timeline": 4,
+          "receive_lag": 176,
+          "receive_lsn": "0/65B9018",
+          "replay_lag": 176,
+          "replay_lsn": "0/65B9018",
+          "lag": 176,
+          "lsn": "0/65B9018"
+        },
+        {
+          "name": "pg-b",
+          "role": "leader",
+          "state": "running",
+          "api_url": "http://pg-b:8008/patroni",
+          "host": "pg-b",
+          "port": 5432,
+          "timeline": 4
+        }
+      ],
+      "scope": "cinema-live"
+    },
+    "replication": [
+      {
+        "application_name": "pg-a",
+        "state": "streaming",
+        "sync_state": "sync",
+        "write_lag": "00:00:00.000441",
+        "flush_lag": "00:00:00.000904",
+        "replay_lag": "00:00:00.001175"
+      }
+    ]
+  },
+  "redisPrimary": "redis-a",
+  "redisPrimaryConfirmedBySentinels": 3
+}

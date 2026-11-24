@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-11-24T11:12:35.618Z",
+  "failureDomains": 1,
+  "stableWebEndpointAcrossProxyLoss": false,
+  "tests": [
+    {
+      "component": "redis",
+      "oldPrimary": "redis-c",
+      "newPrimary": "redis-a",
+      "writeRecoveredMs": 6770,
+      "clientsAfterPromotion": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "passed": true
+    },
+    {
+      "component": "nginx",
+      "stopped": "gateway",
+      "sameEndpoint": "http://localhost:5174",
+      "samples": [
+        "unavailable",
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "elapsedMs": 28308,
+      "passed": true
+    },
+    {
+      "component": "haproxy",
+      "stopped": "db-primary",
+      "survivingWebEndpoint": "http://127.0.0.1:25174",
+      "databaseConnectionFailover": true,
+      "bookingCreatedAndCancelled": true,
+      "elapsedMs": 544,
+      "passed": true
+    },
+    {
+      "component": "kafka",
+      "stopped": "kafka-c",
+      "controllerBefore": 3,
+      "acknowledgedProbe": "a329ffda-8d06-474b-a3eb-56497d7b308b",
+      "minimumIsrObserved": 2,
+      "checkoutAndRefundDuringOutage": true,
+      "elapsedMs": 15738,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-11-24T11:13:38.672Z"
+}

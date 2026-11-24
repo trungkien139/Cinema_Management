@@ -49,10 +49,10 @@ async function api(route, body, token, key, method) {
     assert.ok(movies.length >= 20);
     report.movies = movies.length;
     const shows = (
-      await api("/api/catalog/showtimes?movieId=" + movies[0].movieId)
+      await api("/api/catalog/showtimes")
     ).data.items;
     assert.ok(shows.length);
-    report.showtimesForFirstMovie = shows.length;
+    report.availableFutureShowtimes = shows.length;
     const show = shows[0],
       available = (
         await api("/api/seats/" + show.showtimeId)
