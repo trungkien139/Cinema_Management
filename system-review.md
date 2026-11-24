@@ -500,10 +500,20 @@ Khóa `catalog:sales` dùng chung trước đây đã được thay ở chế đ
 
 Đã tạo `CineMax_BaoVe_16Slides.pptx` theo báo cáo và evidence hiện hành: 16 trang, sơ đồ native chỉnh sửa được, Speaker Notes cho từng trang. Nguồn tái tạo và kiểm tra ở `docs/slides/`; không thay đổi các phần báo cáo chủ dự án đang chỉnh sửa chỉ để xuất slide.
 
-## Kế hoạch chuyển sang đa máy — 24/11/2026
+## Kế hoạch chuyển sang đa máy — snapshot Linux trước lựa chọn LAN Mac/Windows — 24/11/2026
 
 Đã lập [MULTIHOST_PLAN.md](docs/MULTIHOST_PLAN.md) cùng inventory thiết kế tại `infra/multihost/inventory.example.json`. Phương án: ba host Linux độc lập trong LAN; mỗi host một PostgreSQL/Patroni, etcd, Kafka broker/controller và Redis/Sentinel; hai instance cho đủ năm service đặt khác host; hai Nginx/HAProxy và VIP Keepalived trên hai edge. Năm database logic tiếp tục được replication trong cùng một cụm PostgreSQL ba data node.
 
 Đã chỉ rõ thay đổi bắt buộc: địa chỉ routable và Kafka advertised listeners, Redis announce, bỏ guard HTTP failover theo tên container cố định, upstream cho Catalog/Payment/Notification replica, connection budget và các script inventory-aware. Lộ trình G0–G7 bao gồm preflight, rehearsal, freeze writer/worker nguồn, chuyển dữ liệu đang được ghi, rollback có mốc và thử lỗi từng host từ client ngoài cụm.
 
 **Trạng thái: mới lập kế hoạch; chưa triển khai đa máy.** Chưa có inventory IP/OS/SSH/VIP/fencing thực. Không thay đổi runtime local, di chuyển dữ liệu hoặc đánh dấu HA toàn host đã hoàn thành trong lượt này. IP trong tài liệu là ví dụ, không phải máy đã được cấp phát.
+
+## Điều chỉnh kế hoạch: 1 Mac + 2 Windows qua IP LAN — 24/11/2026
+
+Theo yêu cầu mới, [MULTIHOST_PLAN.md](docs/MULTIHOST_PLAN.md) và inventory mẫu đã chuyển sang Docker Desktop trên Mac A/Windows B/Windows C, dùng bridge cục bộ và publish cổng lên IP LAN vật lý. Không tạo VM Ubuntu riêng; nêu rõ Docker Desktop/WSL 2 vẫn dùng Linux ảo hóa nội bộ.
+
+Có hướng dẫn riêng cho Mac (máy workspace ARM64, 16 GiB), Windows B/C (cần xác minh CPU/OS/RAM), IP reservation, firewall, port mapping/announce, tài nguyên, PowerShell và kiểm tra full-mesh từ container. Đặt hai edge B/C; Catalog A/B, Booking B/C, Seat B/C, Payment B/C, Notification A/C. Bỏ Keepalived/VIP Linux khỏi phạm vi cấu hình Desktop. LAN-1 nghiệm thu endpoint còn sống; LAN-2 một URL web tự chuyển vẫn cần giải pháp router/LB có dự phòng được kiểm chứng.
+
+PostgreSQL physical replication không được mặc định trộn ARM64 và AMD64. Thiết kế đích yêu cầu ba PG cùng image linux/amd64, Mac chạy qua emulation và phải rehearsal; nguồn ARM chuyển logic dump/restore. Nếu Mac không đạt thì chưa hoàn thành mục tiêu ba data node. Fencing/partition trên Desktop chưa được nghiệm thu.
+
+**Đây là cập nhật kế hoạch, chưa áp dụng cấu hình lên ba máy.** Chưa đổi IP/firewall/Docker settings, không di chuyển dữ liệu, không đổi stack `cinema-live`. Chưa có thông tin thực của hai Windows/IP LAN; mọi địa chỉ mẫu vẫn là ví dụ.
