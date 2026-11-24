@@ -1,0 +1,435 @@
+{
+  "startedAt": "2026-11-24T02:48:35.731Z",
+  "sourceDatabase": "cinema_management",
+  "domains": [
+    {
+      "domain": "catalog",
+      "database": "cinema_catalog",
+      "tables": 8,
+      "rows": 329,
+      "hashesMatched": true,
+      "digest": [
+        {
+          "table_schema": "catalog",
+          "table_name": "catalog_events",
+          "columns": [
+            "event_id",
+            "showtime_id",
+            "payload",
+            "created_at"
+          ],
+          "rows": 65,
+          "hash": "ed05cdd735b10ed26c0c6246a441f7f1"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "catalog_imports",
+          "columns": [
+            "source_key",
+            "movie_id",
+            "source_data",
+            "imported_at"
+          ],
+          "rows": 0,
+          "hash": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "catalog_revision",
+          "columns": [
+            "id",
+            "version"
+          ],
+          "rows": 1,
+          "hash": "539954f6890bfa5e64d8fad632a5c15d"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "events",
+          "columns": [
+            "event_id",
+            "title",
+            "count",
+            "banner",
+            "active",
+            "created_at",
+            "updated_at"
+          ],
+          "rows": 5,
+          "hash": "bd29428adc8061b77d9c0ec62c3e066e"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "movies",
+          "columns": [
+            "movie_id",
+            "title",
+            "genre",
+            "rating",
+            "poster",
+            "showtime_key",
+            "active",
+            "created_at",
+            "updated_at",
+            "backdrop_url",
+            "trailer_url",
+            "duration",
+            "release_date",
+            "display_order"
+          ],
+          "rows": 20,
+          "hash": "cb3b33c9986cc58b116d2317f85ff694"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "room_seats",
+          "columns": [
+            "room_id",
+            "seat_id",
+            "seat_type"
+          ],
+          "rows": 170,
+          "hash": "8979d7e77a15f6536c3cf509b530bc47"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "rooms",
+          "columns": [
+            "room_id",
+            "cinema_name",
+            "name",
+            "active"
+          ],
+          "rows": 3,
+          "hash": "4a9d2ce5fff51997306a8627574fb668"
+        },
+        {
+          "table_schema": "catalog",
+          "table_name": "showtimes",
+          "columns": [
+            "showtime_id",
+            "movie_id",
+            "movie_title",
+            "showtime_key",
+            "label",
+            "starts_at",
+            "seat_price",
+            "active",
+            "created_at",
+            "updated_at",
+            "room_id",
+            "ends_at",
+            "quote_version"
+          ],
+          "rows": 65,
+          "hash": "dd0dc580bb47579c3763d947fa1217de"
+        }
+      ]
+    },
+    {
+      "domain": "seat",
+      "database": "cinema_seat",
+      "tables": 2,
+      "rows": 8,
+      "hashesMatched": true,
+      "digest": [
+        {
+          "table_schema": "seat",
+          "table_name": "seat_holds",
+          "columns": [
+            "hold_id",
+            "showtime_id",
+            "seat_id",
+            "user_id",
+            "status",
+            "expires_at",
+            "created_at",
+            "updated_at",
+            "request_key"
+          ],
+          "rows": 4,
+          "hash": "2b8e88f95bffa640a0ce7abdb542634e"
+        },
+        {
+          "table_schema": "seat",
+          "table_name": "seats",
+          "columns": [
+            "id",
+            "showtime_id",
+            "seat_id",
+            "status",
+            "hold_id",
+            "held_by",
+            "hold_expires_at",
+            "version",
+            "created_at",
+            "updated_at"
+          ],
+          "rows": 4,
+          "hash": "1d0f1a3fc23bc8fbbf1677a8ccfe973e"
+        }
+      ]
+    },
+    {
+      "domain": "booking",
+      "database": "cinema_booking",
+      "tables": 8,
+      "rows": 78,
+      "hashesMatched": true,
+      "digest": [
+        {
+          "table_schema": "booking",
+          "table_name": "bookings",
+          "columns": [
+            "booking_id",
+            "user_id",
+            "movie_title",
+            "showtime_id",
+            "showtime_label",
+            "show_date",
+            "show_month",
+            "show_year",
+            "seat_ids",
+            "seat_price",
+            "total_amount",
+            "hold_ids",
+            "hold_expires_at",
+            "booking_status",
+            "payment_status",
+            "payment_ref",
+            "refund_ref",
+            "refunded_at",
+            "created_at",
+            "updated_at",
+            "request_key",
+            "request_hash",
+            "checked_in_at",
+            "checked_in_by",
+            "event_version",
+            "show_starts_at",
+            "show_ends_at",
+            "snapshot_movie_id",
+            "snapshot_room_id",
+            "snapshot_room_name",
+            "snapshot_cinema_name",
+            "price_version",
+            "payment_sync_pending"
+          ],
+          "rows": 2,
+          "hash": "74f18854499a69d8d9ecb119a03771b0"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "outbox",
+          "columns": [
+            "event_id",
+            "booking_id",
+            "event_type",
+            "payload",
+            "status",
+            "attempts",
+            "next_attempt_at",
+            "last_error",
+            "created_at",
+            "sent_at",
+            "lease_owner",
+            "lease_until"
+          ],
+          "rows": 3,
+          "hash": "e35a996eecca91eb63a7bfd586f889b1"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "projection_offsets",
+          "columns": [
+            "name",
+            "last_version",
+            "synced_at"
+          ],
+          "rows": 1,
+          "hash": "72895918ce3663b739dac1e4dcb213e1"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "recovery_jobs",
+          "columns": [
+            "booking_id",
+            "attempts",
+            "next_attempt_at",
+            "status",
+            "last_error",
+            "updated_at",
+            "lease_owner",
+            "lease_until",
+            "lease_runs"
+          ],
+          "rows": 2,
+          "hash": "3def81100fe708749f424a96b2ef30f5"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "refresh_tokens",
+          "columns": [
+            "id",
+            "token_hash",
+            "user_id",
+            "expires_at",
+            "revoked",
+            "created_at",
+            "updated_at",
+            "token_version"
+          ],
+          "rows": 4,
+          "hash": "aba5aea6ca84fa24283f783254d9e970"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "reporting_sessions",
+          "columns": [
+            "showtime_id",
+            "event_version",
+            "payload",
+            "deleted"
+          ],
+          "rows": 65,
+          "hash": "53b3ae15049804c19af1f730e991dfe8"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "ticket_scans",
+          "columns": [
+            "id",
+            "booking_id",
+            "scanned_by",
+            "result",
+            "created_at"
+          ],
+          "rows": 0,
+          "hash": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "table_schema": "booking",
+          "table_name": "users",
+          "columns": [
+            "id",
+            "full_name",
+            "email",
+            "phone",
+            "avatar_url",
+            "active",
+            "password_reset_token_hash",
+            "password_reset_expires_at",
+            "password_hash",
+            "role",
+            "created_at",
+            "updated_at",
+            "token_version"
+          ],
+          "rows": 1,
+          "hash": "fe8cedd202b7b6030dc38ff1521adfea"
+        }
+      ]
+    },
+    {
+      "domain": "payment",
+      "database": "cinema_payment",
+      "tables": 2,
+      "rows": 2,
+      "hashesMatched": true,
+      "digest": [
+        {
+          "table_schema": "payment",
+          "table_name": "payment_attempts",
+          "columns": [
+            "id",
+            "payment_ref",
+            "outcome",
+            "details",
+            "created_at"
+          ],
+          "rows": 0,
+          "hash": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "table_schema": "payment",
+          "table_name": "payments",
+          "columns": [
+            "payment_ref",
+            "booking_id",
+            "user_id",
+            "amount",
+            "provider",
+            "provider_txn_ref",
+            "provider_transaction_no",
+            "provider_paid_at",
+            "processing_started_at",
+            "refund_request_id",
+            "refunded_at",
+            "status",
+            "expires_at",
+            "created_at",
+            "updated_at",
+            "requested_outcome",
+            "provider_payload"
+          ],
+          "rows": 2,
+          "hash": "a1232892ec6de43f5fc323e384b61a07"
+        }
+      ]
+    },
+    {
+      "domain": "notification",
+      "database": "cinema_notification",
+      "tables": 3,
+      "rows": 3,
+      "hashesMatched": true,
+      "digest": [
+        {
+          "table_schema": "notification",
+          "table_name": "notification_aggregates",
+          "columns": [
+            "booking_id",
+            "last_version"
+          ],
+          "rows": 0,
+          "hash": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "table_schema": "notification",
+          "table_name": "notification_errors",
+          "columns": [
+            "source_key",
+            "payload",
+            "error",
+            "created_at"
+          ],
+          "rows": 3,
+          "hash": "af6e6e442a08206085cf545ef56f2333"
+        },
+        {
+          "table_schema": "notification",
+          "table_name": "notifications",
+          "columns": [
+            "event_id",
+            "booking_id",
+            "recipient",
+            "subject",
+            "content",
+            "status",
+            "attempts",
+            "next_attempt_at",
+            "last_error",
+            "created_at",
+            "sent_at",
+            "delivery_owner",
+            "delivery_lease_until"
+          ],
+          "rows": 0,
+          "hash": "d41d8cd98f00b204e9800998ecf8427e"
+        }
+      ]
+    }
+  ],
+  "completedAt": "2026-11-24T02:48:37.898Z",
+  "passed": true
+}

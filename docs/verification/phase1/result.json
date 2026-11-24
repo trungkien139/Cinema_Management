@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "project": "cinema-phase1",
+  "startedAt": "2026-11-23T19:25:52.750Z",
+  "scope": "Single host, separate service containers; not HA, not a multi-replica test.",
+  "workload": {
+    "ratePerEndpointPerSecond": 5,
+    "beforeSeconds": 30,
+    "paymentStoppedSeconds": 60,
+    "afterSeconds": 30,
+    "recoveryObservationLimitMs": 120000
+  },
+  "checks": {
+    "noFalsePayment": true,
+    "paymentResumed": true,
+    "noCollateralRestart": true,
+    "catalogSeatAvailable": true
+  },
+  "baseCommit": "56e227de63630af8229eea4bf883f4bd39d34d7c",
+  "containersBefore": {
+    "catalog": {
+      "id": "2689aeb04e365d87e2633e68df5ef553728ca0928b42f9a4d7b94bc025e85216",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.904195758Z",
+      "status": "running"
+    },
+    "seat-management": {
+      "id": "515c78f642981161cfba5b224d4bc9e71e1e7f7c8a33a8cd7e092d2db4c11358",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:15.114843509Z",
+      "status": "running"
+    },
+    "booking-order": {
+      "id": "1fa114fa4c31c8418b423c9db0261969b2d416c497474f81eb3644ece5811705",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.740206258Z",
+      "status": "running"
+    },
+    "payment": {
+      "id": "443ecd7fbfd80b97bbc4e0be3054f0f148604f7abf9ac2af8d260d7e97abd25e",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.350465467Z",
+      "status": "running"
+    },
+    "notification": {
+      "id": "ac1639189d393797b6fa26c1dd56895e5fc1a039713994c9efe2f67fb167c571",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.48238355Z",
+      "status": "running"
+    }
+  },
+  "fixtures": {
+    "showtimeId": "2f30e4fd-4545-4072-8880-33ae7e8064c4",
+    "recoveryBookingId": "e85a6364-6e5a-9c6e-e124-7c9b57ac30e5",
+    "probeBookingId": "e3b1f808-9e42-dc35-be3c-9ac1d8f96bfa",
+    "paymentRef": "6cec0bc9fe004c99834432c78d097f1c"
+  },
+  "paymentStop": {
+    "durationMs": 307,
+    "exitCode": 0,
+    "oomKilled": false
+  },
+  "paymentStoppedAt": "2026-11-23T19:26:24.509Z",
+  "paymentWhileStopped": {
+    "http": 503,
+    "error": "PAYMENT_SERVICE_UNAVAILABLE",
+    "durationMs": 34.624
+  },
+  "recoveryInjection": "Fixture SQL sets persisted PROCESSING/requested_outcome; not a real network cut or bank charge.",
+  "beforePaymentRestart": {
+    "payment": "PROCESSING",
+    "booking": "PAYING",
+    "attempts": 5
+  },
+  "paymentStoppedUntilReadyMs": 61911,
+  "recovery": {
+    "durationFromRestartMs": 20674,
+    "bookingStatus": "BOOKED",
+    "paymentStatus": "PAID",
+    "mechanism": "Automatic existing Booking recovery worker -> Payment reconcile; no manual reconcile call"
+  },
+  "containersAfter": {
+    "catalog": {
+      "id": "2689aeb04e365d87e2633e68df5ef553728ca0928b42f9a4d7b94bc025e85216",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.904195758Z",
+      "status": "running"
+    },
+    "seat-management": {
+      "id": "515c78f642981161cfba5b224d4bc9e71e1e7f7c8a33a8cd7e092d2db4c11358",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:15.114843509Z",
+      "status": "running"
+    },
+    "booking-order": {
+      "id": "1fa114fa4c31c8418b423c9db0261969b2d416c497474f81eb3644ece5811705",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.740206258Z",
+      "status": "running"
+    },
+    "payment": {
+      "id": "443ecd7fbfd80b97bbc4e0be3054f0f148604f7abf9ac2af8d260d7e97abd25e",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:27:26.083436555Z",
+      "status": "running"
+    },
+    "notification": {
+      "id": "ac1639189d393797b6fa26c1dd56895e5fc1a039713994c9efe2f67fb167c571",
+      "image": "sha256:7d8cc4c95293f1b2eb8727b9e1aa3249da1aa5e7d69f91f4727cce1cb1e69963",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:25:14.48238355Z",
+      "status": "running"
+    }
+  },
+  "databaseVerification": {
+    "payments": 2,
+    "paidBookings": 2
+  },
+  "passed": true,
+  "finishedAt": "2026-11-23T19:27:57.405Z",
+  "summary": [
+    {
+      "phase": "before",
+      "endpoint": "movies",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.662
+    },
+    {
+      "phase": "before",
+      "endpoint": "showtimes",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.483
+    },
+    {
+      "phase": "before",
+      "endpoint": "seats",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 206.35
+    },
+    {
+      "phase": "during",
+      "endpoint": "movies",
+      "requests": 297,
+      "succeeded": 297,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 205.724
+    },
+    {
+      "phase": "during",
+      "endpoint": "showtimes",
+      "requests": 297,
+      "succeeded": 297,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 205.451
+    },
+    {
+      "phase": "during",
+      "endpoint": "seats",
+      "requests": 297,
+      "succeeded": 297,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 204.186
+    },
+    {
+      "phase": "after",
+      "endpoint": "movies",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 192.016
+    },
+    {
+      "phase": "after",
+      "endpoint": "showtimes",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 191.922
+    },
+    {
+      "phase": "after",
+      "endpoint": "seats",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 191.211
+    }
+  ]
+}

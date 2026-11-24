@@ -1,0 +1,36 @@
+{
+  "startedAt": "2026-11-24T02:55:47.069Z",
+  "checks": [
+    "pending barrier blocks holds; recovery skips an in-flight Catalog transaction; unfreeze requires a terminal journal",
+    "abandoned Catalog intent is durably aborted before the Seat barrier opens",
+    "a quote issued before a committed schedule change cannot create a hold in the separate Seat database",
+    "20 clients compete across the two replicas: one booking; live hold prevents price changes"
+  ],
+  "showtimeId": "024a9e1d-18d7-4078-b376-ba08bdd5b613",
+  "roomId": "dcf4ebe0-75c9-43e1-b219-bc65f3f9124b",
+  "concurrency": {
+    "clients": 20,
+    "winners": 1,
+    "conflicts": 19,
+    "bookingId": "343460e9-3707-81cd-9f43-b7f1ff58cbb0"
+  },
+  "races": [
+    {
+      "bookingStatus": 409,
+      "changeStatus": 200,
+      "priceConsistent": true
+    },
+    {
+      "bookingStatus": 409,
+      "changeStatus": 200,
+      "priceConsistent": true
+    },
+    {
+      "bookingStatus": 409,
+      "changeStatus": 200,
+      "priceConsistent": true
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-11-24T02:55:47.845Z"
+}

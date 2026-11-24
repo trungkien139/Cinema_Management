@@ -1,0 +1,99 @@
+services:
+  postgres:
+    extends: {file: ../proxy/compose.yml, service: postgres}
+    container_name: cinema-owned-postgres
+  redis:
+    extends: {file: ../proxy/compose.yml, service: redis}
+    container_name: cinema-owned-redis
+  kafka:
+    extends: {file: ../proxy/compose.yml, service: kafka}
+    container_name: cinema-owned-kafka
+  migrate:
+    extends: {file: ../proxy/compose.yml, service: migrate}
+    command: [node, scripts/bootstrap-ownership.js]
+    environment:
+      OWNERSHIP_ROLE_PASSWORD: ownership-runtime-fixture
+  catalog:
+    extends: {file: ../proxy/compose.yml, service: catalog}
+    environment:
+      DATABASE_URL: postgresql://cinema_catalog:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: catalog
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  payment:
+    extends: {file: ../proxy/compose.yml, service: payment}
+    environment:
+      DATABASE_URL: postgresql://cinema_payment:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: payment
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  notification:
+    extends: {file: ../proxy/compose.yml, service: notification}
+    environment:
+      DATABASE_URL: postgresql://cinema_notification:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: notification
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  booking-order:
+    extends: {file: ../proxy/compose.yml, service: booking-order}
+    environment:
+      DATABASE_URL: postgresql://cinema_booking:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: booking
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  booking-order-2:
+    extends: {file: ../proxy/compose.yml, service: booking-order-2}
+    ports: !override ['127.0.0.1:34613:4003']
+    environment:
+      DATABASE_URL: postgresql://cinema_booking:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: booking
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  seat-management:
+    extends: {file: ../proxy/compose.yml, service: seat-management}
+    environment:
+      DATABASE_URL: postgresql://cinema_seat:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: seat
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  seat-management-2:
+    extends: {file: ../proxy/compose.yml, service: seat-management-2}
+    ports: !override ['127.0.0.1:34611:4001']
+    environment:
+      DATABASE_URL: postgresql://cinema_seat:ownership-runtime-fixture@postgres:5432/cinema_owned
+      FRONTEND_URL: http://localhost:34800
+      DATA_OWNERSHIP: 'true'
+      SERVICE_DOMAIN: seat
+      CATALOG_SERVICE_BASE_URL: http://catalog:4006
+      SEAT_SERVICE_BASE_URL: http://proxy:8080
+      BOOKING_SERVICE_BASE_URL: http://proxy:8080
+      NOTIFICATION_SERVICE_BASE_URL: http://notification:4005
+  proxy:
+    extends: {file: ../proxy/compose.yml, service: proxy}
+    ports: !override ['127.0.0.1:34800:8080']
+volumes:
+  postgres_data:

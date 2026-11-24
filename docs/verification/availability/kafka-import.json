@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-11-24T02:51:00.765Z",
+  "topics": [
+    {
+      "topic": "cinema.notifications",
+      "records": 3,
+      "replicationFactor": 3,
+      "minInSyncReplicas": 2,
+      "metadata": [
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 2,
+          "leader": 1,
+          "replicas": [
+            1,
+            2,
+            3
+          ],
+          "isr": [
+            1,
+            2,
+            3
+          ],
+          "offlineReplicas": []
+        },
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 1,
+          "leader": 3,
+          "replicas": [
+            3,
+            1,
+            2
+          ],
+          "isr": [
+            3,
+            1,
+            2
+          ],
+          "offlineReplicas": []
+        },
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 0,
+          "leader": 2,
+          "replicas": [
+            2,
+            3,
+            1
+          ],
+          "isr": [
+            2,
+            3,
+            1
+          ],
+          "offlineReplicas": []
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "groupId": "cinema-notification-group",
+      "translatedOffsets": [
+        {
+          "topic": "cinema.notifications",
+          "partitions": [
+            {
+              "partition": 0,
+              "offset": "2"
+            },
+            {
+              "partition": 1,
+              "offset": "0"
+            },
+            {
+              "partition": 2,
+              "offset": "1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

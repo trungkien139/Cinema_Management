@@ -1,0 +1,243 @@
+{
+  "checkedAt": "2026-11-24T02:52:06.397Z",
+  "failureDomains": 1,
+  "multiHostDeployed": false,
+  "databases": [
+    {
+      "service": "catalog",
+      "database": "cinema_catalog",
+      "role": "cinema_catalog"
+    },
+    {
+      "service": "booking",
+      "database": "cinema_booking",
+      "role": "cinema_booking"
+    },
+    {
+      "service": "booking-2",
+      "database": "cinema_booking",
+      "role": "cinema_booking"
+    },
+    {
+      "service": "seat",
+      "database": "cinema_seat",
+      "role": "cinema_seat"
+    },
+    {
+      "service": "seat-2",
+      "database": "cinema_seat",
+      "role": "cinema_seat"
+    },
+    {
+      "service": "payment",
+      "database": "cinema_payment",
+      "role": "cinema_payment"
+    },
+    {
+      "service": "notification",
+      "database": "cinema_notification",
+      "role": "cinema_notification"
+    }
+  ],
+  "web": [
+    {
+      "port": 5174,
+      "gateways": [
+        "c2f8119ba2b9",
+        "b5b10e628dc8"
+      ]
+    },
+    {
+      "port": 25174,
+      "gateways": [
+        "c2f8119ba2b9",
+        "b5b10e628dc8"
+      ]
+    }
+  ],
+  "redis": {
+    "pong": "PONG",
+    "primary": true,
+    "sentinels": 3
+  },
+  "kafka": {
+    "cluster": {
+      "brokers": [
+        {
+          "nodeId": 1,
+          "host": "127.0.0.1",
+          "port": 19092
+        },
+        {
+          "nodeId": 2,
+          "host": "127.0.0.1",
+          "port": 19093
+        },
+        {
+          "nodeId": 3,
+          "host": "127.0.0.1",
+          "port": 19094
+        }
+      ],
+      "controller": 1,
+      "clusterId": "CMliveHA24November2026A"
+    },
+    "topics": [
+      {
+        "name": "cinema.notifications",
+        "partitions": [
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 2,
+            "leader": 1,
+            "replicas": [
+              1,
+              2,
+              3
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 1,
+            "leader": 3,
+            "replicas": [
+              3,
+              1,
+              2
+            ],
+            "isr": [
+              3,
+              1,
+              2
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 0,
+            "leader": 2,
+            "replicas": [
+              2,
+              3,
+              1
+            ],
+            "isr": [
+              2,
+              3,
+              1
+            ],
+            "offlineReplicas": []
+          }
+        ]
+      },
+      {
+        "name": "__consumer_offsets",
+        "partitions": [
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 3,
+            "leader": 1,
+            "replicas": [
+              1,
+              2,
+              3
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 1,
+            "leader": 1,
+            "replicas": [
+              1,
+              2,
+              3
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 2,
+            "leader": 2,
+            "replicas": [
+              2,
+              3,
+              1
+            ],
+            "isr": [
+              2,
+              3,
+              1
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 0,
+            "leader": 3,
+            "replicas": [
+              3,
+              1,
+              2
+            ],
+            "isr": [
+              3,
+              1,
+              2
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 4,
+            "leader": 2,
+            "replicas": [
+              2,
+              3,
+              1
+            ],
+            "isr": [
+              2,
+              3,
+              1
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 5,
+            "leader": 3,
+            "replicas": [
+              3,
+              1,
+              2
+            ],
+            "isr": [
+              3,
+              1,
+              2
+            ],
+            "offlineReplicas": []
+          }
+        ]
+      }
+    ]
+  },
+  "passed": true
+}

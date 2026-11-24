@@ -56,9 +56,11 @@ async function publishNotification(payload) {
   try {
     await producer.send({
       topic: NOTIFICATION_TOPIC,
+      acks: -1,
       messages: [
         {
           key: String(payload.bookingId || payload.to || "event"),
+          headers:{"x-correlation-id":payload.correlationId||""},
           value: JSON.stringify({ ...payload, timestamp: new Date().toISOString() }),
         },
       ],
@@ -80,3 +82,5 @@ module.exports.stopNotificationProducer = async () => {
   if (producer) await producer.disconnect();
   connected = false;
 };
+
+module.exports.isConnected=()=>connected;

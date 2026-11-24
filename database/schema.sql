@@ -235,6 +235,50 @@ DO $$ DECLARE table_name TEXT; BEGIN
 END $$;
 
 
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS event_version INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS notification_aggregates(booking_id TEXT PRIMARY KEY,last_version INTEGER NOT NULL);
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS delivery_owner TEXT;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS delivery_lease_until TIMESTAMPTZ;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS lease_owner TEXT;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_owner TEXT;
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ;
+ALTER TABLE recovery_jobs ADD COLUMN IF NOT EXISTS lease_runs INTEGER NOT NULL DEFAULT 0;
+
+-- Legacy upgrades belong to the migration transaction, not service startup.
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS password_reset_token_hash TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS password_reset_expires_at TIMESTAMPTZ;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
+    AND table_name='refresh_tokens' AND column_name='id' AND data_type IN ('text','uuid')) THEN
+    ALTER TABLE refresh_tokens ALTER COLUMN id SET DEFAULT gen_random_uuid();
+  END IF;
+END $$;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_ref TEXT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMPTZ;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_ref TEXT;
+ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_booking_status_check;
+ALTER TABLE bookings ADD CONSTRAINT bookings_booking_status_check CHECK
+  (booking_status IN ('PENDING_PAYMENT','PAYING','BOOKED','FAILED','PAYMENT_REVIEW','CANCELLING','CANCELLED'));
+ALTER TABLE payments
+  ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'VNPAY',
+  ADD COLUMN IF NOT EXISTS provider_txn_ref TEXT,
+  ADD COLUMN IF NOT EXISTS provider_transaction_no TEXT,
+  ADD COLUMN IF NOT EXISTS provider_paid_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS processing_started_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS refund_request_id TEXT,
+  ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_status_check;
+UPDATE payments SET status='PAID' WHERE status='SUCCESS';
+ALTER TABLE payments ADD CONSTRAINT payments_status_check CHECK
+  (status IN ('PENDING','PROCESSING','PAID','FAILED','REFUND_PENDING','REFUNDED','REVIEW'));
+UPDATE payments SET provider_txn_ref=payment_ref WHERE provider_txn_ref IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS payments_provider_txn_ref_idx ON payments(provider_txn_ref);
+
 -- ============================================================================
 -- LIEN KET GIUA CAC BANG (ap dung ca khi CREATE TABLE IF NOT EXISTS da bo qua).
 -- NO ACTION bao ve lich su ve/thanh toan: an ban ghi bang active=false thay vi xoa.

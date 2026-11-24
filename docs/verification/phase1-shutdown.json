@@ -1,0 +1,32 @@
+[
+  {
+    "service": "catalog",
+    "status": "exited",
+    "exitCode": 0,
+    "oomKilled": false
+  },
+  {
+    "service": "seat-management",
+    "status": "exited",
+    "exitCode": 0,
+    "oomKilled": false
+  },
+  {
+    "service": "booking-order",
+    "status": "exited",
+    "exitCode": 0,
+    "oomKilled": false
+  },
+  {
+    "service": "payment",
+    "status": "exited",
+    "exitCode": 0,
+    "oomKilled": false
+  },
+  {
+    "service": "notification",
+    "status": "exited",
+    "exitCode": 0,
+    "oomKilled": false
+  }
+]

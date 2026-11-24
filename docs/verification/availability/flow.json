@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-11-24T02:53:03.322Z",
+  "origin": "http://localhost:5174",
+  "provider": "mock",
+  "adminLogin": true,
+  "movies": 20,
+  "showtimesForFirstMovie": 3,
+  "bookingInstances": [
+    "live-booking-2",
+    "live-booking"
+  ],
+  "bookingId": "42a913ec-750c-5ec1-4627-8e5a2e0751dd",
+  "paidViaBrowser": true,
+  "finalBookingStatus": "CANCELLED",
+  "finalPaymentStatus": "REFUNDED",
+  "pageErrors": [],
+  "paymentRows": 1,
+  "seatsReleased": true,
+  "deniedCrossDomainOperations": 20,
+  "passed": true,
+  "finishedAt": "2026-11-24T02:53:05.675Z"
+}

@@ -1,0 +1,34 @@
+# Optional application fixture: same API/proxy, database endpoint supplied by Patroni.
+services:
+  postgres:
+    profiles: [legacy-db]
+  migrate:
+    depends_on: !override {}
+    networks: [default, ha]
+    environment: &ha-db
+      DATABASE_URL: postgresql://postgres:ha-fixture-password@ha-endpoint:5432/cinema_ha
+  catalog:
+    networks: [default, ha]
+    environment: *ha-db
+  payment:
+    networks: [default, ha]
+    environment: *ha-db
+  notification:
+    networks: [default, ha]
+    environment: *ha-db
+  booking-order:
+    networks: [default, ha]
+    environment: *ha-db
+  booking-order-2:
+    networks: [default, ha]
+    environment: *ha-db
+  seat-management:
+    networks: [default, ha]
+    environment: *ha-db
+  seat-management-2:
+    networks: [default, ha]
+    environment: *ha-db
+networks:
+  ha:
+    external: true
+    name: cinema-ha_default

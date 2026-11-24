@@ -1,0 +1,309 @@
+{
+  "startedAt": "2026-11-23T19:45:24.807Z",
+  "tests": [
+    {
+      "name": "20 clients traverse two Booking and two Seat instances; exactly one wins",
+      "passed": true,
+      "durationMs": 408,
+      "requests": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "instances": [
+        "booking-2",
+        "booking-1"
+      ],
+      "seatInstances": [
+        "seat-2",
+        "seat-1"
+      ],
+      "raw": [
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 370.72220800000014
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-1",
+          "seat": "seat-2",
+          "ms": 382.0909160000001
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-1",
+          "seat": "seat-2",
+          "ms": 312.4357500000001
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 360.37000000000035
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 383.10079199999973
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 264.2756250000002
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-1",
+          "seat": "seat-2",
+          "ms": 406.5314170000006
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 328.18291699999963
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-1",
+          "ms": 295.4636250000003
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-1",
+          "ms": 385.41937499999995
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-2",
+          "seat": "seat-1",
+          "ms": 345.0339590000003
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-1",
+          "ms": 361.5422920000001
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 383.05358300000034
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 334.8944580000002
+        },
+        {
+          "status": 201,
+          "data": {
+            "bookingId": "b36270e5-05dd-4e75-10c6-31a6ac3492b9",
+            "userId": "3a7ebd33-e394-4db2-87cd-f9b5c9abdcc0",
+            "movieTitle": "Dune: Part Two",
+            "showtimeId": "66b2f5d9-9b32-4a2c-8e16-d65736f1894c",
+            "showtimeLabel": "Distributed",
+            "showDate": 25,
+            "showMonth": 11,
+            "showYear": 2026,
+            "seatIds": [
+              "A1"
+            ],
+            "seatPrice": 120000,
+            "totalAmount": 120000,
+            "holdIds": [
+              "05d0b0cd-2e45-4ccd-b023-4c4ac3f6bbf2"
+            ],
+            "holdExpiresAt": "2026-11-23T19:50:28.720Z",
+            "bookingStatus": "PENDING_PAYMENT",
+            "paymentStatus": "UNPAID",
+            "paymentRef": null,
+            "checkedInAt": null,
+            "refundRef": null,
+            "refundedAt": null,
+            "createdAt": "2026-11-23T19:45:28.764Z",
+            "updatedAt": "2026-11-23T19:45:28.764Z"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 262.21712499999967
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 263.0559589999998
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-1",
+          "seat": "seat-2",
+          "ms": 383.5327919999995
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_UNAVAILABLE"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 397.1528750000002
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-1",
+          "seat": "seat-1",
+          "ms": 336.8112920000003
+        },
+        {
+          "status": 409,
+          "data": {
+            "error": "SEAT_BUSY"
+          },
+          "instance": "booking-2",
+          "seat": "seat-2",
+          "ms": 398.4935829999995
+        }
+      ]
+    },
+    {
+      "name": "replay through the other Booking returns the same booking; concurrent pay creates one payment",
+      "passed": true,
+      "durationMs": 999,
+      "bookingId": "b36270e5-05dd-4e75-10c6-31a6ac3492b9",
+      "paymentRef": "6ee774811ff44d0dbc5f357c8a284308",
+      "paymentRows": 1
+    },
+    {
+      "name": "WebSocket clients on different instances receive the same committed seat event",
+      "passed": true,
+      "durationMs": 1841,
+      "socketInstances": [
+        "seat-2",
+        "seat-1"
+      ],
+      "latencyMs": [
+        1737,
+        1737
+      ],
+      "interClientSkewMs": 0,
+      "bookingId": "cc379ec0-1c54-580e-f3dc-fd6092242342"
+    },
+    {
+      "name": "kill after commit, retry same key on survivor, then restore",
+      "passed": true,
+      "durationMs": 2612,
+      "recoveryMs": 370,
+      "bookingId": "f5f35ea6-eb06-79ff-7ef4-ecb55b7e1078",
+      "rows": 1,
+      "scope": "Kill after observed commit; in-flight pre-commit disconnect covered separately by persisted intent/retry tests."
+    },
+    {
+      "name": "two recovery workers claim one persisted processing payment",
+      "passed": true,
+      "durationMs": 502,
+      "results": [
+        {
+          "checked": 0,
+          "claimed": 0
+        },
+        {
+          "checked": 1,
+          "claimed": 1
+        }
+      ],
+      "bookingId": "80090d5e-b856-edc4-425c-7be7a23d06cb",
+      "leaseRuns": 1
+    },
+    {
+      "name": "same workload on one and two Booking instances",
+      "passed": true,
+      "durationMs": 8666,
+      "one": {
+        "label": "one",
+        "requests": 40,
+        "throughputRps": 449.43820224719104,
+        "p95Ms": 80.15729099999953,
+        "instances": [
+          "booking-1"
+        ],
+        "poolSnapshot": "{\"sessions\" : 14, \"active\" : 1, \"waiting\" : 0}"
+      },
+      "two": {
+        "label": "two",
+        "requests": 40,
+        "throughputRps": 869.5652173913044,
+        "p95Ms": 40.59545799999978,
+        "instances": [
+          "booking-2"
+        ],
+        "poolSnapshot": "{\"sessions\" : 28, \"active\" : 1, \"waiting\" : 0}"
+      },
+      "note": "Small local workload; throughput improvement is not guaranteed. Snapshot is not a complete saturation time series."
+    }
+  ],
+  "limitations": "Single Docker host; SQL state injection for recovery. No HA claim.",
+  "fixtures": {
+    "showtimeId": "66b2f5d9-9b32-4a2c-8e16-d65736f1894c"
+  },
+  "duplicateSoldSeats": 0,
+  "passed": true,
+  "finishedAt": "2026-11-23T19:45:45.321Z"
+}

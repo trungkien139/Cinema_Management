@@ -1,0 +1,11 @@
+{
+  "database": "cinema_restore_check_20261124_v2",
+  "sourceTables": 19,
+  "changedTables": [
+    "catalog_revision"
+  ],
+  "expectedCounterChanges": [
+    "catalog_revision"
+  ],
+  "passed": true
+}

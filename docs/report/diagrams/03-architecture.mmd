@@ -1,0 +1,18 @@
+flowchart TB
+ W["React SPA\nKhách hàng + Admin"] -->|"HTTP JSON / WebSocket"| G["Nginx\nMột origin"]
+ subgraph APP["Container HTTP độc lập; giao tiếp owner API theo bảng giao thức"]
+ C["Catalog\nPhim / Phòng / Suất / Quote"]
+ B["Booking 1 + Booking 2\nAuth / Đơn / Recovery / Outbox"]
+ S["Seat 1 + Seat 2\nHold / Confirm / Realtime"]
+ P["Payment\nGiao dịch / Refund / Reconcile"]
+ end
+ G -->|HTTP| C
+ G -->|HTTP| B
+ G -->|"HTTP / WebSocket"| S
+ G -->|HTTP| P
+ APP -->|"SQL / TCP; mỗi service một role"| DB[("PostgreSQL\n5 schema trong cùng cluster")]
+ APP -->|"RESP từ Seat và Catalog\nLock / Pub-Sub / Cache"| R[(Redis)]
+ APP -->|"Kafka protocol\nBooking phát outbox"| K[(Kafka)]
+ K -->|"Consumer group"| N["Notification\nInbox / Dedup / Delivery"]
+ N -->|"SQL / role Notification"| DB
+ N -->|SMTP| E[Email]

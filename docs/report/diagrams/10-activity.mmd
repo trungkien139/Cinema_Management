@@ -1,0 +1,20 @@
+flowchart TB
+ A([Bắt đầu đặt vé]) --> B{Phiên còn hiệu lực?}
+ B -->|Không| X[Đăng nhập lại]
+ B -->|Có| C{Key đã có?}
+ C -->|Cùng hash| R[Trả booking cũ]
+ C -->|Khác hash| E[Từ chối dùng lại key]
+ C -->|Chưa có| D[Lấy quote Catalog]
+ D --> F[Giữ từng ghế qua Seat]
+ F --> G{Tất cả hold thành công?}
+ G -->|Không| H[Giải phóng hold đã lấy]
+ G -->|Có| I[Ghi Booking với snapshot]
+ I --> J{ACK xác định?}
+ J -->|Có| R
+ J -->|Không| K[Tra lại stable bookingId]
+ K --> L{Tra cứu được?}
+ L -->|Đã commit| R
+ L -->|Chưa có| H
+ L -->|DB vẫn lỗi| M[503, retry cùng key]
+ R --> Z([Kết thúc])
+ H --> Z

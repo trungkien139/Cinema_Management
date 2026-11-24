@@ -1,7 +1,7 @@
-const Redis = require("ioredis");
+const { createRedis } = require("../../../../shared/redis");
 
 function createClient(redisUri) {
-  const client = new Redis(redisUri, {
+  const client = createRedis(redisUri, {
     connectTimeout: 5000,
     maxRetriesPerRequest: 3,
   });
