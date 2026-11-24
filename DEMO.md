@@ -667,3 +667,17 @@ Protocol và ma trận lỗi: [docs/RECOVERY_PROTOCOL.md](docs/RECOVERY_PROTOCOL
 ## Giai đoạn 4: đổi primary PostgreSQL
 
 Dùng cụm fixture tại [infra/postgres-ha/README.md](infra/postgres-ha/README.md), chạy harness database trước rồi harness ứng dụng; không chạy đồng thời hai harness vì cùng dừng primary. Mở `docs/verification/phase4/` để đối chiếu ACK journal và kết quả. Chỉ rõ PostgreSQL/Patroni phải ghi synchronous standby vào DCS trước khi thử failover sync. Giải thích khác biệt timeout phía client và rollback thực tế, dùng cùng Idempotency-Key để tra lại booking. Hai lượt synchronous giữ 30/30 ACK, RTO 26,884/22,724 giây; API thực tế phục hồi ghi 21,140 giây. Lượt chuyển tiếp DCS thất bại được giữ lại trong repeat2. Kết thúc bằng `compose stop`, không xóa volume. Đây là failover database trên một host, chưa phải toàn hệ thống HA.
+
+## Giai đoạn 5: chứng minh owner dữ liệu và giữ luồng nghiệp vụ
+
+Theo [infra/ownership/README.md](infra/ownership/README.md), khởi động project cinema-owned bằng fixture riêng, mở `http://localhost:34800`. Chạy `node backend/test/distributed/ownership.js`: trình bày 40 phép truy cập chéo bị từ chối, đặt–thanh toán–hủy–hoàn tiền vẫn chạy, quote/layout/hold được bảo vệ, một check-in, 20 client đi qua hai Booking/hai Seat, hai worker claim tổng một, projection replay khớp nguồn và Catalog từ chối phiên bị thu hồi.
+
+Trong pgAdmin, kết nối fixture port35432, xem schema catalog/seat/booking/payment/notification. Dùng role cinema_booking thử SELECT bảng payment.payments: phải nhận lỗi quyền 42501. Không dùng superuser để minh họa biên quyền runtime. Mở báo cáo và chỉ thời điểm lịch chiếu đồng bộ; nguồn chi tiết có watermark tại API. Replay qua internal endpoint là thao tác operator với secret, không mở công khai.
+
+`node backend/scripts/capture-report-ui.js` chạy thêm checkout thật bằng trình duyệt qua cùng origin, lưu UI evidence và ảnh báo cáo. Profile proxy đã sửa MIME static và FRONTEND_URL để trang thanh toán không chuyển sang cổng dev khác. Bộ regression cuối: backend44/44, browser9/9, frontend unit2/2, lint/build đạt. Ownership chưa chuyển database đang dùng của chủ dự án; fixture stop sau thử, giữ volume.
+
+## Bổ sung nghiệm thu cuối: ranh giới commit và ghi liên tục
+
+Phase2/final có thêm kill Booking khi INSERT đang bị chặn bởi table lock, trước khi quan sát commit. Retry cùng key qua survivor giữ đúng một booking và một hold; không suy rằng kill client chắc chắn đã rollback câu SQL tại server. Bài so sánh một/hai instance hiện bắt buộc header thực sự thấy cả hai replica; kết quả cũ chỉ thấy một instance không được dùng kết luận scale.
+
+Phase4/continuous1 và continuous2 chạy writer xuyên hard-stop/promote/rejoin. Async: ACK so sánh56/56 mỗi lượt, ACK đầu sau promote18,994/18,452 giây; sync:55/55 mỗi lượt, ACK đầu21,815/23,150 giây. Không ID đã ACK bị thiếu trong các tập này; lỗi ghi trong outage vẫn được đếm. Đây vẫn là một host và không chứng minh async RPO=0. Xem journal và result.json, không chỉ đọc dòng passed.

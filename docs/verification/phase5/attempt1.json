@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-11-23T20:10:43.216Z",
+  "tests": [
+    {
+      "name": "all twenty cross-domain role pairs deny SELECT and DELETE",
+      "passed": true,
+      "deniedOperations": 40,
+      "durationMs": 219
+    }
+  ],
+  "scope": "Five runtime roles on one PostgreSQL; real HTTP workflows; mock payment only.",
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: {\"status\":404,\"data\":{\"error\":\"NON_JSON\"},\"instance\":\"booking-2\"}\n    at ok (/Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:5:23)\n    at /Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:25:18\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async test (/Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:8:91)\n    at async /Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:23:2",
+  "finishedAt": "2026-11-23T20:10:44.058Z"
+}

@@ -1,0 +1,82 @@
+{
+  "startedAt": "2026-11-23T20:12:30.416Z",
+  "tests": [
+    {
+      "name": "all twenty cross-domain role pairs deny SELECT and DELETE",
+      "passed": true,
+      "deniedOperations": 40,
+      "durationMs": 212
+    },
+    {
+      "name": "create, replay, pay, refund, cancel keep API contracts under restricted roles",
+      "passed": true,
+      "bookingId": "9632c25b-7b20-0218-f039-e17edb53023d",
+      "bookingStatus": "CANCELLED",
+      "paymentStatus": "REFUNDED",
+      "snapshotSaved": true,
+      "durationMs": 164
+    },
+    {
+      "name": "an active hold blocks schedule and room-layout edits; stale quote is rejected",
+      "passed": true,
+      "scheduleEdit": 400,
+      "roomEdit": 409,
+      "staleQuote": 409,
+      "durationMs": 66
+    },
+    {
+      "name": "hold committed before a Booking row still fences Catalog edits; expired quote fails",
+      "passed": true,
+      "bookingRowAbsent": true,
+      "editRejected": true,
+      "expiredQuoteRejected": true,
+      "durationMs": 32
+    },
+    {
+      "name": "paid ticket checks in once using Booking-owned time snapshot",
+      "passed": true,
+      "bookingId": "fc52323c-f60f-3f44-8069-a316adc25f96",
+      "accepted": 1,
+      "rejectedReplay": 1,
+      "durationMs": 61
+    },
+    {
+      "name": "report projection catches up; duplicate/stale events and full replay preserve source totals",
+      "passed": true,
+      "watermark": "2275",
+      "revenue": 120000,
+      "refunded": 120000,
+      "sourceRevenue": 480000,
+      "replayMatches": true,
+      "durationMs": 434
+    },
+    {
+      "name": "two Booking workers reconcile a lost Payment acknowledgement via the Payment owner",
+      "passed": true,
+      "bookingId": "f32cf3c4-348c-1489-5096-e2d5fd38e264",
+      "results": [
+        {
+          "checked": 1,
+          "claimed": 1
+        },
+        {
+          "checked": 1,
+          "claimed": 0
+        }
+      ],
+      "bookingStatus": "BOOKED",
+      "paymentStatus": "PAID",
+      "durationMs": 73
+    },
+    {
+      "name": "admin review composes owner APIs and Catalog immediately rejects a revoked session",
+      "passed": true,
+      "reviewAvailable": true,
+      "revokedSessionStatus": 401,
+      "durationMs": 31
+    }
+  ],
+  "scope": "Five runtime roles on one PostgreSQL; real HTTP workflows; mock payment only.",
+  "passed": true,
+  "finishedAt": "2026-11-23T20:12:31.937Z"
+}

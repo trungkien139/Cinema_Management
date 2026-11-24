@@ -12,10 +12,25 @@ function requireUser(env, db) {
       return res.status(401).json({ error: "INVALID_TOKEN" });
     }
     try {
-      const { rows } = await db.query(
-        "SELECT id, role, active, token_version FROM users WHERE id::text = $1",
-        [payload.sub || ""],
-      );
+      const { rows } =
+        require("./domains").enabled() &&
+        process.env.SERVICE_DOMAIN !== "booking"
+          ? {
+              rows: [
+                (
+                  await require("./domains").call(
+                    "booking",
+                    "introspect",
+                    { sub: payload.sub || "" },
+                    env,
+                  )
+                ).user,
+              ],
+            }
+          : await db.query(
+              "SELECT id, role, active, token_version FROM users WHERE id::text = $1",
+              [payload.sub || ""],
+            );
       const user = rows[0];
       if (
         !user ||

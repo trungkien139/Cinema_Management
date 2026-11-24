@@ -32,6 +32,8 @@ function createSeatRouter(ctx) {
         seatId,
         userId,
         requestKey,
+        priceVersion: req.body.priceVersion,
+        quoteExpiresAt: req.body.quoteExpiresAt,
         holdMinutes: ctx.env.seatHoldMinutes,
         lockTtlMs: ctx.env.lockTtlMs,
         redisClient: ctx.redis.commandClient,
@@ -82,7 +84,8 @@ function createSeatRouter(ctx) {
   router.post("/release-booked", async (req, res) => {
     try {
       const { holdId, userId } = req.body;
-      if (!holdId || !userId) return res.status(400).json({ error: "HOLD_ID_AND_USER_ID_REQUIRED" });
+      if (!holdId || !userId)
+        return res.status(400).json({ error: "HOLD_ID_AND_USER_ID_REQUIRED" });
       const result = await releaseBookedSeat({
         holdId,
         userId,

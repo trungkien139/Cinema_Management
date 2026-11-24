@@ -1,0 +1,105 @@
+{
+  "startedAt": "2026-11-24T00:40:06.622Z",
+  "tests": [
+    {
+      "name": "all twenty cross-domain role pairs deny SELECT and DELETE",
+      "passed": true,
+      "deniedOperations": 40,
+      "durationMs": 206
+    },
+    {
+      "name": "create, replay, pay, refund, cancel keep API contracts under restricted roles",
+      "passed": true,
+      "bookingId": "93932d03-a717-c9fd-a9a1-6a6f6316b18e",
+      "bookingStatus": "CANCELLED",
+      "paymentStatus": "REFUNDED",
+      "snapshotSaved": true,
+      "durationMs": 172
+    },
+    {
+      "name": "an active hold blocks schedule and room-layout edits; stale quote is rejected",
+      "passed": true,
+      "scheduleEdit": 400,
+      "roomEdit": 409,
+      "staleQuote": 409,
+      "durationMs": 91
+    },
+    {
+      "name": "hold committed before a Booking row still fences Catalog edits; expired quote fails",
+      "passed": true,
+      "bookingRowAbsent": true,
+      "editRejected": true,
+      "expiredQuoteRejected": true,
+      "durationMs": 51
+    },
+    {
+      "name": "twenty concurrent clients traverse both replicas under ownership roles",
+      "passed": true,
+      "requests": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "bookingInstances": [
+        "booking-1",
+        "booking-2"
+      ],
+      "seatInstances": [
+        "seat-2",
+        "seat-1"
+      ],
+      "durationMs": 151
+    },
+    {
+      "name": "changing a room layout invalidates the old quote before a hold exists",
+      "passed": true,
+      "versionChanged": true,
+      "staleQuoteRejected": true,
+      "durationMs": 71
+    },
+    {
+      "name": "paid ticket checks in once using Booking-owned time snapshot",
+      "passed": true,
+      "bookingId": "89967b93-f602-3db9-e430-7469c9276775",
+      "accepted": 1,
+      "rejectedReplay": 1,
+      "durationMs": 133
+    },
+    {
+      "name": "report projection catches up; duplicate/stale events and full replay preserve source totals",
+      "passed": true,
+      "watermark": "4925",
+      "revenue": 120000,
+      "refunded": 120000,
+      "sourceRevenue": 960000,
+      "replayMatches": true,
+      "durationMs": 1016
+    },
+    {
+      "name": "two Booking workers reconcile a lost Payment acknowledgement via the Payment owner",
+      "passed": true,
+      "bookingId": "e5375203-7fa2-2a2e-41e4-2484a85a4701",
+      "results": [
+        {
+          "checked": 1,
+          "claimed": 0
+        },
+        {
+          "checked": 1,
+          "claimed": 1
+        }
+      ],
+      "bookingStatus": "BOOKED",
+      "paymentStatus": "PAID",
+      "durationMs": 62
+    },
+    {
+      "name": "admin review composes owner APIs and Catalog immediately rejects a revoked session",
+      "passed": true,
+      "reviewAvailable": true,
+      "revokedSessionStatus": 401,
+      "durationMs": 29
+    }
+  ],
+  "scope": "Five runtime roles on one PostgreSQL; real HTTP workflows; mock payment only.",
+  "passed": true,
+  "finishedAt": "2026-11-24T00:40:09.077Z"
+}

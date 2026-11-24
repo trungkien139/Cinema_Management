@@ -453,35 +453,75 @@ test(
       },
     );
 
-    await t.test("refund callback can re-enter Booking before Payment replies without waiting on its lock", async () => {
-      const b = await booking.createBooking(details(["D5"]));
-      await booking.payBooking({ env, bookingId: b.bookingId, userId: session.user.id });
-      await booking.simulateBookingPayment({ env, bookingId: b.bookingId, userId: session.user.id, outcome: "SUCCESS" });
-      const axios = require("axios"), original = axios.post;
-      let called = false;
-      axios.post = async (...args) => {
-        const response = await original(...args);
-        if (!called && args[0].endsWith("/api/payments/refund")) {
-          called = true;
-          const callback = await fetch(`${env.bookingServiceBaseUrl}/api/bookings/internal/payment-outcome`, {
-            method: "POST", signal: AbortSignal.timeout(1500),
-            headers: { "Content-Type": "application/json", "X-Internal-Service-Secret": env.internalServiceSecret },
-            body: JSON.stringify({ bookingId: b.bookingId, userId: session.user.id,
-              paymentRef: b.paymentRef || response.data.paymentRef, amount: b.totalAmount, outcome: "REFUNDED" }),
+    await t.test(
+      "refund callback can re-enter Booking before Payment replies without waiting on its lock",
+      async () => {
+        const b = await booking.createBooking(details(["D5"]));
+        await booking.payBooking({
+          env,
+          bookingId: b.bookingId,
+          userId: session.user.id,
+        });
+        await booking.simulateBookingPayment({
+          env,
+          bookingId: b.bookingId,
+          userId: session.user.id,
+          outcome: "SUCCESS",
+        });
+        const axios = require("axios"),
+          original = axios.post;
+        let called = false;
+        axios.post = async (...args) => {
+          const response = await original(...args);
+          if (!called && args[0].endsWith("/api/payments/refund")) {
+            called = true;
+            const callback = await fetch(
+              `${env.bookingServiceBaseUrl}/api/bookings/internal/payment-outcome`,
+              {
+                method: "POST",
+                signal: AbortSignal.timeout(1500),
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Internal-Service-Secret": env.internalServiceSecret,
+                },
+                body: JSON.stringify({
+                  bookingId: b.bookingId,
+                  userId: session.user.id,
+                  paymentRef: b.paymentRef || response.data.paymentRef,
+                  amount: b.totalAmount,
+                  outcome: "REFUNDED",
+                }),
+              },
+            );
+            assert.equal(
+              callback.status,
+              200,
+              JSON.stringify(await callback.json()),
+            );
+          }
+          return response;
+        };
+        // createBooking snapshot predates initiate; use the persisted payment identity.
+        b.paymentRef = (
+          await booking.getBookingStatus({
+            bookingId: b.bookingId,
+            userId: session.user.id,
+          })
+        ).paymentRef;
+        try {
+          const cancelled = await booking.cancelBooking({
+            env,
+            bookingId: b.bookingId,
+            userId: session.user.id,
           });
-          assert.equal(callback.status, 200, JSON.stringify(await callback.json()));
+          assert.equal(cancelled.bookingStatus, "CANCELLED");
+          assert.equal(cancelled.paymentStatus, "REFUNDED");
+          assert.ok(called);
+        } finally {
+          axios.post = original;
         }
-        return response;
-      };
-      // createBooking snapshot predates initiate; use the persisted payment identity.
-      b.paymentRef = (await booking.getBookingStatus({ bookingId: b.bookingId, userId: session.user.id })).paymentRef;
-      try {
-        const cancelled = await booking.cancelBooking({ env, bookingId: b.bookingId, userId: session.user.id });
-        assert.equal(cancelled.bookingStatus, "CANCELLED");
-        assert.equal(cancelled.paymentStatus, "REFUNDED");
-        assert.ok(called);
-      } finally { axios.post = original; }
-    });
+      },
+    );
 
     await t.test(
       "batch confirmation rolls back when any hold is expired",
@@ -654,7 +694,8 @@ test(
         assert.ok(
           (
             await pool.query(
-              "SELECT * FROM outbox WHERE attempts > 0 AND status='PENDING' AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)", [runId],
+              "SELECT * FROM outbox WHERE attempts > 0 AND status='PENDING' AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)",
+              [runId],
             )
           ).rowCount > 0,
         );
@@ -691,7 +732,8 @@ test(
         assert.equal(
           (
             await pool.query(
-              "SELECT * FROM notifications WHERE status='SENT' AND attempts > 0 AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)", [runId],
+              "SELECT * FROM notifications WHERE status='SENT' AND attempts > 0 AND booking_id IN (SELECT booking_id::text FROM bookings WHERE showtime_id=$1)",
+              [runId],
             )
           ).rowCount,
           0,
@@ -913,9 +955,24 @@ test(
         assert.equal(reports.data.totals.revenue, 180000);
         assert.equal(reports.data.totals.soldSeats, 1);
         assert.equal(reports.data.items[0].capacity, 2);
-        await request(catalogUrl, `/api/catalog/admin/rooms/${room.data.roomId}`, {name:'Test Room',cinemaName:'Test Cinema',active:false}, 'PATCH', adminHeaders);
-        const publicShows=await request(catalogUrl,`/api/catalog/showtimes?movieId=${runId}`,undefined,'GET');
-        assert.ok(publicShows.data.items.every(item=>item.showtimeId!==show.showtimeId));
+        await request(
+          catalogUrl,
+          `/api/catalog/admin/rooms/${room.data.roomId}`,
+          { name: "Test Room", cinemaName: "Test Cinema", active: false },
+          "PATCH",
+          adminHeaders,
+        );
+        const publicShows = await request(
+          catalogUrl,
+          `/api/catalog/showtimes?movieId=${runId}`,
+          undefined,
+          "GET",
+        );
+        assert.ok(
+          publicShows.data.items.every(
+            (item) => item.showtimeId !== show.showtimeId,
+          ),
+        );
       },
     );
     await t.test(
@@ -992,25 +1049,90 @@ test(
       },
     );
 
-    await t.test("lost INSERT acknowledgement reconciles booking before releasing its holds", async () => {
-      const original = pool.query.bind(pool);
-      let injected = false;
-      pool.query = async (...args) => {
-        const result = await original(...args);
-        if (!injected && typeof args[0] === "string" && args[0].includes("INSERT INTO bookings")) {
-          injected = true;
-          throw Object.assign(new Error("ACK_LOST"), {code:"08006"});
+    await t.test(
+      "lost INSERT acknowledgement reconciles booking before releasing its holds",
+      async () => {
+        const original = pool.query.bind(pool);
+        let injected = false;
+        pool.query = async (...args) => {
+          const result = await original(...args);
+          if (
+            !injected &&
+            typeof args[0] === "string" &&
+            args[0].includes("INSERT INTO bookings")
+          ) {
+            injected = true;
+            throw Object.assign(new Error("ACK_LOST"), { code: "08006" });
+          }
+          return result;
+        };
+        let created;
+        try {
+          created = await booking.createBooking({
+            ...details(["E8"]),
+            requestKey: crypto.randomUUID(),
+          });
+        } finally {
+          pool.query = original;
         }
-        return result;
-      };
-      let created;
-      try { created = await booking.createBooking({...details(["E8"]),requestKey:crypto.randomUUID()}); }
-      finally { pool.query = original; }
-      assert.equal(injected,true);
-      const hold = (await original("SELECT status FROM seat_holds WHERE hold_id=$1", [created.holdIds[0]])).rows[0];
-      assert.equal(hold.status,"ACTIVE");
-      await booking.cancelBooking({env,bookingId:created.bookingId,userId:session.user.id});
-    });
+        assert.equal(injected, true);
+        const hold = (
+          await original("SELECT status FROM seat_holds WHERE hold_id=$1", [
+            created.holdIds[0],
+          ])
+        ).rows[0];
+        assert.equal(hold.status, "ACTIVE");
+        await booking.cancelBooking({
+          env,
+          bookingId: created.bookingId,
+          userId: session.user.id,
+        });
+      },
+    );
+
+    await t.test(
+      "recovery stops at REVIEW when a stale payment has no durable provider outcome",
+      async () => {
+        const b = await booking.createBooking(details(["E9"]));
+        const p = await booking.payBooking({
+          env,
+          bookingId: b.bookingId,
+          userId: session.user.id,
+        });
+        await paymentPool.query(
+          "UPDATE payments SET status='PROCESSING',requested_outcome=NULL,provider_payload=NULL,processing_started_at=NOW()-INTERVAL '31 seconds' WHERE payment_ref=$1",
+          [p.paymentRef],
+        );
+        await require("../services/booking-order/src/modules/booking/recovery").recoverBookings(
+          env,
+          b.bookingId,
+        );
+        assert.equal(
+          (
+            await paymentPool.query(
+              "SELECT status FROM payments WHERE payment_ref=$1",
+              [p.paymentRef],
+            )
+          ).rows[0].status,
+          "REVIEW",
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT status FROM recovery_jobs WHERE booking_id=$1",
+              [b.bookingId],
+            )
+          ).rows[0].status,
+          "REVIEW",
+        );
+        const result = await booking.getBookingStatus({
+          bookingId: b.bookingId,
+          userId: session.user.id,
+        });
+        assert.equal(result.paymentStatus, "UNPAID");
+        assert.equal(result.bookingStatus, "PAYMENT_REVIEW");
+      },
+    );
 
     await t.test("disabled accounts cannot log in or refresh", async () => {
       const login = await auth.loginUser({

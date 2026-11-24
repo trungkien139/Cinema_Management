@@ -346,7 +346,6 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
           onChange={(e) => setFilters({ ...filters, roomId: e.target.value })}
         >
           <option value="">Tất cả phòng</option>
-          <h3 className="admin-list-heading">Danh sách phòng</h3>
       {rooms.map((r) => (
             <option key={r.roomId} value={r.roomId}>
               {r.name}
@@ -362,6 +361,11 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
             hoàn: {report.totals.refunded.toLocaleString("vi-VN")} VND · Ghế
             bán: {report.totals.soldSeats}
           </p>
+          {report.projection ? (
+            <p role="status">{report.projection.syncedAt
+              ? `Lịch chiếu trong báo cáo cập nhật lúc ${new Date(report.projection.syncedAt).toLocaleString("vi-VN")}.`
+              : "Lịch chiếu trong báo cáo đang chờ đồng bộ."}</p>
+          ) : null}
           {report.truncated ? (
             <p>Hiển thị 500 suất đầu; tổng tiền tính trên toàn bộ bộ lọc.</p>
           ) : null}

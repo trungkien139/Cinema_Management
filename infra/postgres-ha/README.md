@@ -11,9 +11,10 @@ Harness chỉ dừng/pause node thuộc `cinema-ha`, phục hồi node trong fin
 
 Synchronous strict từ chối trả ACK khi thiếu standby. Timeout/cancel lúc COMMIT vẫn có thể đã ghi tại primary: phải dùng định danh nghiệp vụ để tra cứu, không suy ra rollback từ timeout. Ứng dụng không tự replay toàn transaction hoặc lệnh hoàn tiền. Pool idle connection lỗi được thu hồi; mất advisory session trả kết quả cần reconcile. Booking tra lại ID trước bù trừ các hold khi ACK của INSERT bị mất.
 
-Ứng dụng có thể chạy qua endpoint này bằng overlay `application.override.yml`, sau khi tạo database `cinema_ha` qua endpoint. Dùng profile proxy và env fixture; overlay không bật PostgreSQL cũ. `node backend/scripts/verify-ha-application.js` kiểm tra booking ACK trước failover, replay cùng key, tạo booking mới và container ứng dụng không restart. Không chạy cùng lúc harness database vì cùng thao tác primary.
+Ứng dụng có thể chạy qua endpoint này bằng overlay `application.override.yml`, sau khi tạo database `cinema_ha` bằng `node backend/scripts/create-ha-fixture-db.js` qua endpoint fixture. Dùng profile proxy và env fixture; overlay không bật PostgreSQL cũ. `node backend/scripts/verify-ha-application.js` kiểm tra booking ACK trước failover, replay cùng key, tạo booking mới và container ứng dụng không restart. Không chạy cùng lúc harness database vì cùng thao tác primary.
 
 ```sh
+node backend/scripts/create-ha-fixture-db.js
 docker compose --env-file backend/test/phase1.env.example -p cinema-phase1 \
   -f infra/proxy/compose.yml -f infra/postgres-ha/application.override.yml up -d --build
 node backend/scripts/verify-ha-application.js

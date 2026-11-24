@@ -13,19 +13,36 @@ async function start() {
   await seedCatalog();
   await seedShowtimes();
 
-  env.catalogCache = require('./modules/catalog/cache').createCatalogCache(env.redisUri, require('./config/db'));
+  env.catalogCache = require("./modules/catalog/cache").createCatalogCache(
+    env.redisUri,
+    require("./config/db"),
+  );
   const app = express();
   app.use(identity("catalog"));
-  require("../../../shared/observability").mount(app,"catalog",{db:getPool(),env});
+  require("../../../shared/observability").mount(app, "catalog", {
+    db: getPool(),
+    env,
+  });
   app.use(cors());
   app.use(express.json());
+  if (require("../../../shared/domains").enabled())
+    app.use(
+      "/api/catalog/internal/domain",
+      require("./modules/catalog/domain.controller").createDomainRouter(
+        env,
+        getPool(),
+      ),
+    );
   app.use("/health", (_req, res) => res.json({ status: "ok" }));
   app.use("/api/catalog", createCatalogRouter(env));
 
   const server = app.listen(env.port, () => {
     console.log(`catalog service running on ${env.port}`);
   });
-  installShutdown({ server, close: [() => env.catalogCache.close(), () => getPool().end()] });
+  installShutdown({
+    server,
+    close: [() => env.catalogCache.close(), () => getPool().end()],
+  });
 }
 
 start().catch((error) => {
