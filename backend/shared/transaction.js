@@ -21,7 +21,7 @@ const lockPools = new WeakMap();
 async function withLock(pool, key, work) {
   let locks = lockPools.get(pool);
   if (!locks) {
-    locks = new (require("pg").Pool)({
+    locks = require("./database").createPool(pool.options.connectionString,{
       ...pool.options,
       max: 5,
       allowExitOnIdle: true,

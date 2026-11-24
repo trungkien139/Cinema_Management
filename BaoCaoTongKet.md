@@ -23,7 +23,8 @@ Ngày lập: **24/11/2026**. Dự án: **Cinema_Management**. Nhánh triển kha
 5. Phụ lục A. Từ điển dữ liệu chi tiết.
 6. Phụ lục B. Hướng dẫn kiểm chứng và bàn giao.
 7. Phụ lục C. Kết quả triển khai trên hệ thống đang phục vụ.
-8. Tài liệu tham khảo.
+8. Phụ lục D. Thiết kế mở rộng khả dụng và độc lập dữ liệu.
+9. Tài liệu tham khảo.
 
 ## DANH MỤC THUẬT NGỮ
 
@@ -1102,7 +1103,70 @@ node backend/scripts/backup-live.js
 
 Hướng dẫn chi tiết: [LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md). Bằng chứng thực tế nằm tại [cutover](docs/verification/live/cutover.json), [checkout](docs/verification/live/flow.json), [login form](docs/verification/live/browser-login.json), [failover](docs/verification/live/failover.json), [restore active](docs/verification/live/active-backup-restore.json), [cold start](docs/verification/live/cold-start.json) và [chặn DB trống](docs/verification/live/startup-safety.json).
 
-Bản Word đang mở được giữ nguyên để không ghi đè phần có thể đang chỉnh sửa. Bản cập nhật sau triển khai được xuất riêng thành BaoCaoTongKet-TrienKhai.docx, định dạng Times New Roman 14 theo cùng nguồn Markdown.
+Báo cáo chính được cập nhật vào BaoCaoTongKet.docx theo nguồn Markdown, định dạng Times New Roman 14. Bản tệp trước khi thay thế được lưu riêng để có thể đối chiếu và phục hồi.
+
+# PHỤ LỤC D. THIẾT KẾ MỞ RỘNG KHẢ DỤNG VÀ ĐỘC LẬP DỮ LIỆU
+
+## D.1. Phân định trạng thái nghiệm thu
+
+Tại thời điểm lập phụ lục, hệ thống đang phục vụ có bảy container ứng dụng, hai PostgreSQL/Patroni và ba etcd trên cùng máy. Redis, Kafka, Nginx và HAProxy còn đơn lẻ. Việc có mã nguồn hoặc cấu hình triển khai chưa được coi là hoàn thành vận hành. Kết quả được phân loại theo ba mức: đã phục vụ trên dữ liệu dự án; đã kiểm chứng trong môi trường riêng; hoặc mới ở bước thiết kế.
+
+| Hạng mục | Trạng thái đã xác nhận | Điều kiện còn thiếu |
+|---|---|---|
+| Năm service và replica Booking/Seat | Đang phục vụ trên dữ liệu dự án. | Phân bố replica sang các máy độc lập. |
+| PostgreSQL HA | Đã chuyển primary, kiểm tra ACK và phục hồi kết nối trên stack đang phục vụ. | Kiểm chứng mất host và mất mạng giữa các node. |
+| Quyền sở hữu dữ liệu | Năm schema/role, từ chối truy cập chéo. | Năm database độc lập và loại bỏ khóa điều phối liên miền phụ thuộc cùng database. |
+| Redis HA | Chưa kích hoạt; Redis hiện một node. | Replica, ba Sentinel, client nhận diện primary, thử chuyển primary và kiểm tra không bán trùng. |
+| Kafka HA | Chưa kích hoạt; broker/controller hiện một node. | Quorum controller, replica dữ liệu, min ISR, chuyển topic/offset và kiểm tra phục hồi consumer. |
+| Nginx/HAProxy HA | Chưa kích hoạt; mỗi loại một container. | Hai đường phục vụ và cơ chế chuyển điểm truy cập không có một proxy đơn lẻ phía trước. |
+| Backup | Đã khôi phục bản sao active và đối chiếu dữ liệu. | Lịch sao lưu, bản sao ngoài host, WAL/PITR và phục hồi mất cả cụm. |
+| Thanh toán và email | Thanh toán dùng mock; SMTP chưa cấu hình. | Merchant/IPN/refund thực và SMTP có xác thực. |
+| Quan sát | Log, correlation và endpoint metrics có trong service. | Hệ thống thu thập, dashboard và cảnh báo tập trung. |
+
+## D.2. Phân bố theo miền lỗi
+
+Thiết kế đích sử dụng tối thiểu ba máy độc lập. Ba thành viên etcd, Sentinel và Kafka controller được bố trí khác máy để một máy dừng không làm mất đa số. Các replica của cùng service và các bản sao PostgreSQL không được đặt chung một miền lỗi. Mỗi máy phải có địa chỉ ổn định, đồng bộ thời gian, dung lượng đĩa phù hợp và chính sách truy cập mạng nội bộ. Các máy ảo cùng nằm trên một laptop chỉ chứng minh lỗi máy ảo; không chứng minh chịu lỗi laptop hoặc nguồn điện chung.
+
+![Hình 25. Thiết kế đích đa máy; chưa được nghiệm thu trên các host độc lập](docs/report/assets/21-multihost-target.png)
+
+HTTPS từ trình duyệt đi qua VIP do hai node biên quản lý hoặc bộ cân bằng tải bên ngoài có dự phòng. Hai Nginx phục vụ cùng phiên bản frontend, chuyển HTTP JSON và WebSocket tới các replica ứng dụng. Hai HAProxy database kiểm tra Patroni trước khi route PostgreSQL; client phải có đường chuyển endpoint. Việc đặt thêm một HAProxy duy nhất trước hai Nginx chỉ chuyển điểm lỗi sang HAProxy, chưa tạo HA đầu cuối. VRRP/VIP cần được xác nhận phù hợp mạng của các máy đích; mạng cloud có thể yêu cầu load balancer hoặc cơ chế chuyển IP của nhà cung cấp.
+
+| Kết nối | Giao thức | Kiểm soát cần áp dụng |
+|---|---|---|
+| Trình duyệt → biên | HTTPS và WSS | Chứng chỉ hợp lệ, thời hạn kết nối và kiểm tra origin. |
+| Nginx → service; service → owner API | HTTP JSON, tiến tới TLS nội bộ | Deadline, xác thực service, correlation và retry có điều kiện. |
+| Service → database riêng | PostgreSQL wire protocol/TCP | Role theo miền, search_path riêng, không cấp CONNECT tới database khác. |
+| Seat/Catalog → Redis primary | RESP; Sentinel khám phá primary | Timeout hữu hạn, tự kết nối lại, DB kiểm tra trạng thái ghế khi cache mất. |
+| Booking → Kafka → Notification | Kafka protocol/TCP | acks=all, replication factor 3, min.insync.replicas=2, inbox dedup. |
+| PostgreSQL → standby | Streaming replication | Kiểm tra lag, synchronous policy và quyền replication riêng. |
+| Patroni → etcd; Sentinel → Redis | HTTP nội bộ; RESP | Ba thành viên khác máy, giới hạn truy cập mạng và kiểm tra quorum. |
+
+## D.3. Redis, Kafka và tính đúng đắn khi chuyển primary
+
+Redis sử dụng một primary, hai replica và ba Sentinel. Client lấy primary từ Sentinel thay vì giữ địa chỉ Redis cố định. Redis chỉ hỗ trợ cache, khóa hỗ trợ và Pub/Sub; tính đúng đắn cuối cùng của ghế phải do transaction, version và ràng buộc trong Seat database bảo vệ. Sentinel không biến replication bất đồng bộ thành lưu trữ nhất quán mạnh; khóa hoặc dữ liệu đã ACK vẫn có thể mất khi chuyển primary. Cần kiểm thử tranh ghế đồng thời trong khoảng chuyển primary, không chỉ kiểm tra PING thành công. [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/).
+
+Kafka cần cả quorum metadata và bản sao dữ liệu topic. Ba broker không tự bảo đảm topic cũ đã có ba replica. Phải kiểm tra assignment, ISR, topic nội bộ và offset consumer, cấu hình acks=all và min ISR phù hợp. Việc chuyển từ cụm KRaft một controller sang quorum mới phải có kế hoạch bảo toàn sự kiện và offset; không format lại volume đang có dữ liệu. Outbox chỉ được đánh dấu SENT sau ACK; consumer ghi inbox và tác động nghiệp vụ trong cùng transaction. [Apache Kafka, KRaft](https://kafka.apache.org/38/operations/kraft/).
+
+## D.4. Tách database và giao thức thay thế khóa chung
+
+Mỗi miền có database riêng: Catalog lưu phim, phòng và lịch; Seat lưu ghế và hold; Booking lưu tài khoản, đơn, outbox và projection báo cáo; Payment lưu giao dịch, refund và đối soát; Notification lưu inbox và delivery. Schema và khóa ngoại nội miền được giữ. Tham chiếu liên miền dùng ID và snapshot; truy cập qua owner API hoặc sự kiện, không dùng dblink, FDW hay quyền quản trị để JOIN chéo.
+
+Điểm phải thay đổi trước khi chuyển dữ liệu là khóa catalog:sales. PostgreSQL advisory lock chỉ có tác dụng trong phạm vi database tương ứng. Giữ nguyên cùng tên khóa trong hai database khác nhau không còn bảo vệ thao tác sửa lịch cạnh tranh với tạo hold. Giao thức đích đặt hàng rào bán tại Seat: Catalog ghi operation bền vững, yêu cầu Seat chặn nhận hold mới, thực hiện thay đổi sau khi kiểm tra hold/booking, ghi kết quả operation cùng transaction, rồi giải phóng hàng rào. Seat kiểm tra hàng rào trong chính transaction ghi hold. Khi mất response hoặc process dừng giữa chừng, hàng rào không tự hết hạn để mở bán khi kết quả Catalog chưa rõ; việc phục hồi chỉ dựa trên kết quả operation đã commit hoặc đã hủy có chứng cứ.
+
+Chuyển dữ liệu cần maintenance ngắn: đóng nhận ghi, đợi request đang chạy kết thúc, chụp snapshot, khôi phục từng miền, đối chiếu count/hash, áp dụng quyền CONNECT, cấu hình URL từng service rồi kiểm tra giao dịch. Giữ database nguồn ở trạng thái đối chiếu; khi đã mở ghi mới, không chuyển ngược về bản nguồn cũ vì sẽ bỏ lại giao dịch mới. Báo cáo chỉ ghi nhận tách database hoàn thành sau khi các service thực sự dùng database riêng và thử tranh chấp sửa lịch/giữ ghế đạt.
+
+## D.5. Tiêu chí nghiệm thu mở rộng
+
+| Phép thử | Kết quả bắt buộc ghi nhận |
+|---|---|
+| Dừng Redis primary | Bầu primary mới, client tự kết nối lại, không có ghế bán trùng; ghi thời gian gián đoạn. |
+| Dừng một Kafka broker/controller | Quorum và ISR còn đủ, outbox tiếp tục hoặc giữ PENDING đúng quy tắc, consumer không tạo tác động lặp. |
+| Dừng một Nginx hoặc HAProxy | Điểm truy cập vẫn phục vụ qua node còn lại; WebSocket có thể reconnect, booking không bị nhân bản. |
+| Mất một máy | Đo từ phía client ở ngoài máy lỗi; xác nhận quorum, primary, replica ứng dụng và endpoint vẫn truy cập được. |
+| Mất response khi sửa lịch | Hàng rào giữ đúng trạng thái; không dùng quote cũ để tạo hold; có đường phục hồi hữu hạn và audit. |
+| Tách database | Mỗi service báo đúng current_database; truy cập database khác bị từ chối; dữ liệu trước/sau khớp và checkout/hoàn tiền hoạt động. |
+
+Các phép thử cần ghi thời điểm lỗi, thời gian phục hồi, số ACK trước lỗi, ID dữ liệu đối chiếu và lỗi quan sát được. Không dùng số container, việc khởi động thành công hoặc ảnh dashboard thay cho bằng chứng chịu lỗi.
 
 # TÀI LIỆU THAM KHẢO
 

@@ -1,6 +1,11 @@
 const domains = require("../../../../../shared/domains");
 function createDomainRouter(env, db) {
   return domains.router(env, {
+    "sales-operation": async ({ operationId }) => {
+      if (!require("../../../../../shared/sales-barrier").independent()) throw new Error("INDEPENDENT_DATABASES_REQUIRED");
+      const { rows } = await db.query("SELECT status FROM sales_operations WHERE operation_id=$1", [operationId]);
+      return { status: rows[0]?.status || "UNKNOWN" };
+    },
     offer: async ({ showtimeId, seatIds, sellable = true }) => {
       const inventory = require("../../../../../shared/inventory");
       const s = seatIds

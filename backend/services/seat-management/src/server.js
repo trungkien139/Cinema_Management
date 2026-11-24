@@ -18,12 +18,15 @@ async function start() {
   const stopExpiration = startWorker(() => releaseExpiredHolds({
     lockTtlMs: env.lockTtlMs, redisClient: redis.commandClient, realtimePublisher,
   }), 1000);
+  const stopSalesRecovery = require("../../../shared/sales-barrier").independent()
+    ? startWorker(() => require("../../../shared/sales-barrier").recoverSeat(pool), 10000)
+    : () => {};
 
   server.listen(env.port, () => {
     console.log(`seat-management running on ${env.port}`);
   });
 
-  installShutdown({ server, stop: [stopExpiration, () => new Promise(resolve => io.close(resolve))], close: [
+  installShutdown({ server, stop: [stopExpiration, stopSalesRecovery, () => new Promise(resolve => io.close(resolve))], close: [
     () => redis.commandClient.quit(), () => redis.pubClient.quit(),
     () => redis.subClient.quit(), () => pool.end(),
   ] });

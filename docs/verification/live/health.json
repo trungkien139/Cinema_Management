@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-24T02:27:47.251Z",
+  "checkedAt": "2026-11-24T02:51:36.030Z",
   "web": "http://localhost:5174",
   "health": [
     {
@@ -69,7 +69,8 @@
     "movies": 20,
     "users": 1,
     "future_shows": 60,
-    "sync_standbys": 1
+    "sync_standbys": 1,
+    "independentDatabases": 5
   },
   "cluster": {
     "members": [
@@ -82,11 +83,11 @@
         "port": 5432,
         "timeline": 4,
         "receive_lag": 0,
-        "receive_lsn": "0/469A718",
+        "receive_lsn": "0/5D0F728",
         "replay_lag": 0,
-        "replay_lsn": "0/469A718",
+        "replay_lsn": "0/5D0F728",
         "lag": 0,
-        "lsn": "0/469A718"
+        "lsn": "0/5D0F728"
       },
       {
         "name": "pg-b",

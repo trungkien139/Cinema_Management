@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 import argparse
+import shutil
+import os
 from datetime import datetime, timezone
 from docx import Document
 from docx.shared import Pt, Cm, Inches, RGBColor
@@ -16,10 +18,16 @@ ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'BaoCaoTongKet.md'
 parser=argparse.ArgumentParser()
 parser.add_argument('--output',default='BaoCaoTongKet.docx')
+parser.add_argument('--replace-open',action='store_true',help='Explicitly replace the requested open report after making a private backup.')
 args=parser.parse_args()
 OUTPUT=ROOT/args.output
-if (OUTPUT.parent/('.~lock.'+OUTPUT.name+'#')).exists():
-    raise SystemExit('Report is open in an editor; use --output to preserve the open document.')
+if (OUTPUT.parent/('.~lock.'+OUTPUT.name+'#')).exists() and not args.replace_open:
+    raise SystemExit('Report is open in an editor; use --output or explicitly --replace-open with the owner request.')
+if OUTPUT.exists() and args.replace_open:
+    backup=ROOT/'database/backups'/('report-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
+    backup.mkdir(parents=True,mode=0o700)
+    shutil.copy2(OUTPUT,backup/OUTPUT.name)
+    os.chmod(backup/OUTPUT.name,0o600)
 FONT='Times New Roman'
 DARK='17324D'
 doc=Document()
@@ -108,7 +116,7 @@ def add_table(lines):
                 for run in p.runs:run.font.color.rgb=RGBColor(255,255,255)
     paragraph()
 
-WIDE={'03-architecture','07-create','08-payment','09-refund','13-events','16-erd','18-erd-catalog','19-erd-booking','20-erd-seat-payment-notification'}
+WIDE={'03-architecture','07-create','08-payment','09-refund','13-events','16-erd','18-erd-catalog','19-erd-booking','20-erd-seat-payment-notification','21-multihost-target'}
 images=[]
 def add_image(alt,ref):
     path=ROOT/ref
@@ -179,5 +187,7 @@ for rf in doc.styles.element.iter(qn('w:rFonts')):
         if key.endswith('Theme'):del rf.attrib[key]
     for key in ('ascii','hAnsi','eastAsia','cs'):rf.set(qn('w:'+key),FONT)
 for language in doc.styles.element.iter(qn('w:lang')):language.set(qn('w:val'),'vi-VN')
-doc.save(OUTPUT)
+temporary=OUTPUT.with_name('.'+OUTPUT.name+'.tmp')
+doc.save(temporary)
+os.replace(temporary,OUTPUT)
 print(f'{OUTPUT.name}: {len(doc.paragraphs)} paragraphs; {len(doc.tables)} tables; {len(images)} images; Times New Roman 14 pt')

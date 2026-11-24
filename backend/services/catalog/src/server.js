@@ -39,8 +39,12 @@ async function start() {
   const server = app.listen(env.port, () => {
     console.log(`catalog service running on ${env.port}`);
   });
+  const stopSalesRecovery = require("../../../shared/sales-barrier").independent()
+    ? require("../../../shared/outbox").startWorker(() => require("../../../shared/sales-barrier").recoverCatalog(getPool()), 10000)
+    : () => {};
   installShutdown({
     server,
+    stop: [stopSalesRecovery],
     close: [() => env.catalogCache.close(), () => getPool().end()],
   });
 }
