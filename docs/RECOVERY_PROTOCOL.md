@@ -53,3 +53,11 @@ HTTP truyền X-Correlation-Id; Kafka có header x-correlation-id và envelope b
 Outbox/SMTP claim trong transaction ngắn rồi gọi mạng ngoài transaction. Lease 120 giây, timeout mạng phải ngắn hơn lease. Worker trong một process không chạy chồng; nhiều process phối hợp qua claim/lease và conditional update. Không có distributed transaction xuyên các HTTP call.
 
 /live chỉ thể hiện process sống. /ready kiểm tra DB; Seat còn đòi Redis. Kafka không loại Booking khỏi khả năng phục vụ an toàn; cần xem backlog và lỗi consumer. /metrics xuất định dạng Prometheus. Snapshot và báo cáo có thể cập nhật sau, trạng thái bán ghế phải qua nguồn có thẩm quyền.
+
+## Ownership và biên điều phối sau giai đoạn 5
+
+Khi DATA_OWNERSHIP=true, recovery chỉ chọn candidate ở Booking, lấy trạng thái từ Payment owner API và giữ cờ payment_sync_pending cho đơn cần hội tụ. PAYING còn mới không được coi là tiền thất bại chỉ vì chưa có kết quả cuối. Hết hạn được kiểm tra lại dưới booking lock; Payment đang PROCESSING/PAID/REFUND_PENDING/REVIEW ngăn nhánh giải phóng tiền/ghế không phù hợp. Xác minh refund lưu bằng chứng tại Payment rồi Booking tiếp tục hủy, retry theo tham chiếu cũ.
+
+Quote gồm fingerprint cấu hình và expiry; Seat kiểm tra lại trong cùng transaction giữ khóa sales và ghi hold. Khóa này phụ thuộc cùng cluster PostgreSQL, chưa phải fencing liên cluster. Event Catalog dùng feed HTTP bền vững có sequence, khác topic Kafka booking. Projection và watermark commit cùng nhau; replay xây bản thay thế trước khi publish atomic. Giới hạn 20.000 event/lượt trả lỗi giữ báo cáo cũ, cần batch khi mở rộng. API report có syncedAt; không cam kết snapshot xuyên miền đúng một thời điểm.
+
+PROCESSING quá 30 giây mà không có requested_outcome hoặc provider_payload để quyết định không được polling vô hạn. Payment chuyển REVIEW có guard phiên bản processing_started_at; guard dùng timestamp TEXT giữ microsecond PostgreSQL, không dùng JavaScript Date đã làm tròn làm điều kiện CAS. Recovery chuyển đơn PAYING/UNPAID sang PAYMENT_REVIEW và job REVIEW trong transaction, kiểm tra lease owner. Không giả đánh dấu PAID khi chưa xác nhận tiền. Đã kiểm chứng riêng ở regression và profile owner role.

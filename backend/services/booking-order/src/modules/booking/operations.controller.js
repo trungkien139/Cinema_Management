@@ -12,7 +12,9 @@ function createOperationsRouter() {
         transaction(pool, async (db) => {
           const b = (
             await db.query(
-              `SELECT b.*, s.starts_at, s.ends_at FROM bookings b LEFT JOIN showtimes s ON s.showtime_id=b.showtime_id
+              require("../../../../../shared/domains").enabled()
+                ? `SELECT b.*,show_starts_at AS starts_at,show_ends_at AS ends_at FROM bookings b WHERE b.booking_id::text=$1 FOR UPDATE OF b`
+                : `SELECT b.*, s.starts_at, s.ends_at FROM bookings b LEFT JOIN showtimes s ON s.showtime_id=b.showtime_id
           WHERE b.booking_id::text=$1 FOR UPDATE OF b`,
               [bookingId],
             )
@@ -65,8 +67,24 @@ function createOperationsRouter() {
     if (!valid(from) || !valid(to) || (from && to && from > to))
       return res.status(400).json({ error: "INVALID_REPORT_RANGE" });
     try {
+      const ownership = require("../../../../../shared/domains").enabled();
       const { rows } = await pool.query(
-        `SELECT s.showtime_id AS "showtimeId",m.movie_id AS "movieId",m.title AS "movieTitle",
+        ownership
+          ? `
+        SELECT rs.showtime_id AS "showtimeId",rs.payload->>'movieId' AS "movieId",rs.payload->>'movieTitle' AS "movieTitle",
+        rs.payload->>'roomId' AS "roomId",rs.payload->>'roomName' AS "roomName",rs.payload->>'cinemaName' AS "cinemaName",
+        (rs.payload->>'startsAt')::timestamptz AS "startsAt",(rs.payload->>'capacity')::int AS capacity,
+        COUNT(b.booking_id)::int AS bookings,
+        COALESCE(SUM(cardinality(b.seat_ids)) FILTER(WHERE b.booking_status='BOOKED' AND b.payment_status='PAID'),0)::int AS "soldSeats",
+        COALESCE(SUM(b.total_amount) FILTER(WHERE b.booking_status='BOOKED' AND b.payment_status='PAID'),0)::float AS revenue,
+        COALESCE(SUM(b.total_amount) FILTER(WHERE b.payment_status='REFUNDED'),0)::float AS refunded
+        FROM reporting_sessions rs LEFT JOIN bookings b ON b.showtime_id=rs.showtime_id
+        WHERE NOT rs.deleted
+          AND ($1::text IS NULL OR (rs.payload->>'startsAt')::timestamptz>=($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
+          AND ($2::text IS NULL OR (rs.payload->>'startsAt')::timestamptz<(($2::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
+          AND ($3::text IS NULL OR rs.payload->>'movieId'=$3) AND ($4::text IS NULL OR rs.payload->>'roomId'=$4)
+        GROUP BY rs.showtime_id ORDER BY "startsAt" DESC,rs.showtime_id`
+          : `SELECT s.showtime_id AS "showtimeId",m.movie_id AS "movieId",m.title AS "movieTitle",
         r.room_id AS "roomId",r.name AS "roomName",r.cinema_name AS "cinemaName",s.starts_at AS "startsAt",
         (SELECT COUNT(*)::int FROM room_seats WHERE room_id=r.room_id) AS capacity,
         COUNT(b.booking_id)::int AS bookings,
@@ -78,10 +96,22 @@ function createOperationsRouter() {
         WHERE ($1::text IS NULL OR s.starts_at>=($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
           AND ($2::text IS NULL OR s.starts_at<(($2::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
           AND ($3::text IS NULL OR s.movie_id=$3) AND ($4::text IS NULL OR s.room_id=$4)
-        GROUP BY s.showtime_id,m.movie_id,r.room_id ORDER BY s.starts_at DESC`,
+        GROUP BY s.showtime_id,m.movie_id,r.room_id ORDER BY s.starts_at DESC,s.showtime_id`,
         [from || null, to || null, movieId || null, roomId || null],
       );
       res.json({
+        ...(ownership
+          ? {
+              projection: {
+                source: "catalog.sessions",
+                ...((
+                  await pool.query(
+                    "SELECT last_version::text AS watermark,synced_at AS \"syncedAt\" FROM projection_offsets WHERE name='catalog.sessions'",
+                  )
+                ).rows[0] || { watermark: "0", syncedAt: null }),
+              },
+            }
+          : {}),
         items: rows.slice(0, 500),
         truncated: rows.length > 500,
         totals: rows.reduce(

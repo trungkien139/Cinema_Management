@@ -7,10 +7,21 @@ const { createPaymentRouter } = require("./modules/payment/payment.controller");
 const { installShutdown } = require("../../../shared/lifecycle");
 
 const app = express();
-  app.use(identity("payment"));
-  require("../../../shared/observability").mount(app,"payment",{db:pool,env});
+app.use(identity("payment"));
+require("../../../shared/observability").mount(app, "payment", {
+  db: pool,
+  env,
+});
 app.use(cors());
 app.use(express.json());
+if (require("../../../shared/domains").enabled())
+  app.use(
+    "/api/payments/internal/domain",
+    require("./modules/payment/domain.controller").createDomainRouter(
+      env,
+      require("./config/db").pool,
+    ),
+  );
 
 app.use("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/payments", createPaymentRouter(env));

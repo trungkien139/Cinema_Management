@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-11-23T20:11:02.213Z",
+  "tests": [
+    {
+      "name": "all twenty cross-domain role pairs deny SELECT and DELETE",
+      "passed": true,
+      "deniedOperations": 40,
+      "durationMs": 230
+    },
+    {
+      "name": "create, replay, pay, refund, cancel keep API contracts under restricted roles",
+      "passed": true,
+      "bookingId": "b6e573bf-035d-7bc7-6bd1-99993167920a",
+      "bookingStatus": "CANCELLED",
+      "paymentStatus": "REFUNDED",
+      "snapshotSaved": true,
+      "durationMs": 95
+    }
+  ],
+  "scope": "Five runtime roles on one PostgreSQL; real HTTP workflows; mock payment only.",
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n400 !== 409\n\n    at /Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:31:142\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async test (/Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:8:91)\n    at async /Users/trungkien/Cinema_Management/backend/test/distributed/ownership.js:30:2",
+  "finishedAt": "2026-11-23T20:11:02.933Z"
+}

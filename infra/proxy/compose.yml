@@ -11,7 +11,7 @@ services:
     extends: { file: ../../backend/test/compose.phase1.yml, service: catalog }
   payment:
     extends: { file: ../../backend/test/compose.phase1.yml, service: payment }
-    environment: { BOOKING_SERVICE_BASE_URL: 'http://proxy:8080' }
+    environment: { BOOKING_SERVICE_BASE_URL: 'http://proxy:8080', FRONTEND_URL: 'http://localhost:24800' }
   notification:
     extends: { file: ../../backend/test/compose.phase1.yml, service: notification }
   booking-order:

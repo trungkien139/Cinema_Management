@@ -1,17 +1,17 @@
 # Đánh giá và bàn giao hệ thống Cinema_Management
 
-> Cập nhật: **24/11/2026**. Tài liệu kế thừa cho contributor; phản ánh working tree hiện tại, chưa commit. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
+> Cập nhật: **24/11/2026**. Tài liệu kế thừa cho contributor; bản tổng hợp hiện hành trên nhánh `feature/distributed-hardening`. Các mục nhật ký bên dưới là snapshot tại thời điểm nghiệm thu; kết luận hiện tại ưu tiên mục 1–3 và checkpoint mới nhất. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
 
 ## 1. Quyết định phạm vi và kiến trúc
 
 | Quyết định         | Nội dung đã chốt                                                                                                                                                                                                                                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | D1 — Một web        | Chủ dự án xác nhận chỉ dùng `frontend/web` cho khách hàng và quản trị. Không tạo app, frontend POS hay POS API riêng. Auth `:4007` và POS `:4002` cũ đã được bỏ.                                                                                                                                                    |
-| D2 — Dữ liệu       | PostgreSQL là nguồn sự thật cho tài khoản, Catalog, ghế, booking, payment, outbox và notification. Các service hiện **dùng chung schema PostgreSQL**, không phải mỗi service có DB riêng. Shared inventory và recovery còn đọc liên bảng; tách DB sau này cần thiết kế lại hợp đồng, không chỉ đổi URL. |
+| D2 — Dữ liệu       | PostgreSQL là nguồn sự thật cho tài khoản, Catalog, ghế, booking, payment, outbox và notification. Cấu hình mặc định vẫn dùng schema public để giữ dữ liệu hiện có. Profile `infra/ownership/` đã kiểm chứng **5 schema + 5 role riêng**, thay truy cập chéo bằng owner API và projection; vẫn cùng PostgreSQL vật lý. Chưa chuyển database của chủ dự án sang profile này. |
 | D3 — Phân quyền    | Auth chuẩn thuộc Booking `:4003`, JWT có `sub/role/ver`. Middleware đối chiếu user/role/token version trong DB. API ghi ghế chỉ nhận xác thực dịch vụ nội bộ; trình duyệt thao tác qua Booking API có JWT.                                                                                                                |
 | D4 — Nhất quán     | Xác nhận nhóm ghế atomic trong Seat. Booking commit trạng thái và outbox cùng transaction. Giao dịch xuyên dịch vụ dùng idempotency, khóa nghiệp vụ và recovery; không tuyên bố có distributed transaction xuyên nhiều DB.                                                                                                |
 | D5 — Thông báo     | Outbox/Kafka/notification có khả năng gửi lại. Consumer deduplicate `event_id`. SMTP có thể gửi lặp nếu server đã nhận nhưng client mất ACK; không cam kết exactly-once email.                                                                                                                                                |
-| D6 — Ngoài phạm vi | Offline sync, replica/HA, app/POS riêng và AI không nằm trong đợt triển khai này. Offline/HA/AI giữ làm backlog có tiêu chí xác nhận riêng; app/POS riêng không phải hướng phát triển hiện tại.                                                                                                                         |
+| D6 — Ngoài phạm vi | Đã bổ sung replica ứng dụng và profile PostgreSQL/Patroni HA có nghiệm thu container trên một host. Offline, AI, app/POS riêng không triển khai; HA toàn host/đa vùng, Redis/Kafka HA và merchant thật còn backlog.                                                                                                                         |
 
 ## 2. Trạng thái các giai đoạn
 
@@ -22,6 +22,18 @@
 | 3 — Một web quản lý nghiệp vụ | **Hoàn thành trong phạm vi D1/D6** | Phòng/sơ đồ ghế; tạo sửa suất và chống trùng phòng; check-in một lần; báo cáo có bộ lọc; cache Catalog có invalidation. |
 
 **Hoàn thành ở đây là hoàn thành phạm vi mã nguồn và các kiểm thử liệt kê bên dưới.** Chưa đồng nghĩa đã kiểm thử merchant VNPay, email khách thật, tải sản xuất hoặc HA.
+
+### 2.1. Lộ trình củng cố hệ thống phân tán — checkpoint hiện hành
+
+| Giai đoạn | Trạng thái trong phạm vi kiểm chứng | Bằng chứng |
+|---|---|---|
+| 1. Cô lập service | Hoàn thành | phase1: 1.785/1.785 request Catalog/Seat khi Payment lỗi |
+| 2. Nhiều replica | Hoàn thành | phase2: 20 client, 1 thắng/19 cạnh tranh, cả hai Booking và Seat |
+| 3. Quan sát/phục hồi | Hoàn thành các kiểm thử đã ghi nhận | phase3: correlation toàn chuỗi, event lặp/cũ, lease, readiness, metrics |
+| 4. PostgreSQL failover | Hoàn thành profile thử một host | phase4: async/sync, ghi liên tục, ACK journal, strict standby loss, API reconnect |
+| 5. Schema/role ownership | Hoàn thành profile fixture | phase5: 40 thao tác chéo bị từ chối, 10 nhóm test HTTP, rollback, projection/replay |
+
+**44/44 backend, 9/9 browser, 2/2 frontend unit; lint/build đạt.** Profile thử không tự chuyển DB hoặc restart stack đang dùng của chủ dự án. Những giới hạn production ở mục 8 vẫn có hiệu lực. Báo cáo theo mẫu: `BaoCaoTongKet.md` và bản Word cùng tên.
 
 ## 3. Hệ thống hiện đã làm được gì?
 
@@ -40,7 +52,7 @@
 | Thông báo    | Outbox persistent; Kafka consumer deduplicate; history trong DB; SMTP adapter, retry/backoff/DEAD; admin gửi lại và xem lỗi.                                                                                      | SMTP thiếu cấu hình giữ PENDING/DEAD với lỗi, không giả ghi SENT. Email reset mật khẩu là luồng riêng, chưa có outbox.                                                            |
 | Phục hồi     | Worker retry giao dịch treo, bảo toàn requested outcome, xử lý mất response sau Seat/Booking/refund commit; review và xác minh refund có chứng từ/audit.                                                   | Trạng thái VNPay không xác định cần đối soát nhà cung cấp; không tự gửi lại refund mù. Có thể cần admin xử lý REVIEW.                                                      |
 | Cache          | Redis TTL 30 giây; khóa cache chứa revision PostgreSQL. Trigger cập nhật revision khi Catalog/phòng/ghế đổi; Redis lỗi thì query DB.                                                                       | Mỗi cache lookup vẫn đọc revision nhỏ từ DB; cache giảm full-list queries, không loại mọi truy vấn DB. Quyết định bán ghế vẫn kiểm tra DB.                                     |
-| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Một PostgreSQL/Redis/Kafka broker; Compose giai đoạn 1 đã tách 5 container service và migration job, chưa HA. Supervisor nhiều process chỉ còn ở chế độ local. Health endpoint chưa phải readiness sâu/metrics/tracing đầy đủ.                                   |
+| Vận hành     | Migration trước dev, Dockerfile, Compose, script Windows, test stack cách ly, workflow CI.                                                                                                                         | Mặc định: 5 container service độc lập và migration job. Profile proxy có 2 Booking/2 Seat, /live /ready /metrics và correlation HTTP/Kafka; HA database và ownership có profile fixture riêng. Redis/Kafka/proxy vẫn đơn lẻ, chưa có dashboard/cảnh báo tập trung.                                   |
 
 ## 4. Kiến trúc và hợp đồng contributor phải giữ
 
@@ -210,7 +222,7 @@ Lệnh `down -v` ở đây **chỉ dành cho project test `cinema-roadmap-smoke`
 | NX5 — Cache              | Catalog cache TTL+DB revision+trigger invalidation, fallback DB. Test 10 lần đọc cùng revision: 1 full-list load, 9 hit; sau mutation phải đọc lại. | Chưa có số đo hiệu năng sản xuất; vẫn đọc revision mỗi request.                                                  |
 | NX6 — Auth               | Một implementation; một JWT contract; kiểm tra active/version; refresh transaction; cùng API client.                                                    | MFA, rate limiting và thu hồi access token theo thiết bị còn backlog.                                                   |
 | NX7 — Nhất quán        | Atomic nhóm ghế, atomic outbox, persistent payment, callback, recovery và review; test các ranh giới mất response chính.                             | Không cam kết mọi lỗi mạng/merchant đều tự phục hồi; có trường hợp phải đối soát thủ công.               |
-| NX8 — Replication/HA     | Chưa làm; chủ động giữ ngoài phạm vi hiện tại.                                                                                                    | Replica, failover, backup/restore drill, Redis/Kafka HA.                                                                     |
+| NX8 — Replication/HA     | Đã có 2 Booking/2 Seat và profile 2 PostgreSQL/Patroni + 3 etcd, failover có ACK journal.                                                                                                    | Lỗi toàn host/partition, fencing phần cứng, backup/PITR drill production, Redis/Kafka/proxy HA.                                                                     |
 | NX9 — Bảng nghiệp vụ  | Đã có booking/hold/seat/payment/outbox/notification/recovery/check-in audit.                                                                             | Chưa có partial refund và sổ kế toán chi tiết. Refund full hiện nằm trong payment/booking, không mất khi restart. |
 
 ## 8. Backlog cho contributor tiếp theo
@@ -221,9 +233,9 @@ Lệnh `down -v` ở đây **chỉ dành cho project test `cinema-roadmap-smoke`
 2. Cấu hình SMTP môi trường thật và quy tắc lưu dữ liệu khách; thêm outbox cho reset mật khẩu nếu cần đảm bảo gửi lại. Theo dõi DEAD/REVIEW, không chạy retry vô hạn.
 3. Rate limit auth/reset/hold, giới hạn payload và validation thống nhất; cấu hình CORS/secret production; thu hồi session theo thiết bị/logout ngay nếu có yêu cầu.
 4. Hoàn thiện UI thao tác khó dùng: camera quét QR, thông báo lỗi tiếng Việt, phân trang/xuất báo cáo, quản lý metadata phim, vai trò nhân viên, chỉnh layout có version thay vì sửa lịch sử.
-5. Test tải và nhiều replica service, thử restart process ở nhiều thời điểm; thêm trace/correlation ID, metrics, readiness, dashboard/cảnh báo.
+5. Đã kiểm chứng nhiều replica, restart, correlation, metrics và readiness. Còn tải dài hạn, tail latency, dashboard/cảnh báo, partition và lỗi toàn host; không suy từ workload nhỏ ra khả năng production.
 6. Migration có version/ledger và script import dữ liệu MongoDB nếu còn nhu cầu; kiểm chứng backup/restore trên dữ liệu thật đã được sao lưu.
-7. Offline/HA chỉ mở lại khi có yêu cầu cụ thể, chính sách tránh bán trùng khi mất kết nối và ngân sách vận hành. AI là hướng tùy chọn; không ưu tiên trước lỗi nghiệp vụ và phục hồi.
+7. Profile HA database đã nghiệm thu trên một host. Tiếp theo là phân bố failure domain, DCS/network partition, Redis/Kafka/proxy HA và backup/PITR. Offline cần chính sách tránh bán trùng riêng; AI vẫn ngoài phạm vi.
 
 ### Quy tắc cập nhật tài liệu
 
@@ -423,3 +435,38 @@ Chủ dự án đã cho phép tiếp tục tất cả giai đoạn, không chờ
 | Regression backend | 39/39 trước → 40/40 sau; bổ sung kiểm thử mất ACK INSERT | Đạt |
 
 Bằng chứng: `docs/verification/phase4/result.json`, `repeat3/result.json`, `application.json`, journal ACK host. Giữ `repeat2/result.json`: timeout promote vì DCS chưa ghi synchronous standby dù PostgreSQL đã báo sync. Harness đã sửa chờ `/sync`; đây là precondition cần kiểm tra khi đổi chế độ. `application-startup-attempt.json` là lần chạy trước readiness, không phải kết quả nghiệm thu. Mỗi lượt là tập ghi hữu hạn 30 ID, chưa benchmark ghi liên tục dài hạn. Một host, chưa kiểm thử lỗi cả máy, partition/quorum loss; proxy/Redis/Kafka còn đơn lẻ. Cách chạy/giới hạn: `infra/postgres-ha/README.md`. Giai đoạn 5 tiếp tục tách schema/role và hợp đồng owner.
+
+
+## Giai đoạn 5 — Quyền sở hữu dữ liệu theo miền — 24/11/2026
+
+Thiết kế trước chuyển đổi: [docs/DATA_OWNERSHIP.md](docs/DATA_OWNERSHIP.md). Đã bổ sung 5 schema/role DML, job di chuyển từng miền có journal và rollback FK; không dùng view hoặc grant bảng chéo để che coupling. Cấu hình cũ tiếp tục phục vụ schema public. Profile mới ở [infra/ownership/README.md](infra/ownership/README.md), DB `cinema_owned` riêng.
+
+Các truy cập chéo được thay bằng Catalog offer/feed, Booking introspection/context/sales guard, Seat sales guard, Payment state/review/verified-refund, Notification list/retry. Booking lưu snapshot phim/phòng/thời gian/giá. Quote có fingerprint cấu hình và expiry; Seat kiểm tra lại trong transaction giữ khóa sales cùng transaction ghi hold, không dùng session khóa tách rời. Catalog khóa cùng key khi sửa; guard kiểm tra cả hold trước khi Booking row xuất hiện. Seat chờ khóa bằng try-lock/rollback để không chiếm hết query pool. Đây vẫn là điều phối trên cùng PostgreSQL, chưa dùng được nguyên trạng khi tách cluster.
+
+Báo cáo dùng reporting_sessions và projection_offsets; Catalog feed có version/sequence bền vững, pull HTTP mỗi 5 giây. Event trùng/cũ bị bỏ qua. Replay xây dữ liệu thay thế trước và publish atomic; không xóa báo cáo cũ khi tải feed lỗi. Giới hạn replay 20.000 event/lượt được báo rõ. Có watermark/syncedAt trong API, chưa có dashboard lag.
+
+| Tiêu chí | Kết quả | Đánh giá |
+|---|---|---|
+| DB từ chối truy cập chéo | 20 cặp role/miền × SELECT/DELETE = 40 lỗi quyền 42501 | Đạt |
+| Đặt/thanh toán/hủy/hoàn tiền | API giữ contract, BOOKED/PAID rồi CANCELLED/REFUNDED; snapshot được lưu | Đạt với mock |
+| Quote / hold / sửa lịch | Chặn quote cũ/hết hạn, đổi layout đổi version, chặn sửa khi hold chưa có Booking row | Đạt |
+| 20 client trên role mới | 1 HTTP 201 / 19 HTTP 409, cả 2 Booking và 2 Seat | Đạt |
+| Kiểm vé | Một ACCEPTED, lần quét lại bị từ chối | Đạt |
+| Recovery nhiều worker | Hai worker có tổng claimed=1, Payment PAID và Booking BOOKED qua owner API | Đạt |
+| Projection/replay | Event lặp/cũ không đổi báo cáo; replay khớp nguồn, watermark 4925 trong lần acceptance | Đạt |
+| Thu hồi phiên | Catalog từ chối token version cũ ngay, HTTP 401 | Đạt |
+| Migration/rollback | DB scratch có dữ liệu ở cả 5 miền, số dòng và FK khôi phục khớp | Đạt |
+| Regression | 40/40 → 44/44 backend; browser 9/9; frontend unit 2/2; lint/build đạt | Đạt |
+| Web qua proxy | Sửa MIME JavaScript, FRONTEND_URL cùng origin; browser thanh toán thật qua UI ra vé BOOKED/PAID, không page error | Đạt |
+
+Bằng chứng `docs/verification/phase5/` giữ cả lần harness sai route/status và lần phát hiện report order không ổn định khi replay; report đã có tie-break showtimeId. Không xóa dữ liệu để test đạt. Giới hạn: cùng host/cluster, shared internal secret, chưa mTLS; merchant/SMTP thật và triển khai trên dữ liệu chủ dự án chưa nghiệm thu. Replica/HA và ownership có thể cấu hình bằng URL nhưng chưa có bài nghiệm thu kết hợp cả hai profile cùng lúc.
+
+### Bổ sung kiểm chứng cuối sau checkpoint
+
+- Phase2/final chạy lại đủ cả hai replica trong workload, bổ sung kill Booking khi INSERT bị chặn trước quan sát commit; replay vẫn một booking/một hold. Kết quả so sánh cũ có header chỉ thấy một instance không dùng kết luận scale. Số liệu mới ở `docs/verification/phase2/final/result.json`.
+- Phase4/continuous1 và continuous2 có writer xuyên lỗi: async 56/56 ACK còn mỗi lượt, RTO ACK đầu 18.994/18.452 ms; sync 55/55 ACK còn mỗi lượt, RTO ACK đầu21.815/23.150 ms. RTO bảo thủ19.907–23.173 ms đều trong mục tiêu30s. Có đếm lỗi ghi trong outage; async không được kết luận RPO=0. Giữ raw journal, kết quả cũ và lượt DCS chuyển tiếp thất bại.
+- Admin report hiển thị syncedAt của lịch chiếu; bỏ heading bị lặp sai trong select phòng. Browser9/9 được chạy lại sau thay đổi giao diện. Ảnh admin trong báo cáo đợi tải dữ liệu hoàn tất; checkout qua proxy đã click xác nhận tới BOOKED/PAID, không page error.
+
+### Chặn vòng polling không có cơ sở quyết định
+
+Kiểm thử cuối bổ sung tình huống PROCESSING đã cũ nhưng thiếu cả requested_outcome/provider_payload. Payment chuyển REVIEW, Booking PAYMENT_REVIEW/UNPAID và recovery job REVIEW; không phát lại tiền, không polling vô hạn. So sánh phiên bản timestamp giữ microsecond qua TEXT, tránh guard không bao giờ match khi JavaScript Date cắt microsecond. Regression cuối **44/44**; lượt test phát hiện guard sai được giữ ở `phase5/review-before-timestamp-fix.log`, không phải evidence nghiệm thu. Profile ownership chạy lại tại `phase5/final-after-review/`.
