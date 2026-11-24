@@ -1,7 +1,9 @@
-# Profile đa máy — đang thiết kế
+# Profile đa máy Mac/Windows qua LAN — đang thiết kế
 
-Kế hoạch: [docs/MULTIHOST_PLAN.md](../../docs/MULTIHOST_PLAN.md).
+Kế hoạch: [MULTIHOST_PLAN.md](../../docs/MULTIHOST_PLAN.md).
 
-`inventory.example.json` là dữ liệu thiết kế, chứa IP/hostname giả định và các trường REQUIRED. Chưa có bộ deploy/template executable trong thư mục này; không dùng inventory này để chạy lên stack đang phục vụ.
+Ba máy vật lý: Mac A, Windows B, Windows C; dùng Docker Desktop và publish cổng qua IP LAN từng máy. Không tạo VM Linux riêng bằng UTM/VirtualBox/Hyper-V Manager. Docker Desktop vẫn có lớp Linux ảo hóa nội bộ; phương án không phải zero-virtualization.
 
-Khi triển khai, tạo `inventory.json` thật và file secrets ngoài Git sau khi có ba máy Linux/failure domain độc lập. Profile local `infra/live` tiếp tục được giữ nguyên cho tới khi rehearsal và cutover đạt.
+`inventory.example.json` là thiết kế với IP ví dụ, chưa phải máy đã được cấu hình. Chưa có bộ deploy/template executable đầy đủ. PostgreSQL đích dự kiến dùng cùng platform linux/amd64 trên cả ba host; Mac ARM cần emulation và rehearsal. Hai edge đặt tại B/C, chưa có VIP/URL tự chuyển.
+
+Khi có IP thật tạo `inventory.json` và secrets riêng ngoài Git. Dùng project `cinema-lan-a/b/c` để phân biệt với `cinema-live` đang phục vụ; profile local và dữ liệu nguồn được giữ cho tới khi rehearsal/cutover đạt.

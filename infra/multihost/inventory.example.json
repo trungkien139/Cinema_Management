@@ -1,37 +1,130 @@
 {
   "status": "design-only-not-deployed",
-  "environment": "cinema-lan",
+  "environment": "cinema-mac-windows-lan",
   "network": {
-    "mode": "three-linux-hosts-same-layer2-lan",
+    "mode": "docker-desktop-bridge-with-physical-lan-published-ports",
     "subnet_example": "192.168.50.0/24",
-    "vip_example": "192.168.50.10",
     "frontend_hostname_example": "cinema.test",
-    "frontend_scheme": "https",
-    "frontend_port": 443,
+    "frontend_scheme": "http",
+    "frontend_port": 5174,
+    "edge_nodes": [
+      "cinema-b",
+      "cinema-c"
+    ],
+    "frontend_automatic_failover_configured": false,
+    "stable_endpoint_solution": "REQUIRED_FOR_LAN_2_NOT_KEEPALIVED_ON_DESKTOP",
     "postgres_proxy_port": 6432,
-    "internal_api_proxy_port": 8081,
-    "addresses_are_examples": true
+    "internal_api_proxy_port": 18082,
+    "addresses_are_examples": true,
+    "use_host_network_mode": false,
+    "use_keepalived": false,
+    "port_map": {
+      "web_http": {
+        "host": 5174,
+        "container": 8080
+      },
+      "nginx": {
+        "host": 18081,
+        "container": 8080
+      },
+      "internal_api_proxy": {
+        "host": 18082,
+        "container": 8081
+      },
+      "postgres_proxy": {
+        "host": 6432,
+        "container": 6432
+      },
+      "postgres": {
+        "host": 25432,
+        "container": 5432
+      },
+      "patroni": {
+        "host": 18080,
+        "container": 8008
+      },
+      "etcd_client": {
+        "host": 2379,
+        "container": 2379
+      },
+      "etcd_peer": {
+        "host": 2380,
+        "container": 2380
+      },
+      "redis": {
+        "host": 16379,
+        "container": 6379
+      },
+      "sentinel": {
+        "host": 26379,
+        "container": 26379
+      },
+      "kafka_broker": {
+        "host": 29092,
+        "container": 29092
+      },
+      "kafka_controller": {
+        "host": 29093,
+        "container": 9093
+      },
+      "seat": {
+        "host": 14001,
+        "container": 4001
+      },
+      "booking": {
+        "host": 14003,
+        "container": 4003
+      },
+      "payment": {
+        "host": 14004,
+        "container": 4004
+      },
+      "notification": {
+        "host": 14005,
+        "container": 4005
+      },
+      "catalog": {
+        "host": 14006,
+        "container": 4006
+      }
+    }
   },
   "nodes": [
     {
       "name": "cinema-a",
       "ip_example": "192.168.50.11",
-      "ssh_alias": "REQUIRED_CINEMA_A",
-      "interface": "REQUIRED_LAN_INTERFACE_A",
+      "interface": "REQUIRED_PHYSICAL_LAN_INTERFACE_OR_WINDOWS_ALIAS",
       "failure_domain": "physical-host-a",
       "postgres_member": "pg-a",
       "etcd_member": "etcd-a",
       "kafka_node_id": 1,
       "redis_member": "redis-a",
       "sentinel_member": "sentinel-a",
-      "edge": true,
-      "applications": ["catalog", "booking", "seat", "payment"]
+      "edge": false,
+      "applications": [
+        "catalog",
+        "notification"
+      ],
+      "physical_host_os": "macOS",
+      "runtime": "Docker Desktop Linux containers",
+      "native_platform": "linux/arm64",
+      "native_architecture_verified": true,
+      "postgres_platform": "linux/amd64",
+      "postgres_execution": "amd64 emulation requires rehearsal",
+      "execution": "local macOS Terminal",
+      "ssh_alias_optional": null,
+      "compose_project": "cinema-lan-a",
+      "observed_physical_hardware": {
+        "memory_gib": 16,
+        "logical_cpus": 10,
+        "architecture": "arm64",
+        "checked_date": "2026-11-24"
+      }
     },
     {
       "name": "cinema-b",
       "ip_example": "192.168.50.12",
-      "ssh_alias": "REQUIRED_CINEMA_B",
-      "interface": "REQUIRED_LAN_INTERFACE_B",
+      "interface": "REQUIRED_PHYSICAL_LAN_INTERFACE_OR_WINDOWS_ALIAS",
       "failure_domain": "physical-host-b",
       "postgres_member": "pg-b",
       "etcd_member": "etcd-b",
@@ -39,31 +132,69 @@
       "redis_member": "redis-b",
       "sentinel_member": "sentinel-b",
       "edge": true,
-      "applications": ["booking", "seat", "notification"]
+      "applications": [
+        "catalog",
+        "booking",
+        "seat",
+        "payment"
+      ],
+      "physical_host_os": "Windows",
+      "runtime": "Docker Desktop Linux containers",
+      "native_platform": "linux/amd64",
+      "native_architecture_verified": false,
+      "postgres_platform": "linux/amd64",
+      "postgres_execution": "native if Windows host is Intel/AMD",
+      "execution": "local Windows PowerShell",
+      "ssh_alias_optional": null,
+      "compose_project": "cinema-lan-b"
     },
     {
       "name": "cinema-c",
       "ip_example": "192.168.50.13",
-      "ssh_alias": "REQUIRED_CINEMA_C",
-      "interface": "REQUIRED_LAN_INTERFACE_C",
+      "interface": "REQUIRED_PHYSICAL_LAN_INTERFACE_OR_WINDOWS_ALIAS",
       "failure_domain": "physical-host-c",
       "postgres_member": "pg-c",
       "etcd_member": "etcd-c",
       "kafka_node_id": 3,
       "redis_member": "redis-c",
       "sentinel_member": "sentinel-c",
-      "edge": false,
-      "applications": ["catalog", "payment", "notification"]
+      "edge": true,
+      "applications": [
+        "booking",
+        "seat",
+        "payment",
+        "notification"
+      ],
+      "physical_host_os": "Windows",
+      "runtime": "Docker Desktop Linux containers",
+      "native_platform": "linux/amd64",
+      "native_architecture_verified": false,
+      "postgres_platform": "linux/amd64",
+      "postgres_execution": "native if Windows host is Intel/AMD",
+      "execution": "local Windows PowerShell",
+      "ssh_alias_optional": null,
+      "compose_project": "cinema-lan-c"
     }
   ],
   "postgres": {
     "data_nodes": 3,
-    "databases": ["cinema_catalog", "cinema_seat", "cinema_booking", "cinema_payment", "cinema_notification"],
+    "databases": [
+      "cinema_catalog",
+      "cinema_seat",
+      "cinema_booking",
+      "cinema_payment",
+      "cinema_notification"
+    ],
     "synchronous_mode": true,
     "synchronous_mode_strict": true,
     "synchronous_node_count": 1,
     "synchronous_commit": "on",
-    "fencing": "REQUIRED_VERIFIED_WATCHDOG_OR_EXTERNAL_FENCING"
+    "fencing": "NOT_VERIFIED_ON_DESKTOP_FAIL_STOP_HOST_ACCEPTANCE_ONLY",
+    "platform": "linux/amd64",
+    "same_platform_image_digest_required": true,
+    "initial_primary_preference": "pg-b",
+    "mac_emulation_acceptance_required": true,
+    "source_migration": "logical dump and restore; never ARM64 physical data-directory copy"
   },
   "kafka": {
     "new_target_cluster": true,
@@ -87,11 +218,18 @@
     "payment_provider": "mock",
     "smtp": "preserve-existing-unconfigured-state",
     "database_pool_max_proposed": 4,
-    "database_lock_pool_max_proposed": 2
+    "database_lock_pool_max_proposed": 2,
+    "frontend_url_example": "http://cinema.test:5174"
   },
   "secrets": {
     "storage": "outside-git-per-host-0600",
     "values_in_this_file": false,
     "preserve_existing_application_identity_secrets": true
+  },
+  "physical_hosts": {
+    "macos": 1,
+    "windows": 2,
+    "user_managed_linux_vms": 0,
+    "docker_desktop_internal_virtualization": true
   }
 }
