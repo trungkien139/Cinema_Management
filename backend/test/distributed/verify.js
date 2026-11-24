@@ -65,6 +65,24 @@ try{
   await docker([...compose,'start','booking-order']);killed=false;await poll(async()=> (await api(b1,'/api/bookings/',undefined,token)).status===200);
   return{recoveryMs,bookingId:created.bookingId,rows:Number(await sql(`SELECT COUNT(*) FROM bookings WHERE booking_id::text='${created.bookingId}'`)),scope:'Kill after observed commit; in-flight pre-commit disconnect covered separately by persisted intent/retry tests.'};
  });
+ await test('kill while Booking INSERT is blocked, retry same key without duplicating holds or booking',async()=>{
+  const {Pool}=require('pg'),db=new Pool({connectionString:'postgresql://postgres:phase1_test@127.0.0.1:25432/cinema_phase1'}),client=await db.connect();
+  const key=crypto.randomUUID();let locked=false,pending;
+  try{
+   await client.query('BEGIN');await client.query('LOCK TABLE bookings IN SHARE MODE');locked=true;
+   pending=create(b1,'A5',admin,key).catch(e=>({status:0,data:{error:e.message}}));
+   await poll(async()=>Number((await db.query("SELECT count(*) n FROM seat_holds WHERE showtime_id=$1 AND seat_id='A5' AND user_id=$2 AND status='ACTIVE'",[show.showtimeId,admin.user.id])).rows[0].n)>0);
+   await poll(async()=>Number((await db.query("SELECT count(*) n FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE '%INSERT INTO bookings%' AND pid<>pg_backend_pid()")).rows[0].n)>0);
+   await docker([...compose,'kill','-s','SIGKILL','booking-order']);killed=true;
+   await client.query('COMMIT');locked=false;
+   const interrupted=await pending,retry=ok(await create(b2,'A5',admin,key));
+   const bookings=Number((await db.query('SELECT count(*) n FROM bookings WHERE user_id=$1 AND request_key=$2',[admin.user.id,key])).rows[0].n);
+   const holds=Number((await db.query("SELECT count(*) n FROM seat_holds WHERE showtime_id=$1 AND seat_id='A5' AND user_id=$2",[show.showtimeId,admin.user.id])).rows[0].n);
+   assert.equal(bookings,1);assert.equal(holds,1);
+   await docker([...compose,'start','booking-order']);killed=false;await poll(async()=> (await api(b1,'/api/bookings/',undefined,token)).status===200);
+   return{bookingId:retry.bookingId,bookings,holds,interruptedHttp:interrupted.status,scope:'Killed app while INSERT waited on table lock; server-side commit outcome is deliberately treated as unknown, then reconciled by stable ID.'};
+  }finally{if(locked)await client.query('ROLLBACK').catch(()=>{});client.release();if(pending)await pending;await db.end();}
+ });
  await test('two recovery workers claim one persisted processing payment',async()=>{
   const b=ok(await create(base,'A4'));const p=ok(await api(base,'/api/bookings/pay',{bookingId:b.bookingId},token));
   await sql(`UPDATE payments SET status='PROCESSING',requested_outcome='SUCCESS',processing_started_at=NOW()-INTERVAL '31 seconds' WHERE payment_ref='${p.paymentRef}'`);
@@ -77,7 +95,8 @@ try{
   const r=await api(base,'/api/bookings/',undefined,token);assert.equal(r.status,200);latencies.push(r.ms);instances.add(r.instance);
  }));latencies.sort((a,b)=>a-b);return{label,requests:40,throughputRps:40/((Date.now()-started)/1000),p95Ms:latencies[Math.ceil(latencies.length*.95)-1],instances:[...instances],poolSnapshot:await sql("SELECT json_build_object('sessions',count(*),'active',count(*) FILTER(WHERE state='active'),'waiting',count(*) FILTER(WHERE wait_event_type='Lock')) FROM pg_stat_activity WHERE datname='cinema_phase1'")};}
  await test('same workload on one and two Booking instances',async()=>{
-  const two=await workload('two');await docker([...compose,'stop','booking-order-2','seat-management-2']);await sleep(6500);
+  await sleep(1500);
+  const two=await workload('two');assert.equal(two.instances.length,2,'The two-instance workload must actually traverse both replicas');await docker([...compose,'stop','booking-order-2','seat-management-2']);await sleep(6500);
   const one=await workload('one');await docker([...compose,'start','booking-order-2','seat-management-2']);return{one,two,note:'Small local workload; throughput improvement is not guaranteed. Snapshot is not a complete saturation time series.'};
  });
  const duplicates=Number(await sql(`SELECT count(*) FROM (SELECT s,COUNT(*) FROM bookings b CROSS JOIN LATERAL unnest(b.seat_ids)s WHERE b.showtime_id='${show.showtimeId}' AND booking_status='BOOKED' AND payment_status='PAID' GROUP BY s HAVING COUNT(*)>1)d`));assert.equal(duplicates,0);report.duplicateSoldSeats=duplicates;report.passed=true;
