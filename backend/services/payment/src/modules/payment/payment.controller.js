@@ -1,3 +1,4 @@
+const { postInternal } = require("../../../../../shared/http-client");
 const { safeEqual } = require("../../../../../shared/security");
 const crypto = require("crypto");
 const express = require("express");
@@ -10,6 +11,22 @@ const {
   signParams,
 } = require("./vnpay");
 
+async function bookingContext(env, bookingId, userId) {
+  if (require("../../../../../shared/domains").enabled()) {
+    const { booking } = await require("../../../../../shared/domains").call(
+      "booking",
+      "booking-context",
+      { bookingId, userId },
+      env,
+    );
+    return { rowCount: booking ? 1 : 0, rows: booking ? [booking] : [] };
+  }
+  return pool.query(
+    "SELECT * FROM bookings WHERE booking_id=$1 AND user_id=$2",
+    [bookingId, userId],
+  );
+}
+
 function paymentError(code, statusCode = 400, ipnCode = "99") {
   const error = new Error(code);
   error.code = code;
@@ -18,9 +35,10 @@ function paymentError(code, statusCode = 400, ipnCode = "99") {
   return error;
 }
 
-
 function normalizeIp(address) {
-  const firstAddress = String(address || "").split(",")[0].trim();
+  const firstAddress = String(address || "")
+    .split(",")[0]
+    .trim();
   const normalized = firstAddress.startsWith("::ffff:")
     ? firstAddress.slice(7)
     : firstAddress;
@@ -50,27 +68,22 @@ async function notifyBooking(env, endpoint, payload) {
   if (!env.internalServiceSecret) {
     throw paymentError("INTERNAL_SERVICE_SECRET_NOT_CONFIGURED", 503);
   }
-  const response = await fetch(
-    `${env.bookingServiceBaseUrl}/api/bookings/internal/${endpoint}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Internal-Service-Secret": env.internalServiceSecret,
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10000),
-    }
-  );
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
+  try {
+    const { data } = await postInternal(
+      env,
+      `${env.bookingServiceBaseUrl}/api/bookings/internal/${endpoint}`,
+      payload,
+      { service: "BOOKING", timeoutMs: 10000 },
+    );
+    return data;
+  } catch (error) {
+    const status = error.response?.status || error.statusCode || 503;
     throw paymentError(
-      result.error || `BOOKING_SERVICE_${response.status}`,
-      response.status,
-      response.status >= 500 ? "99" : "00"
+      error.response?.data?.error || error.message,
+      status,
+      status >= 500 ? "99" : "00",
     );
   }
-  return result;
 }
 
 async function requestVnPayRefund(payment, params, env) {
@@ -99,7 +112,7 @@ async function requestVnPayRefund(payment, params, env) {
     `UPDATE payments SET status = 'REFUND_PENDING', refund_request_id = $2,
        processing_started_at = NULL, updated_at = NOW()
      WHERE payment_ref = $1 AND status IN ('PROCESSING', 'REFUND_PENDING')`,
-    [payment.payment_ref, requestId]
+    [payment.payment_ref, requestId],
   );
 
   const response = await fetch(env.vnPayRefundUrl, {
@@ -112,7 +125,11 @@ async function requestVnPayRefund(payment, params, env) {
     signal: AbortSignal.timeout(15000),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result || !hasValidSignature(result, env.vnPayHashSecret)) {
+  if (
+    !response.ok ||
+    !result ||
+    !hasValidSignature(result, env.vnPayHashSecret)
+  ) {
     throw paymentError("VNPAY_REFUND_UNVERIFIED", 502);
   }
   if (result.vnp_ResponseCode !== "00") {
@@ -123,7 +140,7 @@ async function requestVnPayRefund(payment, params, env) {
     `UPDATE payments SET status = 'REFUNDED', refunded_at = NOW(),
        processing_started_at = NULL, updated_at = NOW()
      WHERE payment_ref = $1 AND status = 'REFUND_PENDING'`,
-    [payment.payment_ref]
+    [payment.payment_ref],
   );
   await notifyBooking(env, "payment-outcome", {
     bookingId: payment.booking_id,
@@ -148,7 +165,7 @@ async function processVnPayResult(params, env) {
        provider_txn_ref, provider_transaction_no, provider_paid_at,
        refund_request_id
      FROM payments WHERE provider = 'VNPAY' AND provider_txn_ref = $1`,
-    [params.vnp_TxnRef]
+    [params.vnp_TxnRef],
   );
   if (!paymentResult.rowCount) {
     throw paymentError("PAYMENT_NOT_FOUND", 404, "01");
@@ -173,7 +190,7 @@ async function processVnPayResult(params, env) {
       `UPDATE payments SET status = 'REVIEW', processing_started_at = NULL,
          updated_at = NOW()
        WHERE payment_ref = $1 AND status IN ('PENDING', 'PROCESSING')`,
-      [payment.payment_ref]
+      [payment.payment_ref],
     );
     await notifyBooking(env, "payment-outcome", {
       bookingId: payment.booking_id,
@@ -190,7 +207,7 @@ async function processVnPayResult(params, env) {
       await pool.query(
         `UPDATE payments SET status = 'FAILED', updated_at = NOW()
          WHERE payment_ref = $1 AND status IN ('PENDING', 'FAILED')`,
-        [payment.payment_ref]
+        [payment.payment_ref],
       );
       await notifyBooking(env, "payment-outcome", {
         bookingId: payment.booking_id,
@@ -241,12 +258,17 @@ async function processVnPayResult(params, env) {
        OR (status = 'PROCESSING' AND processing_started_at < NOW() - INTERVAL '30 seconds')
      )
      RETURNING payment_ref`,
-    [payment.payment_ref, params.vnp_TransactionNo || null, params.vnp_PayDate || null, params]
+    [
+      payment.payment_ref,
+      params.vnp_TransactionNo || null,
+      params.vnp_PayDate || null,
+      params,
+    ],
   );
   if (!claimed.rowCount) {
     const latest = await pool.query(
       "SELECT status FROM payments WHERE payment_ref = $1",
-      [payment.payment_ref]
+      [payment.payment_ref],
     );
     return {
       bookingId: payment.booking_id,
@@ -254,7 +276,10 @@ async function processVnPayResult(params, env) {
     };
   }
 
-  const currentPayment = { ...payment, provider_transaction_no: params.vnp_TransactionNo };
+  const currentPayment = {
+    ...payment,
+    provider_transaction_no: params.vnp_TransactionNo,
+  };
   try {
     await notifyBooking(env, "payment-confirm", {
       bookingId: payment.booking_id,
@@ -266,7 +291,7 @@ async function processVnPayResult(params, env) {
       `UPDATE payments SET status = 'PAID', processing_started_at = NULL,
          updated_at = NOW()
        WHERE payment_ref = $1 AND status = 'PROCESSING'`,
-      [payment.payment_ref]
+      [payment.payment_ref],
     );
     return { bookingId: payment.booking_id, state: "PAID" };
   } catch (error) {
@@ -280,7 +305,7 @@ async function processVnPayResult(params, env) {
         `UPDATE payments SET status = 'REVIEW', processing_started_at = NULL,
            updated_at = NOW()
          WHERE payment_ref = $1 AND status IN ('PROCESSING', 'REFUND_PENDING')`,
-        [payment.payment_ref]
+        [payment.payment_ref],
       );
       await notifyBooking(env, "payment-outcome", {
         bookingId: payment.booking_id,
@@ -298,7 +323,10 @@ async function processVnPayResult(params, env) {
   }
 }
 
-async function completeMockPayment({ bookingId, userId, paymentRef, outcome }, env) {
+async function completeMockPayment(
+  { bookingId, userId, paymentRef, outcome },
+  env,
+) {
   if (env.paymentProvider !== "mock" || !env.allowMockPayments) {
     throw paymentError("MOCK_PAYMENTS_DISABLED", 403);
   }
@@ -316,7 +344,7 @@ async function completeMockPayment({ bookingId, userId, paymentRef, outcome }, e
      FROM payments
      WHERE booking_id = $1 AND payment_ref = $2 AND user_id = $3
        AND provider = 'MOCK'`,
-    [bookingId, paymentRef, userId]
+    [bookingId, paymentRef, userId],
   );
   if (!paymentResult.rowCount) throw paymentError("PAYMENT_NOT_FOUND", 404);
   const payment = paymentResult.rows[0];
@@ -326,39 +354,47 @@ async function completeMockPayment({ bookingId, userId, paymentRef, outcome }, e
     throw paymentError("PAYMENT_NOT_RETRYABLE", 409);
   }
 
-  if (payment.requested_outcome && payment.requested_outcome !== outcome) throw paymentError("PAYMENT_OUTCOME_ALREADY_CLAIMED", 409);
+  if (payment.requested_outcome && payment.requested_outcome !== outcome)
+    throw paymentError("PAYMENT_OUTCOME_ALREADY_CLAIMED", 409);
   const claimed = await pool.query(
     `UPDATE payments SET status = 'PROCESSING', requested_outcome = COALESCE(requested_outcome, $2), processing_started_at = NOW(), updated_at = NOW()
      WHERE payment_ref = $1 AND (status = 'PENDING' OR
        (status = 'PROCESSING' AND processing_started_at < NOW() - INTERVAL '30 seconds'))
-     RETURNING payment_ref`, [paymentRef, outcome]);
+     RETURNING payment_ref`,
+    [paymentRef, outcome],
+  );
   if (!claimed.rowCount) throw paymentError("PAYMENT_PROCESSING", 409);
   if (outcome !== "SUCCESS") {
     await notifyBooking(env, "payment-outcome", {
-      bookingId, userId, amount: Number(payment.amount), paymentRef, outcome: "FAILED",
+      bookingId,
+      userId,
+      amount: Number(payment.amount),
+      paymentRef,
+      outcome: "FAILED",
     });
-    await pool.query(`UPDATE payments SET status = 'FAILED', processing_started_at = NULL,
-      updated_at = NOW() WHERE payment_ref = $1 AND status = 'PROCESSING'`, [paymentRef]);
+    await pool.query(
+      `UPDATE payments SET status = 'FAILED', processing_started_at = NULL,
+      updated_at = NOW() WHERE payment_ref = $1 AND status = 'PROCESSING'`,
+      [paymentRef],
+    );
     return { status: "FAILED" };
   }
 
-  const bookingResult = await pool.query(
-    `SELECT booking_status, payment_status, payment_ref, hold_expires_at
-     FROM bookings WHERE booking_id = $1 AND user_id = $2`,
-    [bookingId, userId]
-  );
+  const bookingResult = await bookingContext(env, bookingId, userId);
   if (
     !bookingResult.rowCount ||
-    !((bookingResult.rows[0].booking_status === "BOOKED" &&
-       bookingResult.rows[0].payment_status === "PAID" &&
-       bookingResult.rows[0].payment_ref === paymentRef) ||
-      (bookingResult.rows[0].booking_status === "PAYING"))
+    !(
+      (bookingResult.rows[0].booking_status === "BOOKED" &&
+        bookingResult.rows[0].payment_status === "PAID" &&
+        bookingResult.rows[0].payment_ref === paymentRef) ||
+      bookingResult.rows[0].booking_status === "PAYING"
+    )
   ) {
     await pool.query(
       `UPDATE payments SET status = 'FAILED', processing_started_at = NULL,
          updated_at = NOW()
        WHERE payment_ref = $1 AND status IN ('PENDING', 'PROCESSING')`,
-      [paymentRef]
+      [paymentRef],
     );
     await notifyBooking(env, "payment-outcome", {
       bookingId,
@@ -383,7 +419,7 @@ async function completeMockPayment({ bookingId, userId, paymentRef, outcome }, e
       `UPDATE payments SET status = 'FAILED', processing_started_at = NULL,
          updated_at = NOW()
        WHERE payment_ref = $1 AND status = 'PROCESSING'`,
-      [paymentRef]
+      [paymentRef],
     );
     await notifyBooking(env, "payment-outcome", {
       bookingId,
@@ -399,82 +435,177 @@ async function completeMockPayment({ bookingId, userId, paymentRef, outcome }, e
     `UPDATE payments SET status = 'PAID', processing_started_at = NULL,
        updated_at = NOW()
      WHERE payment_ref = $1 AND status = 'PROCESSING'`,
-    [paymentRef]
+    [paymentRef],
   );
   return { status: "PAID" };
 }
 
 async function reconcilePayment(paymentRef, env) {
-  const { rows } = await pool.query('SELECT * FROM payments WHERE payment_ref = $1', [paymentRef]);
-  const p = rows[0]; if (!p) throw paymentError('PAYMENT_NOT_FOUND', 404);
-  const payload = { bookingId: p.booking_id, userId: p.user_id, amount: Number(p.amount), paymentRef };
-  if (p.status === 'PAID') return notifyBooking(env, 'payment-confirm', payload);
-  if (p.status === 'REFUNDED') return notifyBooking(env, 'payment-outcome', { ...payload, outcome: 'REFUNDED' });
-  if (p.status === 'FAILED') return notifyBooking(env, 'payment-outcome', { ...payload, outcome: 'FAILED' });
-  if (p.status === 'PROCESSING') {
-    if (p.provider === 'MOCK' && p.requested_outcome) return completeMockPayment({ ...payload, outcome: p.requested_outcome }, env);
-    if (p.provider === 'VNPAY' && p.provider_payload) return processVnPayResult(p.provider_payload, env);
+  const { rows } = await pool.query(
+    "SELECT *,processing_started_at::text AS processing_version FROM payments WHERE payment_ref = $1",
+    [paymentRef],
+  );
+  const p = rows[0];
+  if (!p) throw paymentError("PAYMENT_NOT_FOUND", 404);
+  const payload = {
+    bookingId: p.booking_id,
+    userId: p.user_id,
+    amount: Number(p.amount),
+    paymentRef,
+  };
+  if (p.status === "PAID")
+    return notifyBooking(env, "payment-confirm", payload);
+  if (p.status === "REFUNDED")
+    return notifyBooking(env, "payment-outcome", {
+      ...payload,
+      outcome: "REFUNDED",
+    });
+  if (p.status === "FAILED")
+    return notifyBooking(env, "payment-outcome", {
+      ...payload,
+      outcome: "FAILED",
+    });
+  if (p.status === "PROCESSING") {
+    if (p.provider === "MOCK" && p.requested_outcome)
+      return completeMockPayment(
+        { ...payload, outcome: p.requested_outcome },
+        env,
+      );
+    if (p.provider === "VNPAY" && p.provider_payload)
+      return processVnPayResult(p.provider_payload, env);
   }
-  if (['REVIEW', 'REFUND_PENDING'].includes(p.status)) throw paymentError('PROVIDER_REVIEW_REQUIRED', 409);
+  if (
+    p.status === "PROCESSING" &&
+    new Date(p.processing_started_at).getTime() < Date.now() - 30000
+  ) {
+    // No durable provider result/intent exists: repeated polling cannot decide money safely.
+    const reviewed = await pool.query(
+      `UPDATE payments SET status='REVIEW',updated_at=NOW()
+      WHERE payment_ref=$1 AND status='PROCESSING' AND processing_started_at IS NOT DISTINCT FROM $2::timestamptz RETURNING payment_ref`,
+      [paymentRef, p.processing_version],
+    );
+    if (reviewed.rowCount) throw paymentError("PROVIDER_REVIEW_REQUIRED", 409);
+  }
+  if (["REVIEW", "REFUND_PENDING"].includes(p.status))
+    throw paymentError("PROVIDER_REVIEW_REQUIRED", 409);
   return { status: p.status };
 }
 
 function createPaymentRouter(env) {
   const router = express.Router();
 
-  router.post('/reconcile', require('../../../../../shared/security').requireInternal(env), async (req, res) => {
-    try { res.json(await reconcilePayment(req.body?.paymentRef, env)); }
-    catch (error) { res.status(error.statusCode || 503).json({ error: error.code || error.message }); }
-  });
+  router.post(
+    "/reconcile",
+    require("../../../../../shared/security").requireInternal(env),
+    async (req, res) => {
+      try {
+        res.json(await reconcilePayment(req.body?.paymentRef, env));
+      } catch (error) {
+        res
+          .status(error.statusCode || 503)
+          .json({ error: error.code || error.message });
+      }
+    },
+  );
 
   router.post("/refund", async (req, res) => {
     try {
-      if (!env.internalServiceSecret || !safeEqual(req.get("X-Internal-Service-Secret"), env.internalServiceSecret)) {
+      if (
+        !env.internalServiceSecret ||
+        !safeEqual(
+          req.get("X-Internal-Service-Secret"),
+          env.internalServiceSecret,
+        )
+      ) {
         return res.status(401).json({ error: "UNAUTHORIZED" });
       }
       const { bookingId, userId, paymentRef } = req.body || {};
-      const result = await pool.query(`SELECT p.* FROM payments p JOIN bookings b ON b.booking_id::text = p.booking_id::text
+      const ownership = require("../../../../../shared/domains").enabled();
+      if (
+        ownership &&
+        (await bookingContext(env, bookingId, userId)).rows[0]
+          ?.booking_status !== "CANCELLING"
+      )
+        throw paymentError("BOOKING_NOT_CANCELLING", 409);
+      const result = ownership
+        ? await pool.query(
+            "SELECT * FROM payments WHERE booking_id=$1 AND user_id=$2 AND payment_ref=$3",
+            [bookingId, userId, paymentRef],
+          )
+        : await pool.query(
+            `SELECT p.* FROM payments p JOIN bookings b ON b.booking_id::text = p.booking_id::text
         WHERE p.booking_id = $1 AND p.user_id = $2 AND p.payment_ref = $3 AND b.booking_status = 'CANCELLING'`,
-        [bookingId, userId, paymentRef]);
+            [bookingId, userId, paymentRef],
+          );
       if (!result.rowCount) throw paymentError("PAYMENT_NOT_FOUND", 404);
       const payment = result.rows[0];
-      if (payment.status === "REFUNDED") return res.json({ status: "REFUNDED", refundRef: payment.refund_request_id });
-      if (payment.status !== "PAID") throw paymentError("REFUND_REQUIRES_REVIEW", 409);
+      if (payment.status === "REFUNDED")
+        return res.json({
+          status: "REFUNDED",
+          refundRef: payment.refund_request_id,
+        });
+      if (payment.status !== "PAID")
+        throw paymentError("REFUND_REQUIRES_REVIEW", 409);
       if (payment.provider === "MOCK") {
-        if (!env.allowMockPayments) throw paymentError("MOCK_PAYMENTS_DISABLED", 403);
-        const refund = await pool.query(`UPDATE payments SET status = 'REFUNDED',
+        if (!env.allowMockPayments)
+          throw paymentError("MOCK_PAYMENTS_DISABLED", 403);
+        const refund = await pool.query(
+          `UPDATE payments SET status = 'REFUNDED',
           refund_request_id = COALESCE(refund_request_id, $2), refunded_at = NOW(), updated_at = NOW()
           WHERE payment_ref = $1 AND status IN ('PAID', 'REFUNDED') RETURNING refund_request_id`,
-          [paymentRef, crypto.randomUUID()]);
+          [paymentRef, crypto.randomUUID()],
+        );
         if (!refund.rowCount) throw paymentError("REFUND_REQUIRES_REVIEW", 409);
-        return res.json({ status: "REFUNDED", refundRef: refund.rows[0].refund_request_id });
+        return res.json({
+          status: "REFUNDED",
+          refundRef: refund.rows[0].refund_request_id,
+        });
       }
       // A provider refund is claimed once; an ambiguous result requires reconciliation.
       const refundId = crypto.randomUUID().replace(/-/g, "");
-      const claim = await pool.query(`UPDATE payments SET status = 'REFUND_PENDING', refund_request_id = $2,
-        updated_at = NOW() WHERE payment_ref = $1 AND status = 'PAID' RETURNING payment_ref`, [paymentRef, refundId]);
+      const claim = await pool.query(
+        `UPDATE payments SET status = 'REFUND_PENDING', refund_request_id = $2,
+        updated_at = NOW() WHERE payment_ref = $1 AND status = 'PAID' RETURNING payment_ref`,
+        [paymentRef, refundId],
+      );
       if (!claim.rowCount) throw paymentError("REFUND_REQUIRES_REVIEW", 409);
-      if (!payment.provider_paid_at) throw paymentError("VNPAY_REFUND_DETAILS_MISSING", 409);
-      await requestVnPayRefund({ ...payment, refund_request_id: refundId }, {
-        vnp_TransactionNo: payment.provider_transaction_no,
-        vnp_PayDate: formatVnPayDate(new Date(payment.provider_paid_at)),
-      }, env);
+      if (!payment.provider_paid_at)
+        throw paymentError("VNPAY_REFUND_DETAILS_MISSING", 409);
+      await requestVnPayRefund(
+        { ...payment, refund_request_id: refundId },
+        {
+          vnp_TransactionNo: payment.provider_transaction_no,
+          vnp_PayDate: formatVnPayDate(new Date(payment.provider_paid_at)),
+        },
+        env,
+      );
       return res.json({ status: "REFUNDED", refundRef: refundId });
     } catch (error) {
-      return res.status(error.statusCode || 503).json({ error: error.code || "REFUND_FAILED" });
+      return res
+        .status(error.statusCode || 503)
+        .json({ error: error.code || "REFUND_FAILED" });
     }
   });
 
   router.post("/initiate", async (req, res) => {
     try {
       if (!env.internalServiceSecret) {
-        return res.status(503).json({ error: "INTERNAL_SERVICE_SECRET_NOT_CONFIGURED" });
+        return res
+          .status(503)
+          .json({ error: "INTERNAL_SERVICE_SECRET_NOT_CONFIGURED" });
       }
-      if (!safeEqual(req.get("X-Internal-Service-Secret"), env.internalServiceSecret)) {
+      if (
+        !safeEqual(
+          req.get("X-Internal-Service-Secret"),
+          env.internalServiceSecret,
+        )
+      ) {
         return res.status(401).json({ error: "UNAUTHORIZED" });
       }
       if (!["mock", "vnpay"].includes(env.paymentProvider)) {
-        return res.status(503).json({ error: "PAYMENT_PROVIDER_NOT_SUPPORTED" });
+        return res
+          .status(503)
+          .json({ error: "PAYMENT_PROVIDER_NOT_SUPPORTED" });
       }
       if (env.paymentProvider === "mock" && !env.allowMockPayments) {
         return res.status(403).json({ error: "MOCK_PAYMENTS_DISABLED" });
@@ -496,11 +627,7 @@ function createPaymentRouter(env) {
         return res.status(400).json({ error: "INVALID_PAYMENT_REQUEST" });
       }
 
-      const bookingResult = await pool.query(
-        `SELECT booking_id, user_id, total_amount, booking_status, hold_expires_at
-         FROM bookings WHERE booking_id = $1 AND user_id = $2`,
-        [bookingId, userId]
-      );
+      const bookingResult = await bookingContext(env, bookingId, userId);
       if (!bookingResult.rowCount) {
         return res.status(404).json({ error: "BOOKING_NOT_FOUND" });
       }
@@ -519,7 +646,7 @@ function createPaymentRouter(env) {
         `SELECT payment_ref, booking_id, user_id, amount, status,
            provider, provider_txn_ref, expires_at
          FROM payments WHERE booking_id = $1`,
-        [bookingId]
+        [bookingId],
       );
       let created = false;
       if (paymentResult.rowCount) {
@@ -551,7 +678,7 @@ function createPaymentRouter(env) {
             env.paymentProvider.toUpperCase(),
             paymentRef,
             booking.hold_expires_at,
-          ]
+          ],
         );
         created = paymentResult.rowCount > 0;
         if (!created) {
@@ -559,7 +686,7 @@ function createPaymentRouter(env) {
             `SELECT payment_ref, booking_id, user_id, amount, status,
                provider, provider_txn_ref, expires_at
              FROM payments WHERE booking_id = $1`,
-            [bookingId]
+            [bookingId],
           );
         }
       }
@@ -602,9 +729,16 @@ function createPaymentRouter(env) {
   router.post("/mock/complete", async (req, res) => {
     try {
       if (!env.internalServiceSecret) {
-        return res.status(503).json({ error: "INTERNAL_SERVICE_SECRET_NOT_CONFIGURED" });
+        return res
+          .status(503)
+          .json({ error: "INTERNAL_SERVICE_SECRET_NOT_CONFIGURED" });
       }
-      if (!safeEqual(req.get("X-Internal-Service-Secret"), env.internalServiceSecret)) {
+      if (
+        !safeEqual(
+          req.get("X-Internal-Service-Secret"),
+          env.internalServiceSecret,
+        )
+      ) {
         return res.status(401).json({ error: "UNAUTHORIZED" });
       }
       const result = await completeMockPayment(req.body || {}, env);
@@ -619,13 +753,18 @@ function createPaymentRouter(env) {
   router.get("/vnpay/ipn", async (req, res) => {
     try {
       const result = await processVnPayResult(req.query, env);
-      const stillProcessing = ["PROCESSING", "REFUND_PENDING"].includes(result.state);
+      const stillProcessing = ["PROCESSING", "REFUND_PENDING"].includes(
+        result.state,
+      );
       return res.json({
         RspCode: stillProcessing ? "99" : "00",
         Message: result.state,
       });
     } catch (error) {
-      console.error("VNPay IPN processing failed:", error.code || error.message);
+      console.error(
+        "VNPay IPN processing failed:",
+        error.code || error.message,
+      );
       return res.status(200).json({
         RspCode: error.ipnCode || "99",
         Message: error.code || "Processing failed",
@@ -640,7 +779,10 @@ function createPaymentRouter(env) {
       const result = await processVnPayResult(req.query, env);
       destination.searchParams.set("bookingId", result.bookingId);
     } catch (error) {
-      console.error("VNPay return processing failed:", error.code || error.message);
+      console.error(
+        "VNPay return processing failed:",
+        error.code || error.message,
+      );
       destination.searchParams.set("paymentReturn", "unverified");
     }
     return res.redirect(destination.toString());

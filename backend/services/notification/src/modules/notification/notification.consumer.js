@@ -54,9 +54,12 @@ function startNotificationConsumer(env, db) {
       connected = false;
     });
   }, 5000);
-  return async () => {
-    stopRetry();
+  const stop = async () => {
+    await stopRetry();
     await consumer?.disconnect();
+    connected=false;
   };
+  stop.isConnected=()=>connected;
+  return stop;
 }
 module.exports = { NOTIFICATION_TOPIC, startNotificationConsumer };

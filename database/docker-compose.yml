@@ -13,7 +13,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -23,31 +23,37 @@ services:
     container_name: cinema-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
 
-  backend:
+  migrate:
+    image: cinema-backend:local
+    pull_policy: never
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    container_name: cinema-backend
-    restart: unless-stopped
-    environment:
+    init: true
+    command: ["node", "scripts/migrate.js"]
+    restart: "no"
+    environment: &backend-env
       DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://cinema:cinema_dev_password@postgres:5432/cinema_management}
       REDIS_URI: redis://redis:6379
       KAFKA_BROKERS: kafka:29092
       ADMIN_REG_SECRET: ${ADMIN_REG_SECRET:-}
-      SEAT_HOLD_MINUTES: 1
-      SEAT_SERVICE_BASE_URL: http://localhost:4001
-      PAYMENT_SERVICE_BASE_URL: http://localhost:4004
-      JWT_SECRET: cinema-dev-secret
+      SEAT_HOLD_MINUTES: ${SEAT_HOLD_MINUTES:-1}
+      SEAT_SERVICE_BASE_URL: http://seat-management:4001
+      PAYMENT_SERVICE_BASE_URL: http://payment:4004
+      BOOKING_SERVICE_BASE_URL: http://booking-order:4003
+      JWT_SECRET: ${JWT_SECRET:-cinema-dev-secret}
       JWT_ACCESS_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_DAYS: 7
       INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
+      INTERNAL_HTTP_MAX_SOCKETS: ${INTERNAL_HTTP_MAX_SOCKETS:-32}
+      SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-30000}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
       ALLOW_MOCK_PAYMENTS: ${ALLOW_MOCK_PAYMENTS:-true}
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
@@ -62,24 +68,82 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
-      BOOKING_SERVICE_BASE_URL: http://localhost:4003
     depends_on:
       postgres:
         condition: service_healthy
+
+  catalog:
+    image: cinema-backend:local
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    command: ["node", "services/catalog/src/server.js"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${CATALOG_PORT:-4006}:4006"]
+
+  seat-management:
+    image: cinema-backend:local
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    command: ["node", "services/seat-management/src/server.js"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
-    ports:
-      - "4001:4001"
-      - "4003:4003"
-      - "4004:4004"
-      - "4006:4006"
+    ports: ["127.0.0.1:${SEAT_PORT:-4001}:4001"]
+
+  booking-order:
+    image: cinema-backend:local
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    command: ["node", "services/booking-order/src/server.js"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${BOOKING_PORT:-4003}:4003"]
+
+  payment:
+    image: cinema-backend:local
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    command: ["node", "services/payment/src/server.js"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${PAYMENT_PORT:-4004}:4004"]
+
+  notification:
+    image: cinema-backend:local
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 40s
+    command: ["node", "services/notification/src/server.js"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   kafka:
     image: apache/kafka:3.8.0
     container_name: cinema-kafka
     restart: unless-stopped
     ports:
-      - "9092:9092"
+      - "127.0.0.1:${KAFKA_PORT:-9092}:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller

@@ -1,6 +1,6 @@
-const { Pool } = require("pg");
+const { createPool } = require("../../../../shared/database");
 const env = require("./env");
 
-const pool = new Pool({ connectionString: env.databaseUrl });
+const pool = createPool(env.databaseUrl);
 
 module.exports = { pool, query: (text, params) => pool.query(text, params) };

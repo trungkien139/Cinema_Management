@@ -1,0 +1,30 @@
+{
+  "collectedAt": "2026-11-24T02:06:21.647Z",
+  "source": "Retained live_checks rows after the controlled failover; original test asserted five ACKs. This is not an original host ACK journal.",
+  "probes": [
+    {
+      "id": "71717d25-a23c-4e0f-be63-85bd88cd29c9",
+      "created_at": "2026-11-24 01:56:01.685899+00"
+    },
+    {
+      "id": "9135d34d-8a07-4f2f-ab77-9e37d4ddb862",
+      "created_at": "2026-11-24 01:56:01.687057+00"
+    },
+    {
+      "id": "f23206ff-5248-414f-9180-e84dffa3f422",
+      "created_at": "2026-11-24 01:56:01.687811+00"
+    },
+    {
+      "id": "a983f51a-f531-4c29-8434-7688a1744fc4",
+      "created_at": "2026-11-24 01:56:01.68848+00"
+    },
+    {
+      "id": "aa7d218c-7d78-46ec-b025-bdbc9b10af0e",
+      "created_at": "2026-11-24 01:56:01.689191+00"
+    },
+    {
+      "id": "60be41e6-002f-42c4-83d1-cdbe0f106a60",
+      "created_at": "2026-11-24 01:56:23.802146+00"
+    }
+  ]
+}

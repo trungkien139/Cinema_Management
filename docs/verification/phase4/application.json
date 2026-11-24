@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-11-23T20:01:38.286Z",
+  "scope": "Disposable application database; async replication, no standby lag injection; same host.",
+  "passed": true,
+  "rtoUntilConfirmedWriteMs": 21140,
+  "bookingId": "0f4113a9-3588-e6b2-5a8e-d2a2a024855a",
+  "replaySameId": true,
+  "rows": 1,
+  "newBookingId": "33867039-c5c5-557f-f878-24aa9e65f6d2",
+  "applicationContainersUnchanged": true,
+  "finishedAt": "2026-11-23T20:02:36.254Z"
+}

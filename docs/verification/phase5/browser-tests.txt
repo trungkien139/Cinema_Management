@@ -1,0 +1,24 @@
+
+> @cinema/web@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:54584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:54661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/booking.spec.js:2:1 › catalog → booking → My Tickets → mock checkout → paid QR and refund (4.2s)
+  ✓  2 e2e/booking.spec.js:59:1 › one-web admin creates a room/showtime, edits it, reads reports and rejects an invalid ticket (2.7s)
+  ✓  3 e2e/booking.spec.js:136:1 › sign-in form uses the configured canonical auth service (1.9s)
+  ✓  4 e2e/booking.spec.js:163:1 › original customer films retain poster, backdrop, trailer, duration and bookable sessions (1.2s)
+  ✓  5 e2e/payment.spec.js:26:3 › phamthehiep checkout preserves qr selection and confirms the booked ticket (757ms)
+  ✓  6 e2e/payment.spec.js:26:3 › phamthehiep checkout preserves card selection and confirms the booked ticket (777ms)
+  ✓  7 e2e/payment.spec.js:44:1 › checkout cancellation never marks a ticket paid or confirms its seats (643ms)
+  ✓  8 e2e/payment.spec.js:55:1 › expired checkout retains branch UI and disables successful payment (709ms)
+  ✓  9 e2e/payment.spec.js:64:1 › direct checkout without booking parameters reports the branch error screen (317ms)
+
+  9 passed (15.9s)

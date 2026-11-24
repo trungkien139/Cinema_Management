@@ -2,6 +2,14 @@ function invalid(code, statusCode = 400) {
   return Object.assign(new Error(code), { statusCode });
 }
 async function getShowtime(db, showtimeId, { sellable = false } = {}) {
+  if (
+    require("./domains").enabled() &&
+    process.env.SERVICE_DOMAIN !== "catalog"
+  )
+    return require("./domains").call("catalog", "offer", {
+      showtimeId,
+      sellable,
+    });
   const { rows } = await db.query(
     `SELECT s.*, m.title, r.name AS room_name, r.cinema_name
     FROM showtimes s JOIN movies m ON m.movie_id = s.movie_id JOIN rooms r ON r.room_id = s.room_id
@@ -24,7 +32,13 @@ async function validateSelection(db, showtimeId, seatIds) {
     new Set(seatIds).size !== seatIds.length
   )
     throw invalid("INVALID_SEAT_SELECTION");
-  const showtime = await getShowtime(db, showtimeId, { sellable: true });
+  const showtime =
+    require("./domains").enabled() && process.env.SERVICE_DOMAIN !== "catalog"
+      ? await require("./domains").call("catalog", "offer", {
+          showtimeId,
+          seatIds,
+        })
+      : await getShowtime(db, showtimeId, { sellable: true });
   const allowed = new Set(showtime.seats.map((s) => s.seat_id));
   if (seatIds.some((id) => !allowed.has(id)))
     throw invalid("SEAT_OUTSIDE_ROOM");

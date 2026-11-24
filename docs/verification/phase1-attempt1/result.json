@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "project": "cinema-phase1",
+  "startedAt": "2026-11-23T19:17:32.797Z",
+  "scope": "Single host, separate service containers; not HA, not a multi-replica test.",
+  "workload": {
+    "ratePerEndpointPerSecond": 5,
+    "beforeSeconds": 30,
+    "paymentStoppedSeconds": 60,
+    "afterSeconds": 30
+  },
+  "checks": {
+    "noFalsePayment": true
+  },
+  "baseCommit": "56e227de63630af8229eea4bf883f4bd39d34d7c",
+  "containersBefore": {
+    "catalog": {
+      "id": "7d326411a2ef8b7162910addec1c9d3df875b5b7cab7cfcb6a23d43313f7f820",
+      "image": "sha256:03c1bf21d7ebc247a6b54406ff7c31933305d1ee4200d3cc439677e0f8027ebb",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:15:49.870321595Z",
+      "status": "running"
+    },
+    "seat-management": {
+      "id": "0a6d21a9e9d65b57542e74c9718f8c2047501031d13354964c7f8a53ae10de00",
+      "image": "sha256:03c1bf21d7ebc247a6b54406ff7c31933305d1ee4200d3cc439677e0f8027ebb",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:15:50.592976554Z",
+      "status": "running"
+    },
+    "booking-order": {
+      "id": "ac858e694b10572aa65577cef750e82e86af33e523c92efe88b4b8d24042b4f5",
+      "image": "sha256:03c1bf21d7ebc247a6b54406ff7c31933305d1ee4200d3cc439677e0f8027ebb",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:15:49.57300697Z",
+      "status": "running"
+    },
+    "payment": {
+      "id": "8ba988df4ba3ae06dd02dd5e50536cdb93b5d71b8d179cf8571d06539ef88a43",
+      "image": "sha256:03c1bf21d7ebc247a6b54406ff7c31933305d1ee4200d3cc439677e0f8027ebb",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:15:49.686375636Z",
+      "status": "running"
+    },
+    "notification": {
+      "id": "94009cf6ef8d491dcaa89937dac76d1166a24d54a042b9f1be3469305ef9ec03",
+      "image": "sha256:03c1bf21d7ebc247a6b54406ff7c31933305d1ee4200d3cc439677e0f8027ebb",
+      "restarts": 0,
+      "startedAt": "2026-11-23T19:15:50.472361262Z",
+      "status": "running"
+    }
+  },
+  "fixtures": {
+    "showtimeId": "fd2e4e3f-f3ad-4b2e-a46e-c8711e53991a",
+    "recoveryBookingId": "db8bacfd-1538-da0f-cf21-abd64e38b90e",
+    "probeBookingId": "058a8438-1497-b3a2-ec1a-087fef4b9e06",
+    "paymentRef": "f834d72da0dc4b9f98ad9f79a0a60d89"
+  },
+  "paymentStoppedAt": "2026-11-23T19:18:05.219Z",
+  "paymentWhileStopped": {
+    "http": 503,
+    "error": "PAYMENT_SERVICE_UNAVAILABLE",
+    "durationMs": 51.883
+  },
+  "recoveryInjection": "Fixture SQL sets persisted PROCESSING/requested_outcome; not a real network cut or bank charge.",
+  "beforePaymentRestart": {
+    "payment": "PROCESSING",
+    "booking": "PAYING",
+    "attempts": 5
+  },
+  "paymentStoppedUntilReadyMs": 62036,
+  "passed": false,
+  "error": "Error: Observation deadline exceeded\n    at poll (/Users/trungkien/Cinema_Management/backend/scripts/verify-service-isolation.js:30:15)\n    at async /Users/trungkien/Cinema_Management/backend/scripts/verify-service-isolation.js:115:21",
+  "finishedAt": "2026-11-23T19:19:37.526Z",
+  "summary": [
+    {
+      "phase": "before",
+      "endpoint": "movies",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 208.578
+    },
+    {
+      "phase": "before",
+      "endpoint": "showtimes",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.716
+    },
+    {
+      "phase": "before",
+      "endpoint": "seats",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.144
+    },
+    {
+      "phase": "during",
+      "endpoint": "movies",
+      "requests": 298,
+      "succeeded": 256,
+      "failed": 42,
+      "successRate": 0.8590604026845637,
+      "p95Ms": 2001.687
+    },
+    {
+      "phase": "during",
+      "endpoint": "showtimes",
+      "requests": 298,
+      "succeeded": 253,
+      "failed": 45,
+      "successRate": 0.8489932885906041,
+      "p95Ms": 2001.599
+    },
+    {
+      "phase": "during",
+      "endpoint": "seats",
+      "requests": 298,
+      "succeeded": 254,
+      "failed": 44,
+      "successRate": 0.8523489932885906,
+      "p95Ms": 2001.667
+    },
+    {
+      "phase": "after",
+      "endpoint": "movies",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 208.459
+    },
+    {
+      "phase": "after",
+      "endpoint": "showtimes",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.801
+    },
+    {
+      "phase": "after",
+      "endpoint": "seats",
+      "requests": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "successRate": 1,
+      "p95Ms": 207.189
+    }
+  ]
+}

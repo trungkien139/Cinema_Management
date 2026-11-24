@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const serviceUrl = (port, path) =>
-  `${import.meta.env?.VITE_API_BASE_URL || `http://localhost:${port}`}${path}`;
+  `${import.meta.env?.VITE_API_BASE_URL || (import.meta.env?.PROD ? globalThis.location.origin : `http://localhost:${port}`)}${path}`;
 
 const AUTH_TOKEN_KEY = "cinema_access_token";
 const USER_STORAGE_KEY = "cinema_user";

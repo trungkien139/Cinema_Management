@@ -9,3 +9,11 @@ frontend/web/playwright-report/
 
 database/backups/
 frontend/web/dist/
+
+# Local deployment state contains machine-specific backup paths, never secrets in Git.
+infra/live/.active.json
+infra/live/.deployment-state.json
+
+# Office editor lock files contain local user/session metadata.
+.~lock.*#
+~$*

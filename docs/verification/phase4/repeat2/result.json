@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-11-23T19:57:40.645Z",
+  "rounds": [
+    {
+      "mode": "async",
+      "oldPrimary": "pg-b",
+      "newPrimary": "pg-a",
+      "acknowledged": 30,
+      "missingAfterPromotion": 0,
+      "missingIds": [],
+      "rtoUntilWriteMs": 20520,
+      "meetsTarget": true
+    }
+  ],
+  "failureModel": "Single host; async test intentionally pauses standby to expose replication lag. Only disposable cinema-ha data.",
+  "targetRtoMs": 30000,
+  "passed": false,
+  "error": "Error: Observation timeout\n    at poll (/Users/trungkien/Cinema_Management/backend/scripts/verify-postgres-ha.js:9:178)\n    at async /Users/trungkien/Cinema_Management/backend/scripts/verify-postgres-ha.js:26:19",
+  "finishedAt": "2026-11-23T19:59:42.684Z"
+}

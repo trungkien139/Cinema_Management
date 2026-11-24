@@ -1,0 +1,30 @@
+erDiagram
+ users { text id PK
+ int token_version }
+ refresh_tokens { text id PK
+ text user_id FK }
+ bookings { text booking_id PK
+ text user_id FK
+ text request_key
+ text price_version
+ timestamptz show_starts_at }
+ outbox { text event_id PK
+ text booking_id FK
+ text lease_owner }
+ recovery_jobs { text booking_id PK,FK
+ text lease_owner }
+ ticket_scans { bigint id PK
+ text booking_id
+ text scanned_by FK }
+ reporting_sessions { text showtime_id PK
+ bigint event_version
+ jsonb payload }
+ projection_offsets { text name PK
+ bigint last_version
+ timestamptz synced_at }
+ users ||--o{ refresh_tokens : phien
+ users ||--o{ bookings : dat_ve
+ users ||--o{ ticket_scans : quet
+ bookings ||--o{ outbox : su_kien
+ bookings ||--o| recovery_jobs : phuc_hoi
+ bookings ||..o{ ticket_scans : audit_ca_QR_sai

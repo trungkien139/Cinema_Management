@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-11-24T02:52:12.395Z",
+  "origin": "http://localhost:5174",
+  "provider": "mock",
+  "adminLogin": true,
+  "movies": 20,
+  "showtimesForFirstMovie": 3,
+  "bookingInstances": [
+    "live-booking-2",
+    "live-booking"
+  ],
+  "bookingId": "6e9d7c07-7c87-4684-e825-f0a6222a8c9a",
+  "passed": false,
+  "error": "locator.waitFor: Error: strict mode violation: getByText('Tải mã QR', { exact: true }) resolved to 2 elements:\n    1) <a download=\"ticket-6e9d7c07-7c87-4684-e825-f0a6222a8c9a.png\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJwAAACcCAYAAACKuMJNAAAQAElEQVR4Aeydi3rdxg2E/ff93zkVtBlilsQekueSyA76GcZwMJilYHRPpCTt//7q//QE/sEJ/O9X/6cn8A9OoBfuHxx2H/Xr17RwwC94Xzw7YMh3cA845yE1MLB7OIZRB5zeZuAksPHwOnbvFYZxjtdhcPB8dr8Vhuf94dirc6aFE9m5J/CpCfTCfWqy7VtOYLlwX9+4/HomylN2JByvXGBT+bkb+QWcB7aPOOcr/NVa/nItHP28ybUr3jV//fXXYX7eB3ke1Fh6yPrZGVFXX+R4jgisgPQT9yhH/zNReS4XrhI31xN4dQK9cK9OsPtvTeDSwkFewVDjs1Mh+1zrV7XzZ9j7IL3hiM+8ol75Ba+…>Tải mã QR</a> aka getByRole('link', { name: 'Tải mã QR' }).first()\n    2) <a download=\"ticket-634dec7b-0eee-cae8-bb9f-465b063f4a18.png\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJwAAACcCAYAAACKuMJNAAAQAElEQVR4AeydgXrcRg6D/d/7v3Mv9BhLjMRZSV5tk7i8rwwhEMRoGWYcN732f//0/3oC/+IE/vfR/+sJ/IsT6IX7F4fdR318TAsHfMB9cWbA8Pw894Ba65ojDMceMDRHXlGHoYVrOXqPAvaeRz2rOqTXSuM8pB5ex/KeFk5k557AuybQC/euybZvOYHlwv36xuXjO1Ge8gIJeZ2v3sftYegrDlh+Jhh9kBr3cAx77e7d/vlnd9bKA9IPErteGLIONZZ2lSH7Vhrnz3y2SuMewsuFk6BzT+DOCfTC3TnN9jqcwKmFg7yCocZHJ0Hd51dx5eF1qD0g+Sserq3O8TrkGa51TYXhe33h5ecc4dA/C+9…>Tải mã QR</a> aka getByRole('article').filter({ hasText: 'Dune: Part TwoNgay: 24/11/2026Gio: 13:00Cho ngoi: A3, A4Gia ve: 300.000' }).getByRole('link')\n\nCall log:\n\u001b[2m  - waiting for getByText('Tải mã QR', { exact: true }) to be visible\u001b[22m\n\n    at /Users/trungkien/Cinema_Management/backend/scripts/verify-live-flow.js:107:56",
+  "finishedAt": "2026-11-24T02:52:15.056Z"
+}

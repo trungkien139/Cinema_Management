@@ -15,7 +15,13 @@
     "start": "npm run dev",
     "migrate": "node scripts/migrate.js",
     "predev": "npm run migrate",
-    "test": "node --test test/*.test.js services/payment/test/*.test.js"
+    "test": "node --test test/*.test.js services/payment/test/*.test.js",
+    "dev:local": "node scripts/dev.js",
+    "start:catalog": "node services/catalog/src/server.js",
+    "start:seat": "node services/seat-management/src/server.js",
+    "start:booking": "node services/booking-order/src/server.js",
+    "start:payment": "node services/payment/src/server.js",
+    "start:notification": "node services/notification/src/server.js"
   },
   "overrides": {
     "qs": "^6.17.1"

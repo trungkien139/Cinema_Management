@@ -1,0 +1,13 @@
+stateDiagram-v2
+ [*] --> PENDING_PAYMENT
+ PENDING_PAYMENT --> PAYING: Initiate
+ PENDING_PAYMENT --> FAILED: Hết hạn hold
+ PENDING_PAYMENT --> CANCELLING: Hủy
+ PAYING --> BOOKED: Payment xác thực + Seat confirm
+ PAYING --> FAILED: Thanh toán thất bại / expiry an toàn
+ PAYING --> PAYMENT_REVIEW: Tiền và ghế cần đối soát
+ BOOKED --> CANCELLING: Chưa check-in, chưa chiếu
+ PAYMENT_REVIEW --> CANCELLING: Admin xác minh hoàn tiền
+ CANCELLING --> CANCELLED: Refund/release đã xác nhận
+ CANCELLED --> [*]
+ FAILED --> [*]

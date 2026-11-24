@@ -1,0 +1,15 @@
+flowchart TB
+ C["Catalog transaction
+Đổi phim / phòng / suất"] --> E[("catalog_events
+Sequence + snapshot")]
+ E -->|"HTTP feed: after version"| W["Booking projection worker
+5 giây / khóa điều phối"]
+ W -->|"Upsert chỉ nhận version mới hơn"| R[(reporting_sessions)]
+ W -->|"Commit cùng dữ liệu"| O[("projection_offsets
+Watermark + synced_at")]
+ R --> Q["Báo cáo
+JOIN đơn trong miền Booking"]
+ O --> Q
+ E -->|"Replay từ đầu"| T["Xây bản thay thế
+Publish atomic khi hoàn tất"]
+ T --> R

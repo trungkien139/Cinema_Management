@@ -1,0 +1,53 @@
+{
+  "baseCommit": "56e227d",
+  "baseline": {
+    "backend": {
+      "pass": 26,
+      "fail": 0,
+      "skip": 0
+    },
+    "frontendUnit": {
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    "browser": {
+      "pass": 9,
+      "fail": 0
+    },
+    "migration": "pass",
+    "lint": "pass",
+    "build": "pass"
+  },
+  "after": {
+    "backend": {
+      "pass": 35,
+      "fail": 0,
+      "skip": 0
+    },
+    "frontendUnit": {
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    "browser": {
+      "pass": 9,
+      "fail": 0
+    },
+    "lint": "pass",
+    "build": "pass"
+  },
+  "backendOutput": "\n> cinema-backend@1.0.0 test\n> node --test test/*.test.js services/payment/test/*.test.js\n\n✔ VNPay signatures verify the complete sorted request and reject tampering (6.934209ms)\n✔ canonical signature data excludes the provider signature fields (0.153375ms)\n✔ VNPay URL uses its signed, sorted parameters and Ho Chi Minh time (22.715791ms)\n▶ merged account, booking, payment and seat flows\n  ✔ register once, retain profile and rotate refresh tokens once (902.151458ms)\n  ✔ internal callbacks use service authentication; public routes require JWT (70.592166ms)\n  ✔ seat writes require internal credentials and validate the catalog (248.465709ms)\n  ✔ partial booking failure releases the holds already acquired (224.075458ms)\n  ✔ concurrent initiation creates one payment; terminal callbacks are idempotent (220.959875ms)\n  ✔ simultaneous success/cancel attempts produce one consistent outcome (79.677ms)\n  ✔ cancel/refund retries do not release a seat belonging to a newer booking (150.069666ms)\n  ✔ refund callback can re-enter Booking before Payment replies without waiting on its lock (104.89675ms)\n  ✔ batch confirmation rolls back when any hold is expired (49.016708ms)\n  ✔ expiration and release retries emit one release; stale idempotency keys cannot revive a hold (86.837667ms)\n  ✔ refund recovery resumes after the provider committed but its response was lost (89.085958ms)\n  ✔ booking idempotency rejects payload reuse and survives concurrent retries (34.383209ms)\n  ✔ outbox failure survives and notification consumption/delivery is deduplicated (144.454333ms)\n  ✔ recovery completes a payment after Seat committed but the HTTP reply was lost (132.248ms)\n  ✔ single-web admin manages rooms and rejects overlapping or already-sold showtime edits (409.638542ms)\n  ✔ catalog cache reduces repeated full reads and invalidates after a DB mutation (126.539083ms)\n  ✔ password changes revoke old sessions and return a refreshable replacement (858.399375ms)\n  ✔ disabled accounts cannot log in or refresh (783.217166ms)\n✔ merged account, booking, payment and seat flows (5144.675708ms)\n✔ original web catalog recovery preserves existing data, metadata and history and is idempotent (2009.068625ms)\n✔ internal request has a total deadline and returns a controlled transport error (130.379916ms)\n✔ an explicitly idempotent request retries a lost response with the same key (33.896291ms)\n✔ a non-idempotent request never retries an ambiguous transport result (1.821ms)\n✔ business conflicts are preserved and are not retried (2.268667ms)\n(node:77358) TimeoutNegativeWarning: -1795461905297 is a negative number.\nTimeout duration was set to 1.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ Kafka delivers an acknowledged notification to the consumer group (3567.391083ms)\n✔ SIGTERM drains active HTTP and worker work before closing resources (489.047375ms)\n✔ a failed stop hook still closes remaining resources and exits with an error (103.563125ms)\n✔ many independent operations cannot exhaust the business-query pool while holding locks (183.574125ms)\n✔ migration serializes concurrent jobs and rolls back the entire SQL file on failure (2103.376542ms)\n✔ schema links enforce new writes, preserve legacy orphans and rerun without duplicating foreign keys (2172.584292ms)\n✔ two Payment processes start concurrently with DML-only credentials and shut down cleanly (1834.551791ms)\n✔ email adapter sends through SMTP and requires an accepted recipient (60.425958ms)\nℹ tests 35\nℹ suites 0\nℹ pass 35\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5289.932\n",
+  "browserOutput": "\n> @cinema/web@1.0.0 test:e2e\n> playwright test\n\n[WebServer] (node:72529) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:72599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 9 tests using 1 worker\n\n(node:72606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  ✓  1 e2e/booking.spec.js:2:1 › catalog → booking → My Tickets → mock checkout → paid QR and refund (4.0s)\n  ✓  2 e2e/booking.spec.js:59:1 › one-web admin creates a room/showtime, edits it, reads reports and rejects an invalid ticket (2.3s)\n  ✓  3 e2e/booking.spec.js:136:1 › sign-in form uses the configured canonical auth service (1.9s)\n  ✓  4 e2e/booking.spec.js:163:1 › original customer films retain poster, backdrop, trailer, duration and bookable sessions (1.2s)\n  ✓  5 e2e/payment.spec.js:26:3 › phamthehiep checkout preserves qr selection and confirms the booked ticket (661ms)\n  ✓  6 e2e/payment.spec.js:26:3 › phamthehiep checkout preserves card selection and confirms the booked ticket (834ms)\n  ✓  7 e2e/payment.spec.js:44:1 › checkout cancellation never marks a ticket paid or confirms its seats (634ms)\n  ✓  8 e2e/payment.spec.js:55:1 › expired checkout retains branch UI and disables successful payment (602ms)\n  ✓  9 e2e/payment.spec.js:64:1 › direct checkout without booking parameters reports the branch error screen (256ms)\n\n  9 passed (15.2s)\n",
+  "notes": [
+    "Initial browser run overlapped load measurement and timed out; isolated retry and complete sequential run passed.",
+    "Frontend build output was redirected to /tmp to preserve tracked assets.",
+    "Only isolated fixture databases were used."
+  ],
+  "mainStackFinalObservation": {
+    "legacyBackendRestarts": 0,
+    "postgresRestarts": 0,
+    "kafkaRestarts": 1,
+    "kafkaRestartCause": "Not determined; no sufficient Docker events retained. Shared-host interference is not excluded."
+  }
+}

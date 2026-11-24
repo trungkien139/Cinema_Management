@@ -1,0 +1,9 @@
+{
+  "verifiedAt": "2026-11-24T01:58:53.613Z",
+  "backup": "/Users/trungkien/Cinema_Management/database/backups/live-active-2026-11-24T01-57-58-776Z/database.dump",
+  "backupSha256": "955ff48653752a14c5cddbd28eeb17c5afd84ea7503afaef97ab6f942194929b",
+  "tables": 27,
+  "matched": true,
+  "rolesPreserved": true,
+  "restoreDatabase": "cinema_live_restore_verified_20261124"
+}

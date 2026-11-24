@@ -1,9 +1,9 @@
-const Redis = require("ioredis");
+const { createRedis } = require("../../../../../shared/redis");
 function createCatalogCache(redisUri, db) {
-  const redis = new Redis(redisUri, {
+  const redis = createRedis(redisUri, {
     connectTimeout: 1000,
     maxRetriesPerRequest: 1,
-    retryStrategy: () => null,
+    retryStrategy: (attempt) => Math.min(attempt * 100, 2000),
     enableOfflineQueue: false,
   });
   redis.on("error", () => {});

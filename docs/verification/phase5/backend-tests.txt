@@ -1,0 +1,156 @@
+
+> cinema-backend@1.0.0 test
+> node --test test/*.test.js services/payment/test/*.test.js
+
+✔ VNPay signatures verify the complete sorted request and reject tampering (4.924584ms)
+✔ canonical signature data excludes the provider signature fields (0.129042ms)
+✔ VNPay URL uses its signed, sorted parameters and Ho Chi Minh time (20.879208ms)
+▶ merged account, booking, payment and seat flows
+  ✔ register once, retain profile and rotate refresh tokens once (670.837042ms)
+  ✔ internal callbacks use service authentication; public routes require JWT (17.789459ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.777Z","event":"internal.http","targetService":"SEAT","durationMs":20,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.787Z","event":"internal.http","targetService":"SEAT","durationMs":5,"outcome":200}
+  ✔ seat writes require internal credentials and validate the catalog (59.221291ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.800Z","event":"internal.http","targetService":"SEAT","durationMs":8,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.809Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.819Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.824Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+  ✔ partial booking failure releases the holds already acquired (35.961ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.835Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.842Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.848Z","event":"internal.http","targetService":"PAYMENT","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","durationMs":4,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.880Z","event":"internal.http","targetService":"PAYMENT","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","durationMs":3,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.893Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.897Z","event":"internal.http","targetService":"BOOKING","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","durationMs":10,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.898Z","event":"internal.http","targetService":"PAYMENT","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","durationMs":14,"outcome":200}
+  ✔ concurrent initiation creates one payment; terminal callbacks are idempotent (79.531709ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.915Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.920Z","event":"internal.http","targetService":"PAYMENT","bookingId":"646bb163-5f0e-440d-8f19-755234c47127","durationMs":3,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.925Z","event":"internal.http","targetService":"BOOKING","bookingId":"646bb163-5f0e-440d-8f19-755234c47127","durationMs":2,"outcome":200}
+  ✔ simultaneous success/cancel attempts produce one consistent outcome (21.132958ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.931Z","event":"internal.http","targetService":"PAYMENT","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","durationMs":2,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.936Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.940Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.951Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.957Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.961Z","event":"internal.http","targetService":"PAYMENT","bookingId":"d64f2b15-99a2-4cae-bed9-271440ceca02","durationMs":2,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.970Z","event":"internal.http","targetService":"SEAT","durationMs":5,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.973Z","event":"internal.http","targetService":"BOOKING","bookingId":"d64f2b15-99a2-4cae-bed9-271440ceca02","durationMs":8,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.973Z","event":"internal.http","targetService":"PAYMENT","bookingId":"d64f2b15-99a2-4cae-bed9-271440ceca02","durationMs":11,"outcome":200}
+  ✔ cancel/refund retries do not release a seat belonging to a newer booking (50.952ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.987Z","event":"internal.http","targetService":"SEAT","durationMs":8,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:55.991Z","event":"internal.http","targetService":"PAYMENT","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","durationMs":2,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.000Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.003Z","event":"internal.http","targetService":"BOOKING","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","durationMs":8,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.003Z","event":"internal.http","targetService":"PAYMENT","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","durationMs":10,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.008Z","event":"internal.http","targetService":"PAYMENT","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","durationMs":3,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.012Z","event":"internal.http","targetService":"SEAT","durationMs":3,"outcome":200}
+  ✔ refund callback can re-enter Booking before Payment replies without waiting on its lock (36.344292ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.022Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.028Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+  ✔ batch confirmation rolls back when any hold is expired (18.720084ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.042Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+  ✔ expiration and release retries emit one release; stale idempotency keys cannot revive a hold (18.023583ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.061Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.065Z","event":"internal.http","targetService":"PAYMENT","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","durationMs":2,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.073Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.076Z","event":"internal.http","targetService":"BOOKING","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","durationMs":8,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.077Z","event":"internal.http","targetService":"PAYMENT","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","durationMs":10,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.087Z","event":"internal.http","targetService":"PAYMENT","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","durationMs":1,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.092Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+  ✔ refund recovery resumes after the provider committed but its response was lost (42.994667ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.103Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+  ✔ booking idempotency rejects payload reuse and survives concurrent retries (29.299833ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.149Z","event":"notification.received","correlationId":"42fb6860-2dec-4ef4-bdf9-994ae51d59bf","bookingId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067","eventId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.152Z","event":"outbox.published","correlationId":"42fb6860-2dec-4ef4-bdf9-994ae51d59bf","bookingId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067","eventId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.153Z","event":"notification.received","correlationId":"5bf680bc-5fa0-4bb8-bc3d-1b57f64dd02b","bookingId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067","eventId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.155Z","event":"outbox.published","correlationId":"5bf680bc-5fa0-4bb8-bc3d-1b57f64dd02b","bookingId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067","eventId":"d6ae8e5f-80cf-4f1c-83eb-f6e8a5c22067:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.156Z","event":"notification.received","correlationId":"cfb15647-8685-47fe-be8d-92e6d4c2a800","bookingId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59","eventId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.158Z","event":"outbox.published","correlationId":"cfb15647-8685-47fe-be8d-92e6d4c2a800","bookingId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59","eventId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.159Z","event":"notification.received","correlationId":"c20bbe4f-9bbe-48ba-8cfd-781c9640227c","bookingId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59","eventId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.161Z","event":"outbox.published","correlationId":"c20bbe4f-9bbe-48ba-8cfd-781c9640227c","bookingId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59","eventId":"7f414ce9-8ba0-4fa8-bb1d-b5d9ae928a59:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.161Z","event":"notification.received","correlationId":"200aab90-5016-4f8a-81ef-4be11fb8988c","bookingId":"e0077ead-3385-4532-89a4-7d58f6da5eaa","eventId":"e0077ead-3385-4532-89a4-7d58f6da5eaa:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.164Z","event":"outbox.published","correlationId":"200aab90-5016-4f8a-81ef-4be11fb8988c","bookingId":"e0077ead-3385-4532-89a4-7d58f6da5eaa","eventId":"e0077ead-3385-4532-89a4-7d58f6da5eaa:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.164Z","event":"notification.received","correlationId":"ad13b7d0-37d4-41d2-9be0-c5d516be4bef","bookingId":"beb0db8f-59ba-89ff-f708-604895044358","eventId":"beb0db8f-59ba-89ff-f708-604895044358:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.167Z","event":"outbox.published","correlationId":"ad13b7d0-37d4-41d2-9be0-c5d516be4bef","bookingId":"beb0db8f-59ba-89ff-f708-604895044358","eventId":"beb0db8f-59ba-89ff-f708-604895044358:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.167Z","event":"notification.received","correlationId":"fbf9d4b2-2478-47a4-b26c-017dc37df319","bookingId":"0cfffd93-3f26-4527-adfb-ea55b6c43019","eventId":"0cfffd93-3f26-4527-adfb-ea55b6c43019:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.169Z","event":"outbox.published","correlationId":"fbf9d4b2-2478-47a4-b26c-017dc37df319","bookingId":"0cfffd93-3f26-4527-adfb-ea55b6c43019","eventId":"0cfffd93-3f26-4527-adfb-ea55b6c43019:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.170Z","event":"notification.received","correlationId":"a6c5fd2f-74c3-412d-bc85-02a5a07fdce3","bookingId":"2ebb0e7d-4e6c-4984-8357-43f82c04875e","eventId":"2ebb0e7d-4e6c-4984-8357-43f82c04875e:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.173Z","event":"outbox.published","correlationId":"a6c5fd2f-74c3-412d-bc85-02a5a07fdce3","bookingId":"2ebb0e7d-4e6c-4984-8357-43f82c04875e","eventId":"2ebb0e7d-4e6c-4984-8357-43f82c04875e:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.173Z","event":"notification.received","correlationId":"17dba441-764c-4894-964d-f0b98236381e","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","eventId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.175Z","event":"outbox.published","correlationId":"17dba441-764c-4894-964d-f0b98236381e","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","eventId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.176Z","event":"notification.received","correlationId":"fd516699-b0c7-422f-8c7c-97e705b1e4d6","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","eventId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.178Z","event":"outbox.published","correlationId":"fd516699-b0c7-422f-8c7c-97e705b1e4d6","bookingId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4","eventId":"b340464b-8140-4dd8-88f3-8fc0d8cccaa4:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.178Z","event":"notification.received","correlationId":"e150c448-0aff-4f1d-8470-8590d2c3d174","bookingId":"d64f2b15-99a2-4cae-bed9-271440ceca02","eventId":"d64f2b15-99a2-4cae-bed9-271440ceca02:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.180Z","event":"outbox.published","correlationId":"e150c448-0aff-4f1d-8470-8590d2c3d174","bookingId":"d64f2b15-99a2-4cae-bed9-271440ceca02","eventId":"d64f2b15-99a2-4cae-bed9-271440ceca02:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.181Z","event":"notification.received","correlationId":"5a771955-23e0-484c-8e55-1d64e0bf3925","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","eventId":"80bfeffb-e7b5-4601-b337-6576aa2299d2:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.183Z","event":"outbox.published","correlationId":"5a771955-23e0-484c-8e55-1d64e0bf3925","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","eventId":"80bfeffb-e7b5-4601-b337-6576aa2299d2:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.184Z","event":"notification.received","correlationId":"ffe9020a-432b-4e7f-846c-c1448a9c29dc","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","eventId":"80bfeffb-e7b5-4601-b337-6576aa2299d2:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.186Z","event":"outbox.published","correlationId":"ffe9020a-432b-4e7f-846c-c1448a9c29dc","bookingId":"80bfeffb-e7b5-4601-b337-6576aa2299d2","eventId":"80bfeffb-e7b5-4601-b337-6576aa2299d2:BOOKING_CANCELLED","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.186Z","event":"notification.received","correlationId":"0b258d2f-dc30-4a0b-b669-a3484e785712","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","eventId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe:BOOKING_PAID","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.188Z","event":"outbox.published","correlationId":"0b258d2f-dc30-4a0b-b669-a3484e785712","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","eventId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe:BOOKING_PAID","outcome":"SENT"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.189Z","event":"notification.received","correlationId":"c0214a5b-8c50-46b1-970e-a035982603f5","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","eventId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe:BOOKING_CANCELLED","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.191Z","event":"outbox.published","correlationId":"c0214a5b-8c50-46b1-970e-a035982603f5","bookingId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe","eventId":"2e7fdaa9-675e-4bbe-a419-0753afe43dfe:BOOKING_CANCELLED","outcome":"SENT"}
+  ✔ outbox failure survives and notification consumption/delivery is deduplicated (85.631125ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.218Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.223Z","event":"internal.http","targetService":"PAYMENT","bookingId":"023ec83c-b10f-412b-b095-8d1b7317e195","durationMs":2,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.239Z","event":"internal.http","targetService":"SEAT","durationMs":1,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.242Z","event":"internal.http","targetService":"BOOKING","bookingId":"023ec83c-b10f-412b-b095-8d1b7317e195","durationMs":5,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.243Z","event":"internal.http","targetService":"PAYMENT","durationMs":8,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.249Z","event":"internal.http","targetService":"BOOKING","bookingId":"023ec83c-b10f-412b-b095-8d1b7317e195","durationMs":2,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.250Z","event":"internal.http","targetService":"PAYMENT","durationMs":5,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.253Z","event":"internal.http","targetService":"PAYMENT","bookingId":"023ec83c-b10f-412b-b095-8d1b7317e195","durationMs":1,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.257Z","event":"internal.http","targetService":"SEAT","durationMs":3,"outcome":200}
+  ✔ recovery completes a payment after Seat committed but the HTTP reply was lost (49.745916ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.567Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.570Z","event":"internal.http","targetService":"PAYMENT","bookingId":"4b1a4c02-56a7-498f-b2e8-ecc388794963","durationMs":2,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.577Z","event":"internal.http","targetService":"SEAT","durationMs":3,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.579Z","event":"internal.http","targetService":"BOOKING","bookingId":"4b1a4c02-56a7-498f-b2e8-ecc388794963","durationMs":7,"outcome":200}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:56.580Z","event":"internal.http","targetService":"PAYMENT","bookingId":"4b1a4c02-56a7-498f-b2e8-ecc388794963","durationMs":9,"outcome":200}
+  ✔ single-web admin manages rooms and rejects overlapping or already-sold showtime edits (374.477875ms)
+  ✔ catalog cache reduces repeated full reads and invalidates after a DB mutation (116.325833ms)
+  ✔ password changes revoke old sessions and return a refreshable replacement (842.608125ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:57.603Z","event":"internal.http","targetService":"SEAT","durationMs":7,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:57.610Z","event":"internal.http","targetService":"SEAT","durationMs":4,"outcome":200}
+  ✔ lost INSERT acknowledgement reconciles booking before releasing its holds (19.249083ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:57.620Z","event":"internal.http","targetService":"SEAT","durationMs":6,"outcome":201}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51375","time":"2026-11-24T01:04:57.624Z","event":"internal.http","targetService":"PAYMENT","bookingId":"cb4faf58-483f-41ed-899f-b45a85c5b233","durationMs":2,"outcome":201}
+  ✔ recovery stops at REVIEW when a stale payment has no durable provider outcome (18.57325ms)
+  ✔ disabled accounts cannot log in or refresh (1051.458125ms)
+✔ merged account, booking, payment and seat flows (3978.967625ms)
+✔ original web catalog recovery preserves existing data, metadata and history and is idempotent (485.513666ms)
+✔ internal request has a total deadline and returns a controlled transport error (111.48575ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51377","time":"2026-11-24T01:04:54.940Z","event":"internal.http","durationMs":3,"outcome":200}
+✔ an explicitly idempotent request retries a lost response with the same key (34.427333ms)
+✔ a non-idempotent request never retries an ambiguous transport result (1.480792ms)
+✔ business conflicts are preserved and are not retried (1.4755ms)
+(node:51378) TimeoutNegativeWarning: -1795482294838 is a negative number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Kafka delivers an acknowledged notification to the consumer group (3456.525ms)
+✔ SIGTERM drains active HTTP and worker work before closing resources (450.004041ms)
+✔ a failed stop hook still closes remaining resources and exits with an error (134.620209ms)
+✔ many independent operations cannot exhaust the business-query pool while holding locks (99.507084ms)
+✔ migration serializes concurrent jobs and rolls back the entire SQL file on failure (948.479875ms)
+✔ structured fields redact secrets and nested personal data (1.516375ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51382","time":"2026-11-24T01:04:54.816Z","event":"internal.http","correlationId":"trace-fixture-1","durationMs":14,"outcome":200}
+✔ correlation propagates through the internal HTTP client (22.335625ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51382","time":"2026-11-24T01:04:55.323Z","event":"notification.received","eventId":"b:CANCELLED","bookingId":"b","correlationId":"trace-events","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-51382","time":"2026-11-24T01:04:55.348Z","event":"outbox.published","correlationId":"trace-outbox","bookingId":"b","eventId":"b:BOOKING_PAID","outcome":"SENT"}
+✔ versioned inbox ignores duplicates/old events and workers do not hold DB row locks across network calls (547.193834ms)
+✔ readiness keeps Booking available when Kafka degrades but rejects a missing Seat dependency (38.474209ms)
+▶ ownership migrates one domain at a time, denies foreign tables and rolls back without losing rows
+  ✔ all twenty role/foreign-domain pairs reject both SELECT and DELETE (222.535167ms)
+  ✔ projection ignores duplicate and old versions (52.981208ms)
+✔ ownership migrates one domain at a time, denies foreign tables and rolls back without losing rows (914.397458ms)
+✔ schema links enforce new writes, preserve legacy orphans and rerun without duplicating foreign keys (895.567375ms)
+✔ two Payment processes start concurrently with DML-only credentials and shut down cleanly (710.002625ms)
+✔ email adapter sends through SMTP and requires an accepted recipient (35.719083ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4118.852667
