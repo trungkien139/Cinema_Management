@@ -1,0 +1,47 @@
+# Patroni for the Tailscale multihost profile. Per-node values come from environment:
+# PATRONI_NAME, PATRONI_ETCD3_HOSTS, PATRONI_RESTAPI_CONNECT_ADDRESS,
+# PATRONI_POSTGRESQL_CONNECT_ADDRESS and the superuser/replication credentials.
+scope: cinema-lan
+namespace: /cinema-lan/
+restapi:
+  listen: 0.0.0.0:8008
+bootstrap:
+  dcs:
+    # Relaxed timers: peers talk over a relayed VPN (~80-150 ms) and laptops change networks.
+    ttl: 45
+    loop_wait: 10
+    retry_timeout: 15
+    maximum_lag_on_failover: 1048576
+    check_timeline: true
+    # Two PostgreSQL nodes (B, C). Synchronous replication protects acknowledged commits;
+    # strict mode is OFF so the primary keeps accepting writes while the standby is away.
+    # Decision recorded in docs/MULTIHOST_PLAN.md; do not silently change.
+    synchronous_mode: true
+    synchronous_mode_strict: false
+    synchronous_node_count: 1
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        max_connections: 160
+        shared_buffers: 64MB
+        wal_level: replica
+        hot_standby: 'on'
+        max_wal_senders: 8
+        max_replication_slots: 8
+        wal_keep_size: 256MB
+        synchronous_commit: 'on'
+  initdb: [encoding: UTF8, data-checksums, auth-host: scram-sha-256]
+  pg_hba:
+    - host replication replicator all scram-sha-256
+    - host all all all scram-sha-256
+    - local all all trust
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data/pgdata
+  bin_dir: /usr/lib/postgresql/16/bin
+  parameters:
+    unix_socket_directories: /tmp
+tags:
+  nofailover: false
+  noloadbalance: false

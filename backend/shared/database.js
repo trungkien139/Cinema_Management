@@ -32,7 +32,8 @@ class FailoverPool extends EventEmitter {
  async end(){await Promise.all(this.pools.map(pool=>pool.end()));}
 }
 function createPool(connectionString,options={}){
- const settings={max:Number(process.env.DB_POOL_MAX)||10,connectionTimeoutMillis:1500,idleTimeoutMillis:10000,...options};
+ // Multi-host links (e.g. a relayed VPN) need a longer connect budget than one Docker host.
+ const settings={max:Number(process.env.DB_POOL_MAX)||10,connectionTimeoutMillis:Number(process.env.DB_CONNECT_TIMEOUT_MS)||1500,idleTimeoutMillis:10000,...options};
  const hosts=process.env.DATABASE_FAILOVER_HOSTS?.split(',').map(x=>x.trim()).filter(Boolean);
  const pool=hosts?.length?new FailoverPool(connectionString,settings,hosts):new Pool({connectionString,...settings});
  pool.on('error',error=>log('database.connection_lost',{outcome:error.code||'connection_error'}));
