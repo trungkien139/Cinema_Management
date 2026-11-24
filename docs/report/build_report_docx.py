@@ -116,7 +116,7 @@ def add_table(lines):
                 for run in p.runs:run.font.color.rgb=RGBColor(255,255,255)
     paragraph()
 
-WIDE={'03-architecture','07-create','08-payment','09-refund','13-events','16-erd','18-erd-catalog','19-erd-booking','20-erd-seat-payment-notification','21-multihost-target'}
+WIDE={'07-create','08-payment','09-refund','13-events','16-erd','18-erd-catalog','19-erd-booking','20-erd-seat-payment-notification','21-multihost-target'}
 images=[]
 def add_image(alt,ref):
     path=ROOT/ref
@@ -168,8 +168,12 @@ while i<len(lines):
         if text.startswith(('HỌC VIỆN ','TÀI LIỆU PHÂN TÍCH ','HỆ THỐNG QUẢN LÝ')):
             p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_before=Pt(24);p.paragraph_format.space_after=Pt(24)
         i+=1;continue
-    if line.startswith('- '):
-        p=paragraph('• '+line[2:]);p.paragraph_format.left_indent=Cm(.5);p.paragraph_format.first_line_indent=Cm(-.5)
+    stripped=line.lstrip()
+    if stripped.startswith('- '):
+        indent_level=(len(line)-len(stripped))//2
+        p=paragraph('• '+stripped[2:])
+        p.paragraph_format.left_indent=Cm(.5 + .5*indent_level)
+        p.paragraph_format.first_line_indent=Cm(-.5)
     else:
         p=paragraph(line)
         if re.match(r'^\d+\. ',line):p.paragraph_format.left_indent=Cm(.6);p.paragraph_format.first_line_indent=Cm(-.6)
