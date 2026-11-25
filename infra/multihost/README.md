@@ -6,7 +6,7 @@ Kế hoạch gốc: [MULTIHOST_PLAN.md](../../docs/MULTIHOST_PLAN.md). Ba máy �
 |---|---|---|---|
 | A | Mac (ARM) | 100.90.1.98 | etcd, Redis + Sentinel, Kafka 1, Catalog, Notification |
 | B | Windows | 100.89.119.61 | etcd, **PostgreSQL (primary ban đầu)**, Redis + Sentinel (primary ban đầu), Kafka 2, HAProxy + Nginx, Catalog, Seat, Booking, Payment |
-| C | Windows | 100.91.49.103 | etcd, PostgreSQL (standby), Redis + Sentinel, Kafka 3, HAProxy + Nginx, Seat, Booking, Payment, Notification |
+| C | Windows | 100.93.150.22 | etcd, PostgreSQL (standby), Redis + Sentinel, Kafka 3, HAProxy + Nginx, Seat, Booking, Payment, Notification |
 
 Mỗi service có 2 instance trên 2 máy khác nhau.
 
@@ -16,7 +16,7 @@ Mỗi service có 2 instance trên 2 máy khác nhau.
 - **PostgreSQL chỉ chạy trên B và C** (cùng kiến trúc amd64). Mac ARM không chạy PostgreSQL.
 - **Có `synchronous_mode`, tắt `synchronous_mode_strict`.** Commit đã ACK vẫn có trên standby đồng bộ. Khi standby vắng mặt (máy đổi mạng), primary vẫn tiếp tục ghi. Chỉ mất dữ liệu nếu máy thứ hai cũng hỏng trước khi standby đồng bộ lại.
 - **Một database `cinema_management` với 5 schema và 5 role riêng** (`scripts/bootstrap-ownership.js`). Profile này không dùng chế độ 5 database độc lập, vì chế độ đó cần import từ dữ liệu live.
-- **Không có VIP hay URL tự chuyển.** Web có ở `http://100.89.119.61:5174` (B) và `http://100.91.49.103:5174` (C). Khi B chết, người dùng phải tự đổi sang C (mức LAN-1).
+- **Không có VIP hay URL tự chuyển.** Web có ở `http://100.89.119.61:5174` (B) và `http://100.93.150.22:5174` (C). Khi B chết, người dùng phải tự đổi sang C (mức LAN-1).
 - **Không có watchdog hay fencing** trên Docker Desktop. Chỉ cam kết chịu được *một máy dừng hẳn*. Mất mạng một phía (partition) chưa được cam kết.
 - Cổng nội bộ `/api/*/internal/` chỉ có ở Nginx `:18082` (tailnet), bị chặn ở web công khai `:5174`.
 
@@ -32,12 +32,12 @@ Mỗi service có 2 instance trên 2 máy khác nhau.
 | Biến | A | B | C |
 |---|---|---|---|
 | `NODE` | `a` | `b` | `c` |
-| `NODE_IP` | `100.90.1.98` | `100.89.119.61` | `100.91.49.103` |
+| `NODE_IP` | `100.90.1.98` | `100.89.119.61` | `100.93.150.22` |
 | `BIND_IP` | `100.90.1.98` | `0.0.0.0` | `0.0.0.0` |
 | `KAFKA_NODE_ID` | `1` | `2` | `3` |
-| `PEER_EDGE_IP` | (không dùng) | `100.91.49.103` | `100.89.119.61` |
+| `PEER_EDGE_IP` | (không dùng) | `100.93.150.22` | `100.89.119.61` |
 | `DB_PROXY_HOSTS` | B,C | `IP_B:6432,IP_C:6432` | `IP_C:6432,IP_B:6432` |
-| `INTERNAL_API_PRIMARY` | IP_B:18082 | `100.89.119.61:18082` | `100.91.49.103:18082` |
+| `INTERNAL_API_PRIMARY` | IP_B:18082 | `100.89.119.61:18082` | `100.93.150.22:18082` |
 | `INTERNAL_API_HOSTS` | B,C | `IP_B:18082,IP_C:18082` | `IP_C:18082,IP_B:18082` |
 
 ## Chạy lần đầu (theo đúng thứ tự)
@@ -55,7 +55,7 @@ Windows: `.\infra\multihost\start.ps1 <bước>`. Mac: `./infra/multihost/start.
 | 7 | `init` | **chỉ B, chỉ một lần** | Tạo topic `cinema.notifications` (RF3, min ISR 2) và schema, role |
 | 8 | `apps` | A, B, C | `start.ps1 status`: web 5174 và nginx 18082 trả 200 |
 
-Mở web: `http://100.89.119.61:5174` hoặc `http://100.91.49.103:5174`, từ một máy bất kỳ trong tailnet.
+Mở web: `http://100.89.119.61:5174` hoặc `http://100.93.150.22:5174`, từ một máy bất kỳ trong tailnet.
 
 ## Vận hành
 
