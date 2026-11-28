@@ -8,6 +8,17 @@ const VN_TZ = "Asia/Ho_Chi_Minh";
 const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const MONTHS = ["Th 1", "Th 2", "Th 3", "Th 4", "Th 5", "Th 6", "Th 7", "Th 8", "Th 9", "Th 10", "Th 11", "Th 12"];
 
+// crypto.randomUUID only exists in secure contexts (HTTPS or localhost). The multihost
+// edges are plain HTTP on Tailscale IPs, so fall back to getRandomValues (available everywhere).
+function newIntentKey() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 function dateKeyOf(value) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: VN_TZ,
@@ -67,7 +78,7 @@ export function BookingModal({ movie, onClose }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const busy = useRef(false);
-  const intentKey = useRef(crypto.randomUUID());
+  const intentKey = useRef(newIntentKey());
 
   useEffect(() => {
     let active = true;
@@ -107,7 +118,7 @@ export function BookingModal({ movie, onClose }) {
     setDetail(null);
     setLoading(true);
     setError("");
-    intentKey.current = crypto.randomUUID();
+    intentKey.current = newIntentKey();
     async function load() {
       const revision = ++generation;
       try {
@@ -224,7 +235,7 @@ export function BookingModal({ movie, onClose }) {
       await bookingApi.delete(`/${pendingBooking.bookingId}`);
       setPendingBooking(null);
       setSelectedSeats([]);
-      intentKey.current = crypto.randomUUID();
+      intentKey.current = newIntentKey();
     } catch {
       setError("Chưa hủy được đơn. Hãy kiểm tra mục vé.");
     } finally {
@@ -335,7 +346,7 @@ export function BookingModal({ movie, onClose }) {
                     setSelectedSeats((old) =>
                       old.includes(id) ? old.filter((s) => s !== id) : [...old, id],
                     );
-                    intentKey.current = crypto.randomUUID();
+                    intentKey.current = newIntentKey();
                   }}
                 />
                 <div className="seat-legend">
