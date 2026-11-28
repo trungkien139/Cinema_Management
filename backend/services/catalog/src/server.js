@@ -4,14 +4,25 @@ const cors = require("cors");
 const env = require("./config/env");
 const { connectDb, getPool } = require("./config/db");
 const { installShutdown } = require("../../../shared/lifecycle");
+const { withLock } = require("../../../shared/transaction");
 const { createCatalogRouter } = require("./modules/catalog/catalog.controller");
 const { seedCatalog } = require("./modules/catalog/catalog.seed");
 const { seedShowtimes } = require("./modules/catalog/showtime.seed");
 
 async function start() {
   await connectDb(env.databaseUrl);
-  await seedCatalog();
-  await seedShowtimes();
+  // Two catalog instances (multihost: A and B) may boot together on an empty database.
+  // Both would see "no showtimes" and generate the schedule twice, so seed under one
+  // cluster-wide advisory lock. If another instance holds it, that instance is seeding.
+  try {
+    await withLock(getPool(), "catalog:seed", async () => {
+      await seedCatalog();
+      await seedShowtimes();
+    });
+  } catch (error) {
+    if (error.message !== "OPERATION_IN_PROGRESS") throw error;
+    console.log("catalog seed skipped: another instance is seeding");
+  }
 
   env.catalogCache = require("./modules/catalog/cache").createCatalogCache(
     env.redisUri,
