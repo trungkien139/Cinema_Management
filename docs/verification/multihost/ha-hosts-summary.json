@@ -1,0 +1,505 @@
+{
+  "completedAt": "2026-11-29T11:52:25.627021+00:00",
+  "scope": "Hard stop of all 12 CineMax containers on one host; physical host, Tailscale and management Agents remain running",
+  "allHostsHaveFullPassingTrial": true,
+  "allRawAttemptsPassed": false,
+  "totalAttempts": 5,
+  "allTrialHostsRestored": true,
+  "allAcknowledgedSamplesUnchanged": true,
+  "ackSampleScope": "One fully acknowledged CANCELLED/REFUNDED booking with associated payment, released holds and notification IDs per trial; not continuous write/in-flight COMMIT coverage or global RPO guarantee",
+  "passedTrials": {
+    "a": {
+      "node": "a",
+      "survivors": [
+        "b",
+        "c"
+      ],
+      "originDuringFault": "http://100.89.119.61:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "a60d67f7-519b-ae7c-3005-43bd693ad234",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1160,
+        "catalogReadReadyMs": 67259,
+        "allSurvivorServicesReadyMs": 158604,
+        "infrastructureAndAckVerifiedMs": 161666,
+        "newBookingAckMs": 187318,
+        "newPaymentAckMs": 200034,
+        "restoreAndRejoinMs": 40115
+      },
+      "faultStartedAt": "2026-11-29T11:32:15.644674+00:00",
+      "stoppedContainers": [
+        "payment",
+        "catalog",
+        "seat",
+        "notification",
+        "booking",
+        "haproxy",
+        "pg",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "b",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T113145Z-0fea9e",
+      "report": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/a-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "b4cc6c26-6b92-90b1-b5ce-681d9c6e1e63:BOOKING_CANCELLED",
+          "b4cc6c26-6b92-90b1-b5ce-681d9c6e1e63:BOOKING_PAID"
+        ],
+        "fixtureDisabled": true
+      }
+    },
+    "b": {
+      "node": "b",
+      "survivors": [
+        "a",
+        "c"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "d68eea1f-91ba-5fe7-c364-120bd09328b0",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1889,
+        "catalogReadReadyMs": 6700,
+        "allSurvivorServicesReadyMs": 6700,
+        "infrastructureAndAckVerifiedMs": 65430,
+        "newBookingAckMs": 82360,
+        "newPaymentAckMs": 95322,
+        "restoreAndRejoinMs": 14833
+      },
+      "faultStartedAt": "2026-11-29T11:40:46.718223+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T114023Z-b4367f",
+      "report": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/b-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "8d901d91-9fa5-56fe-c236-f22c9130d84e:BOOKING_PAID",
+          "8d901d91-9fa5-56fe-c236-f22c9130d84e:BOOKING_CANCELLED"
+        ],
+        "fixtureDisabled": true
+      }
+    },
+    "c": {
+      "node": "c",
+      "survivors": [
+        "a",
+        "b"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "30356393-27b2-e739-1f74-0e961fa992ce",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1817,
+        "catalogReadReadyMs": 7250,
+        "allSurvivorServicesReadyMs": 10332,
+        "infrastructureAndAckVerifiedMs": 28690,
+        "newBookingAckMs": 50128,
+        "newPaymentAckMs": 82463,
+        "restoreAndRejoinMs": 13360
+      },
+      "faultStartedAt": "2026-11-29T11:48:56.682107+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "a",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T114735Z-912563",
+      "report": "docs/verification/multihost/ha-hosts-20261129T114735Z-912563/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T114735Z-912563/c-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "a80da105-b91d-9d71-228e-d2a701b5bd8c:BOOKING_PAID",
+          "a80da105-b91d-9d71-228e-d2a701b5bd8c:BOOKING_CANCELLED"
+        ],
+        "fixtureDisabled": true
+      }
+    }
+  },
+  "allAttempts": [
+    {
+      "node": "a",
+      "survivors": [
+        "b",
+        "c"
+      ],
+      "originDuringFault": "http://100.89.119.61:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "a60d67f7-519b-ae7c-3005-43bd693ad234",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1160,
+        "catalogReadReadyMs": 67259,
+        "allSurvivorServicesReadyMs": 158604,
+        "infrastructureAndAckVerifiedMs": 161666,
+        "newBookingAckMs": 187318,
+        "newPaymentAckMs": 200034,
+        "restoreAndRejoinMs": 40115
+      },
+      "faultStartedAt": "2026-11-29T11:32:15.644674+00:00",
+      "stoppedContainers": [
+        "payment",
+        "catalog",
+        "seat",
+        "notification",
+        "booking",
+        "haproxy",
+        "pg",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "b",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T113145Z-0fea9e",
+      "report": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/a-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "b4cc6c26-6b92-90b1-b5ce-681d9c6e1e63:BOOKING_CANCELLED",
+          "b4cc6c26-6b92-90b1-b5ce-681d9c6e1e63:BOOKING_PAID"
+        ],
+        "fixtureDisabled": true
+      }
+    },
+    {
+      "node": "b",
+      "survivors": [
+        "a",
+        "c"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "b",
+      "ackBookingId": "0d6fe424-d866-2095-cb9d-9d48c2cc8b46",
+      "passed": false,
+      "metrics": {
+        "killBatchMs": 1931,
+        "catalogReadReadyMs": 7679,
+        "allSurvivorServicesReadyMs": 34119,
+        "infrastructureAndAckVerifiedMs": 92862,
+        "restoreAndRejoinMs": 31051,
+        "newBookingAckMs": 106300,
+        "newPaymentAckMs": 116264
+      },
+      "faultStartedAt": "2026-11-29T11:36:52.618508+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "restoredAndRejoined": true,
+      "runId": "20261129T113145Z-0fea9e",
+      "report": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/b-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": null,
+        "seatReleased": null,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": null,
+        "fixtureDisabled": true
+      }
+    },
+    {
+      "node": "b",
+      "survivors": [
+        "a",
+        "c"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "d68eea1f-91ba-5fe7-c364-120bd09328b0",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1889,
+        "catalogReadReadyMs": 6700,
+        "allSurvivorServicesReadyMs": 6700,
+        "infrastructureAndAckVerifiedMs": 65430,
+        "newBookingAckMs": 82360,
+        "newPaymentAckMs": 95322,
+        "restoreAndRejoinMs": 14833
+      },
+      "faultStartedAt": "2026-11-29T11:40:46.718223+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T114023Z-b4367f",
+      "report": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/b-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "8d901d91-9fa5-56fe-c236-f22c9130d84e:BOOKING_PAID",
+          "8d901d91-9fa5-56fe-c236-f22c9130d84e:BOOKING_CANCELLED"
+        ],
+        "fixtureDisabled": true
+      }
+    },
+    {
+      "node": "c",
+      "survivors": [
+        "a",
+        "b"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "bde4ba92-2c9d-c98c-6bbf-3cacef9c9def",
+      "passed": false,
+      "metrics": {
+        "killBatchMs": 1745,
+        "catalogReadReadyMs": 61220,
+        "allSurvivorServicesReadyMs": 66735,
+        "infrastructureAndAckVerifiedMs": 69765,
+        "restoreAndRejoinMs": 61390,
+        "newBookingAckMs": 103440,
+        "newPaymentAckMs": 127779
+      },
+      "faultStartedAt": "2026-11-29T11:42:59.474326+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "a",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "restoredAndRejoined": true,
+      "runId": "20261129T114023Z-b4367f",
+      "report": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/c-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": null,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": null,
+        "fixtureDisabled": true
+      }
+    },
+    {
+      "node": "c",
+      "survivors": [
+        "a",
+        "b"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "30356393-27b2-e739-1f74-0e961fa992ce",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1817,
+        "catalogReadReadyMs": 7250,
+        "allSurvivorServicesReadyMs": 10332,
+        "infrastructureAndAckVerifiedMs": 28690,
+        "newBookingAckMs": 50128,
+        "newPaymentAckMs": 82463,
+        "restoreAndRejoinMs": 13360
+      },
+      "faultStartedAt": "2026-11-29T11:48:56.682107+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "a",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true,
+      "runId": "20261129T114735Z-912563",
+      "report": "docs/verification/multihost/ha-hosts-20261129T114735Z-912563/report.json",
+      "flowReport": "docs/verification/multihost/ha-hosts-20261129T114735Z-912563/c-during-flow.json",
+      "flowObserved": {
+        "paid": true,
+        "singlePayment": true,
+        "cancelledAndRefunded": true,
+        "seatReleased": true,
+        "readRetries": null,
+        "cancelReconciliations": null,
+        "notificationEvents": [
+          "a80da105-b91d-9d71-228e-d2a701b5bd8c:BOOKING_PAID",
+          "a80da105-b91d-9d71-228e-d2a701b5bd8c:BOOKING_CANCELLED"
+        ],
+        "fixtureDisabled": true
+      }
+    }
+  ],
+  "observedTransientErrors": [
+    {
+      "node": "b",
+      "error": "Initial cancel HTTP409; same booking later CANCELLED/REFUNDED and hold RELEASED",
+      "evidence": "docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/b-cancel-followup.json"
+    },
+    {
+      "node": "c",
+      "error": "Final read-only seat GET HTTP500 Connection terminated unexpectedly after payment/refund succeeded; later read showed AVAILABLE",
+      "evidence": "docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/c-read-followup.json"
+    }
+  ],
+  "testClientPolicy": "Bounded retries only for read-only HTTP; cancellation resumes/reconciles same CANCELLING booking, existing pay idempotency unchanged; no blind SQL/transaction replay",
+  "finalCluster": {
+    "readyInstances": 15,
+    "postgresPrimary": "a",
+    "timeline": 11,
+    "systemIdentifier": "7713249656756183072",
+    "redisMaster": "a",
+    "kafkaISR": [
+      3,
+      3,
+      3
+    ],
+    "restorePoliciesVerified": true,
+    "activeFixtureAccounts": 0,
+    "nonTerminalFixtureBookings": 0
+  },
+  "backup": "docs/verification/multihost/ha-backup.json",
+  "remaining": [
+    "physical power-off or kernel failure",
+    "network partition/fencing/watchdog",
+    "external ingress/VIP automatic browser failover",
+    "continuous ACK stream/global RPO/in-flight COMMIT",
+    "coordinated five-database restore rehearsal",
+    "real merchant/SMTP delivery"
+  ]
+}

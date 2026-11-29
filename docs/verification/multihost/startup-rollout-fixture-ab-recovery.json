@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-11-29T11:08:43.804Z",
+  "primary": "pg-a",
+  "booking": {
+    "booking_id": "4950461c-0f6e-39b7-cb45-fffbbfc70b85",
+    "booking_status": "CANCELLED",
+    "payment_status": "REFUNDED",
+    "hold_ids": [
+      "9c14793a-b4fb-40bd-9905-bf1ecf52292e"
+    ],
+    "showtime_id": "54650d7c-631c-4a92-8bfc-88c48d80589c",
+    "seat_ids": [
+      "A1"
+    ],
+    "fixture_active": false
+  },
+  "payment": [
+    {
+      "status": "REFUNDED",
+      "payment_ref": "b4f810985f504301a34db930ca7342d4"
+    }
+  ],
+  "holds": [
+    {
+      "hold_id": "9c14793a-b4fb-40bd-9905-bf1ecf52292e",
+      "status": "RELEASED"
+    }
+  ]
+}

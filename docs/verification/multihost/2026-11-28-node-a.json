@@ -1,0 +1,152 @@
+{
+  "recordedAt": "2026-11-28T16:59:08.614726+00:00",
+  "scope": "Add PostgreSQL/Patroni, HAProxy and Nginx on Mac A. No forced failover or destructive test.",
+  "checks": [
+    {
+      "check": "web",
+      "url": "http://100.90.1.98:5174/",
+      "http": 200
+    },
+    {
+      "check": "web-health",
+      "url": "http://100.90.1.98:5174/health",
+      "http": 200
+    },
+    {
+      "check": "catalog-api",
+      "url": "http://100.90.1.98:5174/api/catalog/movies",
+      "http": 200,
+      "items": 20
+    },
+    {
+      "check": "nginx-public",
+      "url": "http://100.90.1.98:18081/health",
+      "http": 200
+    },
+    {
+      "check": "nginx-internal",
+      "url": "http://100.90.1.98:18082/health",
+      "http": 200
+    },
+    {
+      "check": "patroni",
+      "url": "http://100.90.1.98:18080/patroni",
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-28 16:56:14.853386+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 83967112,
+          "replayed_location": 83967112,
+          "replayed_timestamp": "2026-11-28 16:59:08.489739+00:00",
+          "paused": false
+        },
+        "timeline": 2,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1795885146,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-a"
+        }
+      }
+    },
+    {
+      "check": "standby-check",
+      "url": "http://100.90.1.98:18080/replica",
+      "http": 200
+    },
+    {
+      "check": "primary-check",
+      "url": "http://100.90.1.98:18080/primary",
+      "http": 503
+    },
+    {
+      "check": "catalog-ready",
+      "url": "http://100.90.1.98:14006/ready",
+      "http": 200
+    },
+    {
+      "check": "notification-ready",
+      "url": "http://100.90.1.98:14005/ready",
+      "http": 200
+    }
+  ],
+  "cluster": {
+    "members": [
+      {
+        "name": "pg-a",
+        "role": "replica",
+        "state": "streaming",
+        "api_url": "http://100.90.1.98:18080/patroni",
+        "host": "100.90.1.98",
+        "port": 25432,
+        "timeline": 2,
+        "receive_lag": 0,
+        "receive_lsn": "0/5013B28",
+        "replay_lag": 0,
+        "replay_lsn": "0/5013B28",
+        "lag": 0,
+        "lsn": "0/5013B28"
+      },
+      {
+        "name": "pg-b",
+        "role": "sync_standby",
+        "state": "streaming",
+        "api_url": "http://100.89.119.61:18080/patroni",
+        "host": "100.89.119.61",
+        "port": 25432,
+        "timeline": 2,
+        "receive_lag": 0,
+        "receive_lsn": "0/5013B28",
+        "replay_lag": 0,
+        "replay_lsn": "0/5013B28",
+        "lag": 0,
+        "lsn": "0/5013B28"
+      },
+      {
+        "name": "pg-c",
+        "role": "leader",
+        "state": "running",
+        "api_url": "http://100.93.150.22:18080/patroni",
+        "host": "100.93.150.22",
+        "port": 25432,
+        "timeline": 2
+      }
+    ],
+    "scope": "cinema-lan"
+  },
+  "sqlVerification": {
+    "systemIdentifier": "7713249656756183072",
+    "localAIsStandby": true,
+    "proxyARoutesToPrimary": true,
+    "movieCountOnAAndC": 20,
+    "runtimeDatabases": [
+      "cinema_management",
+      "postgres"
+    ],
+    "ownerSchemas": [
+      "booking",
+      "catalog",
+      "notification",
+      "payment",
+      "seat"
+    ]
+  },
+  "limitations": [
+    "B/C configuration rollout not performed from Mac; update their HAProxy backend list before testing pg-a promotion via all proxies.",
+    "One synchronous standby required while available, strict mode off.",
+    "No host-down/failover rehearsal performed in this change.",
+    "A Catalog readiness returned transient HTTP 503 during first checks (1s dependency probe budget); latest checks are recorded without hiding this observation. A apps now prefer the new local proxies."
+  ],
+  "checksPassed": [
+    "HAProxy syntax in actual container",
+    "Nginx syntax in actual container",
+    "Frontend production build",
+    "Shell syntax",
+    "Mocked negative tests: missing HAProxy file and missing Patroni cluster initialization block startup"
+  ]
+}

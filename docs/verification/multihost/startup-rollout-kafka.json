@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-29T10:54:01.686Z",
+  "topics": [
+    {
+      "name": "cinema.notifications",
+      "partitions": [
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 0,
+          "leader": 3,
+          "replicas": [
+            3,
+            1,
+            2
+          ],
+          "isr": [
+            3,
+            1,
+            2
+          ],
+          "offlineReplicas": []
+        },
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 1,
+          "leader": 1,
+          "replicas": [
+            1,
+            2,
+            3
+          ],
+          "isr": [
+            3,
+            1,
+            2
+          ],
+          "offlineReplicas": []
+        },
+        {
+          "partitionErrorCode": 0,
+          "partitionId": 2,
+          "leader": 2,
+          "replicas": [
+            2,
+            3,
+            1
+          ],
+          "isr": [
+            3,
+            1,
+            2
+          ],
+          "offlineReplicas": []
+        }
+      ]
+    }
+  ]
+}

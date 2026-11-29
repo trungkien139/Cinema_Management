@@ -1,367 +1,297 @@
-# Kế hoạch CineMax đa máy — 1 Mac và 2 Windows qua IP LAN
+# CineMax multihost — trạng thái vận hành và kế hoạch tiếp theo
 
-**Cập nhật: 24/11/2026. Trạng thái: kế hoạch cấu hình, chưa triển khai trên máy đích.**
+**Cập nhật: 29/11/2026, múi giờ Việt Nam — topology cấu hình: 15 instance ứng dụng.** Đây là tài liệu hiện hành cho cụm **một Mac và hai Windows, kết nối qua Tailscale**. Phân biệt nghiệm thu lúc cả ba máy online với trạng thái kết nối cuối phiên ở checkpoint bên dưới.
 
-> **Cập nhật 25/11/2026: chuyển sang Tailscale.** Ba máy hiện ở ba nơi khác nhau và thường đổi mạng, nên cụm dùng IP Tailscale `100.x` thay cho IP LAN. Mạng giữa các máy đã kiểm chứng (giai đoạn 1–2, container gọi chéo đủ 6 chiều, hiện đi qua relay khoảng 80 ms). Cấu hình chạy được nằm ở [infra/multihost/](../infra/multihost/README.md). Các điểm khác so với tài liệu dưới đây: PostgreSQL chỉ chạy trên B và C, `synchronous_mode_strict` tắt, dùng một database với 5 schema/role, timeout đã nới. Các phần về IP LAN, DHCP reservation và LAN-2 bên dưới chỉ còn dùng khi gom ba máy về chung một mạng.
+- **Checkpoint trước khi B/C offline: mỗi máy A/B/C chạy đủ năm service, tổng 15 instance**, vẫn dùng năm database riêng; [bằng chứng replica và gateway](verification/multihost/fifteen-instances.json). Đợt chuyển database trước đó có 10 instance; xem [nghiệm thu chuyển đổi](verification/multihost/independent-cutover.json), [10 instance ở thời điểm cutover](verification/multihost/independent-instances.json), [SQL trên ba máy](verification/multihost/independent-sql.json) và [luồng nghiệp vụ](verification/multihost/independent-flow.json).
+- [2026-11-29-status.json](verification/multihost/2026-11-29-status.json) là snapshot **trước cutover**, còn mô hình một DB/năm schema; chỉ dùng làm đối chiếu lịch sử.
+- Hồ sơ triển khai A: [28/11/2026](verification/multihost/2026-11-28-node-a.md).
+- Cấu hình và script: [infra/multihost](../infra/multihost/README.md).
+- Kế hoạch LAN và các quyết định trước đây được giữ tại [bản lưu lịch sử](MULTIHOST_PLAN_LAN_ARCHIVE.md). Không lấy IP `192.168.50.*`, IP C cũ `100.91.49.103` hoặc nhận định “A không chạy PostgreSQL” trong bản đó làm cấu hình hiện hành.
 
-Phương án hiện hành dùng **địa chỉ LAN của ba máy vật lý**: Mac A, Windows B và Windows C. Không dựng VM Ubuntu bằng UTM, VirtualBox, Hyper-V Manager hoặc một OS khách do người vận hành tự quản lý. Các service tiếp tục đóng gói bằng Docker, chạy trong Docker Desktop trên từng máy và publish cổng lên IP LAN của máy đó.
+## Nghiệm thu HA theo host — 29/11/2026
 
-**Giới hạn cần hiểu đúng:** Docker Desktop chạy Linux containers bằng môi trường Linux ảo hóa nội bộ; Windows thường dùng backend WSL 2. Phương án này không tạo thêm VM riêng, nhưng không phải “không có bất kỳ lớp ảo hóa nào”. Nếu cấm cả backend của Docker Desktop/WSL 2 thì stack Linux-container hiện tại không đáp ứng; phải thiết kế lại cách cài native từng thành phần, ngoài phạm vi kế hoạch này. [Docker Desktop Windows](https://docs.docker.com/desktop/setup/install/windows-install/), [WSL backend](https://docs.docker.com/desktop/features/wsl/).
+Đã thử SIGKILL đồng thời toàn bộ **12 container CineMax trên từng A/B/C**, mỗi lần một host; Portainer/Agent, Tailscale, máy vật lý và các dự án khác vẫn hoạt động. Đã khôi phục đủ cụm trước lượt kế tiếp. Có năm lượt tổng cộng, A/B/C đều có một lượt đạt đầy đủ nghiệp vụ khi host lỗi còn dừng; hai lượt đầu từng gặp HTTP409 khi hủy và HTTP500 khi đọc ghế, trạng thái cuối được recovery/đọc lại xác nhận đúng. Không diễn giải kết quả này thành failover không có lỗi HTTP.
 
-Kế hoạch này thay thế phương án ba Linux host + Keepalived/VIP trước đây. Không đổi cấu hình live, IP hệ điều hành, firewall hoặc dữ liệu trong lượt sửa tài liệu.
+PostgreSQL tự chuyển A→C khi A mất, C→A khi C mất; Redis đã chuyển A→B và B→A khi primary tương ứng mất. etcd còn quorum hai thành viên; Kafka ISR xuống 2 với min ISR2 giữ nguyên, rồi về 3 sau rejoin. Mẫu dữ liệu đã ACK trước mỗi lỗi giữ nguyên digest trong cả năm lượt. Mẫu là đơn đã hủy/hoàn tiền, chưa phải stream ACK liên tục hoặc cửa sổ COMMIT đang chạy.
 
-## 1. Mục tiêu và mức HA được nghiệm thu
+Số đo nhóm service ready của các lượt full pass: A 158,6 giây; B 6,7 giây; C 10,3 giây. Vai trò bị mất khác nhau nên không so sánh như cùng một tải/điều kiện; lượt mất C khi C là primary ghi 66,7 giây nhưng cuối flow có một GET500. ACK booking mới còn bao gồm chuẩn bị fixture và kiểm tra hạ tầng. Xem đầy đủ [DEMO.md](../DEMO.md) và [tổng hợp mọi lượt](verification/multihost/ha-hosts-summary.json).
 
-Giữ một website, năm service và năm database/role riêng. Phân bố replica trên ba laptop/máy tính khác nhau để khi một máy hoặc Docker Desktop trên máy đó dừng, các thành phần còn lại có thể phục hồi phục vụ. Không có máy “center” cố định.
+Trạng thái bàn giao: 15 service ready, 36 container chạy, policy restart gốc đã khôi phục; PostgreSQL A primary/timeline11, B/C streaming và lag replay0; Redis A primary, hai replica online; Kafka ISR3. [Hạ tầng](verification/multihost/ha-final-infrastructure.json), [restoration](verification/multihost/ha-final-restoration.json), [fixture](verification/multihost/ha-final-fixtures.json).
 
-| Mức | Nội dung | Tiêu chí |
+Cần nghiệm thu thêm: mất điện/kernel/physical host thực, partition/fencing/watchdog, ingress/VIP bên ngoài tự chuyển URL, RPO toàn cục với ACK liên tục/in-flight COMMIT và restore phối hợp năm DB. Backup trước đợt thử là online snapshot riêng từng DB, chưa phải snapshot nguyên tử xuyên cả năm.
+
+## Hoàn tất rollout và nghiệm thu ứng dụng — 29/11/2026
+
+**A/B/C đã nhận bản sửa v3; đủ 15 instance ứng dụng**, mỗi máy chạy Catalog, Seat, Booking/Auth, Payment và Notification. Trong đợt nghiệm thu đã xác minh 15 `/ready=200`, Docker `healthy`, đúng năm database/role theo service. [Trạng thái mới nhất](verification/multihost/startup-rollout-status.json), [rollout B/C](verification/multihost/startup-recovery-remote.json).
+
+| Máy | Image đang dùng | Nguồn bản phát hành |
 |---|---|---|
-| LAN-1 — Đa máy và dự phòng dữ liệu/service | Ba host qua IP LAN, PostgreSQL/etcd/Kafka/Redis và mỗi service có replica khác host | Mất một host: quorum còn đủ; chỉ một PG primary được phép ghi; endpoint web còn sống có thể tạo giao dịch sau thời gian phục hồi đo được |
-| LAN-2 — Một URL web tự phục hồi | Điểm vào có health check và dự phòng ở tầng router/load balancer hoặc cơ chế tương đương được kiểm chứng | Cùng hostname tiếp tục dùng được khi host giữ endpoint lỗi, không sửa hosts/đổi URL thủ công |
+| A, ARM64 | `cinema-backend:startup-20261129-v3-arm64` | Delta trên image đã kiểm thử, xác minh 76 hash source |
+| B, AMD64 | `cinema-backend:startup-20261129-v3-b-amd64` | Delta nhỏ qua relay, xác minh dependency JSON/lock và 76 hash source |
+| C, AMD64 | `cinema-backend:startup-20261129-v3-amd64` | Delta trên image đã kiểm thử, xác minh 76 hash source |
 
-**LAN-1 là phạm vi cấu hình trực tiếp của ba máy. LAN-2 cần chọn thêm giải pháp điểm vào.** Hai HAProxy có hai IP, DNS round-robin, hostname trỏ một IP hoặc hosts file không tự tạo HA đầu cuối. Không đưa Keepalived vào container Docker Desktop rồi cho rằng VIP đã chuyển trên card LAN của macOS/Windows.
+Image ID giữa các host khác nhau; source runtime và dependency manifest đã được đối chiếu. `.env` từng host giữ đúng `BACKEND_IMAGE` cho lần khởi động sau. Receipt: [A](verification/multihost/startup-rollout-delta-a.json), [B](verification/multihost/startup-rollout-delta-b.json), [C](verification/multihost/startup-rollout-delta-c.json).
 
-Mục tiêu thời gian ban đầu: Redis/HTTP khoảng 30 giây; PostgreSQL/Kafka và giao dịch mới khoảng 60 giây sau một lỗi host. Đây là mục tiêu rehearsal, không phải kết quả đã đo/SLA; chỉ chốt sau khi đo Mac chạy PostgreSQL amd64 và mạng LAN thật. Không yêu cầu mọi request đang chạy đều thành công.
+### Các lỗi đã sửa và áp dụng thật
 
-## 2. Sơ đồ máy và địa chỉ
+- Service mở HTTP và chờ DB theo backoff khi boot; chỉ bật nghiệp vụ/worker sau khi khởi tạo thành công. Health probe không xếp hàng thêm truy vấn khi lần kiểm tra trước còn chạy. Lỗi cấu hình cố định được báo riêng.
+- Bảo vệ cả PostgreSQL client đang được mượn khỏi pool; kết nối bị ngắt giữa hai query không làm Node thoát vì `Unhandled error`. Client lỗi được loại khỏi pool, không thêm replay SQL/transaction.
+- Profile multihost đặt `INTERNAL_HTTP_TIMEOUT_MULTIPLIER=3`: deadline mặc định 8 → 24 giây, các deadline tường minh 10/20 → 30/60 giây. Số lần retry và điều kiện idempotency giữ nguyên. Nginx read timeout 90 giây, HAProxy web 120 giây; cả sáu edge đã cập nhật và kiểm tra cú pháp. [Bằng chứng config](verification/multihost/startup-rollout-edge-validation.json).
+- Đã phát hiện Docker OOM trên PostgreSQL A ở giới hạn 384 MiB khi thử tải. Tăng **cả ba PostgreSQL lên 768 MiB** bằng cập nhật resource trực tiếp và lưu vào Compose, giữ nguyên container/volume tại thời điểm tăng. Bài 20 client sau đó chạy đạt, PostgreSQL A không restart thêm. [Bằng chứng OOM/resource](verification/multihost/startup-rollout-pg-memory.json). Hai lần restart PG trước khi sửa được giữ trong counter/bằng chứng, không diễn giải thành restart bằng 0 của database.
 
-**Tất cả IP dưới đây là ví dụ; thay bằng subnet/IP thật trước khi chạy lệnh cấu hình.** Chọn DHCP reservation trên router cho ba địa chỉ để tránh DHCP đổi IP sau reboot. Cả ba máy kết nối cùng router/switch độc lập; không dùng Internet Sharing/hotspot do chính Mac A cấp nếu muốn demo tắt Mac mà B/C vẫn liên lạc được.
+### Kết quả nghiệm thu
 
-| Mục | Mac A | Windows B | Windows C |
-|---|---|---|---|
-| Tên logic | cinema-a | cinema-b | cinema-c |
-| IP LAN ví dụ | 192.168.50.11 | 192.168.50.12 | 192.168.50.13 |
-| OS máy vật lý | macOS hiện có | Windows hiện có | Windows hiện có |
-| Runtime | Docker Desktop, Linux containers | Docker Desktop, Linux containers/WSL 2 | Docker Desktop, Linux containers/WSL 2 |
-| PostgreSQL/Patroni | pg-a, standby ban đầu | pg-b, primary khởi tạo dự kiến | pg-c, standby ban đầu |
-| etcd | etcd-a | etcd-b | etcd-c |
-| Kafka broker/controller | ID 1 | ID 2 | ID 3 |
-| Redis/Sentinel | redis-a + sentinel-a | redis-b + sentinel-b | redis-c + sentinel-c |
-| HAProxy/Nginx | Không bắt buộc | edge-b + gateway-b | edge-c + gateway-c |
-| Catalog | catalog-a | catalog-b | — |
-| Booking/Auth | — | booking-b | booking-c |
-| Seat | — | seat-b | seat-c |
-| Payment | — | payment-b | payment-c |
-| Notification | notification-a | — | notification-c |
+| Nội dung | Kết quả đã chạy |
+|---|---|
+| Năm DB riêng và quyền owner | Đủ năm DB/role; năm CONNECT đúng owner được phép, 20 CONNECT chéo bị từ chối |
+| Ba PostgreSQL và ba SQL proxy | Cùng system identifier, một primary/hai standby; proxy trỏ primary; xem snapshot hạ tầng cuối |
+| Redis/Sentinel | Một primary/hai replica online, ba Sentinel đủ quorum |
+| Kafka | Topic thông báo RF3, cả ba partition ISR 3 |
+| Luồng nghiệp vụ | Catalog barrier → giữ ghế → replay cùng booking qua A/B/C → một payment → PAID → hủy/hoàn tiền → trả ghế → hai sự kiện Notification: **đạt** |
+| Tranh ghế | 20 khách đồng thời qua ba Booking: **một HTTP 201, 19 HTTP 409**; booking thử đã hủy, 20 tài khoản thử đã disable |
+| Mất một Payment replica | Dừng Payment A: 18/18 lần đọc trạng thái qua ba edge do B/C phục vụ; A đã bật và readiness về 200 |
+| Backend | 33 bài: 23 pass, 10 skip do thiếu fixture tương ứng, 0 fail; bài startup tích hợp chạy riêng 1 pass; sáu bài công cụ config pass |
 
-Tổng mười instance ứng dụng, hai instance mỗi service. Phân bố nhẹ hơn cho Mac; B/C giữ đường web. Primary PostgreSQL/Redis và leader etcd/Kafka là vai trò động, không bị khóa vĩnh viễn theo bảng. Cả ba PostgreSQL có bản sao cả năm database; đây vẫn là một cụm HA, không phải năm cluster vật lý độc lập.
+Bằng chứng: [hạ tầng](verification/multihost/startup-rollout-infrastructure-final.json), [quyền database](verification/multihost/startup-rollout-isolation.json), [luồng v3](verification/multihost/startup-rollout-flow-v3.json), [20 client](verification/multihost/startup-rollout-contention.json). Thử lỗi ứng dụng: [Payment A dừng/bật](verification/multihost/startup-rollout-payment-failover.json), chỉ đọc trạng thái payment đã có, không phải thử tiền đang xử lý. Payment dùng provider cấu hình `mock`; merchant thật chưa được nghiệm thu.
+
+Các lượt trước bị gián đoạn bởi peer offline, timeout và OOM được giữ làm lịch sử. Fixture bị timeout đã được recovery xử lý: [hết hạn hold, booking FAILED](verification/multihost/startup-rollout-fixture-recovery.json), [hủy/hoàn tiền và release hold](verification/multihost/startup-rollout-fixture-ab-recovery.json). [Checkpoint v2 lưu riêng](verification/multihost/rollout-v2-checkpoint.md).
+
+**Phần cần làm tiếp sau bài mô phỏng mất stack/host:** physical power-off/kernel, RPO với ACK liên tục/in-flight COMMIT, partition/fencing và rehearsal restore năm DB. Tiếp tục từ cấu hình hiện hành; không chạy lại migration hay khởi tạo cụm. [Runbook khôi phục/kiểm tra](../infra/multihost/STARTUP_RECOVERY.md).
+
+## 1. Hệ thống tại checkpoint cả ba máy online
+
+Bảng mô tả checkpoint nghiệm thu khi cả ba máy online. Vai trò leader/standby có thể đổi; ưu tiên JSON mới nhất ở phần đầu tài liệu.
+
+| Hạng mục             | Kết quả xác minh tại checkpoint                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Máy vật lý          | A: Mac ARM; B/C: Windows; Docker Desktop chạy Linux containers trên từng máy                                                   |
+| Kết nối              | IP Tailscale; không yêu cầu ba máy cùng Wi-Fi; chưa dùng Kubernetes                                                         |
+| Ứng dụng             | Năm service trên từng A/B/C, ba replica mỗi service; tổng 15 endpoint `/ready`                                              |
+| Web edge               | HAProxy và Nginx có endpoint hoạt động trên cả A/B/C; ba URL web đều trả HTTP 200                                        |
+| PostgreSQL/Patroni     | Ba node, tổng cộng một primary và hai standby; A primary, B sync standby, C standby streaming                                  |
+| Dữ liệu PostgreSQL   | **Năm database nghiệp vụ riêng**, mỗi service có database/role riêng; `cinema_management` được giữ làm archive |
+| PostgreSQL replication | B/C streaming, lag báo bằng 0 tại snapshot; ba proxy SQL đều kết nối được tới primary hiện hành                       |
+| etcd                   | Ba endpoint healthy; quorum 2/3                                                                                                    |
+| Redis                  | **A đang là primary**, B/C là hai replica online; Sentinel báo đủ ba thành viên dùng được và đạt quorum       |
+| Kafka                  | Ba voter 1/2/3; controller leader ID 3 tại snapshot; topic thông báo RF3, ba partition đều ISR 3                              |
+| Thanh toán            | Profile cấu hình `PAYMENT_PROVIDER=mock`; không phải tích hợp merchant thật                                               |
+| Nghiệm thu chịu lỗi | Đã mô phỏng mất stack từng host và đo phục hồi/mẫu ACK; physical power-off, partition và RPO toàn cục còn chờ                        |
+
+Vai trò primary/standby và leader là **động**, có thể đổi sau failover. A không còn chỉ là máy điều phối: hiện A có bản sao PostgreSQL, web edge, ứng dụng và các thành viên quorum riêng. Docker Desktop vẫn dùng lớp Linux ảo hóa nội bộ; không có VM Linux bổ sung do nhóm tự quản lý trong profile này.
+
+## 2. Phân bố theo máy
+
+| Thành phần            | Mac A                                              | Windows B                                          | Windows C                                          |
+| ----------------------- | -------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| IP Tailscale            | `100.90.1.98`                                    | `100.89.119.61`                                  | `100.93.150.22`                                  |
+| Compose project         | `cinema-lan-a`                                   | `cinema-lan-b`                                   | `cinema-lan-c`                                   |
+| Service ứng dụng      | Catalog, Seat, Booking/Auth, Payment, Notification | Catalog, Seat, Booking/Auth, Payment, Notification | Catalog, Seat, Booking/Auth, Payment, Notification |
+| PostgreSQL/Patroni      | `pg-a`: primary                        | `pg-b`: sync standby                             | `pg-c`: async standby                                  |
+| HAProxy + Nginx         | Có, HTTP đã kiểm tra                           | Có, HTTP đã kiểm tra                           | Có, HTTP đã kiểm tra                           |
+| etcd                    | etcd-a                                             | etcd-b                                             | etcd-c                                             |
+| Kafka broker/controller | ID 1                                               | ID 2                                               | ID 3                                               |
+| Redis tại snapshot     | Primary                                            | Replica của A                                     | Replica của A                                     |
+| Sentinel                | Một thành viên                                  | Một thành viên                                  | Một thành viên                                  |
+
+Mỗi project `cinema-lan-a/b/c` có đủ năm container ứng dụng và bảy container hạ tầng: `pg`, `haproxy`, `gateway`, `etcd`, `redis`, `sentinel`, `kafka`. Các container Agent/Portainer nằm ngoài số 15 instance ứng dụng. Inventory và database URL được kiểm tra qua Docker/Portainer trên cả ba host.
+
+Mỗi máy giữ config và tài nguyên runtime của mình; B/C không cần mount repo hoặc Docker socket của Mac để phục vụ. Portainer là giao diện quản trị riêng, không thuộc đường đi bắt buộc của giao dịch CineMax. Các stack `cinema-live`, `cinema-owned` hoặc dự án khác trên Docker không được tính là replica của cụm này.
+
+## 3. Kiến trúc và giao thức
 
 ```mermaid
 flowchart TB
-  U["Client trên LAN"] -->|"HTTP 5174; HTTPS 443 khi cấu hình TLS"| EB["Windows B · 192.168.50.12\nHAProxy + Nginx"]
-  U -.->|"Endpoint dự phòng; chưa tự chuyển URL"| EC["Windows C · 192.168.50.13\nHAProxy + Nginx"]
-  EB & EC --> A["Mac A · 192.168.50.11\nCatalog / Notification"]
-  EB & EC --> B["Windows B\nCatalog / Booking / Seat / Payment"]
-  EB & EC --> C["Windows C\nBooking / Seat / Payment / Notification"]
-  A & B & C -->|"PostgreSQL qua proxy B/C:6432"| P["pg-a / pg-b / pg-c\n5 database, 1 primary, 2 standby"]
-  A & B & C -->|"RESP qua IP LAN"| R["3 Redis + 3 Sentinel"]
-  A & B & C -->|"Kafka qua IP LAN"| K["3 broker/controller · RF3 / min ISR2"]
-  D["3 etcd · quorum 2/3"] -->|"DCS / leader lease"| P
+  U["Trình duyệt: khách hàng / quản trị"]
+  E["Ba edge A/B/C\nHAProxy :5174 → Nginx :18081"]
+  I["Nginx internal A/B/C :18082\nOwner API"]
+  A["Mac A\n5 service"]
+  B["Windows B\n5 service"]
+  C["Windows C\n5 service"]
+  SQL["HAProxy SQL A/B/C :6432\nChọn backend có Patroni /primary = 200"]
+  PG["PostgreSQL A/B/C :25432\n1 primary + 2 standby\n5 database riêng theo service"]
+  D["etcd A/B/C :2379 / :2380\nQuorum 2/3, Raft"]
+  R["Redis :16379 + Sentinel :26379\n1 primary + 2 replica"]
+  K["Kafka A/B/C :29092 / :29093\n3 broker/controller, RF3, min ISR2"]
+  U -->|HTTP, WebSocket| E
+  E -->|HTTP API| A & B & C
+  A & B & C -->|HTTP JSON nội bộ| I
+  I -->|Theo miền nghiệp vụ| A & B & C
+  A & B & C -->|PostgreSQL protocol| SQL
+  SQL -->|SQL, chỉ tới primary| PG
+  D -->|DCS, leader lease| PG
+  A & B & C -->|RESP, Pub/Sub| R
+  A & B & C -->|Kafka protocol| K
 ```
 
-## 3. Mac A cần cấu hình gì?
+- Browser dùng một website; Nginx chọn upstream theo miền API, không yêu cầu frontend biết database nằm ở máy nào.
+- Service trên A hiện ưu tiên proxy SQL A và internal API A, sau đó C/B. Danh sách fallback nằm trong `.env`, không hardcode lại ở frontend.
+- HAProxy SQL kiểm tra Patroni `/primary`; standby không nhận traffic ghi qua proxy. Patroni REST, PostgreSQL và etcd là các giao thức/cổng khác nhau.
+- PostgreSQL truyền WAL để đồng bộ các bản dữ liệu. etcd dùng Raft để thống nhất thông tin điều phối; etcd không giữ dữ liệu phim, vé hay thanh toán thay PostgreSQL.
+- HTTP trong tailnet chưa có nghĩa là ứng dụng đã cấu hình HTTPS/mTLS. Tailscale là lớp kết nối giữa các máy.
 
-### 3.1. Xác định phần cứng và IP
+### Cổng đang dùng
 
-Trên Mac dùng làm workspace hiện tại đã kiểm tra: **ARM64, RAM 16 GiB, 10 CPU logic**. Đây là thông tin máy này, không thay thế việc kiểm tra hai Windows. Trong Terminal macOS:
+| Thành phần             | Cổng host                                                                                      | Vai trò                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Web qua HAProxy          | `5174`                                                                                        | Browser → HAProxy → Nginx public                     |
+| Nginx public trực tiếp | `18081`                                                                                       | HAProxy → Nginx; `/health`                          |
+| Nginx internal           | `18082`                                                                                       | Owner API giữa service; `/health`                   |
+| PostgreSQL proxy         | `6432`                                                                                        | Service kết nối primary hiện hành                  |
+| PostgreSQL trực tiếp   | `25432`                                                                                       | Replication và truy vấn quản trị được phép     |
+| Patroni REST             | `18080`                                                                                       | `/patroni`, `/cluster`, `/primary`, `/replica` |
+| etcd                     | `2379`, `2380`                                                                              | Client/DCS và trao đổi peer                         |
+| Redis, Sentinel          | `16379`, `26379`                                                                            | Dữ liệu cache/PubSub và phát hiện primary         |
+| Kafka                    | `29092`, `29093`                                                                            | Client/broker và controller                           |
+| Ứng dụng trực tiếp   | Catalog `14006`, Notification `14005`, Seat `14001`, Booking `14003`, Payment `14004` | Chỉ host có instance tương ứng mới publish cổng |
+
+Các cổng này dùng trong tailnet; không thay việc kiểm tra firewall trên từng Windows và quyền truy cập tailnet. Không mở Docker API không xác thực ra mạng chỉ để điều khiển từ xa.
+
+## 4. Năm database độc lập đang phục vụ production
+
+Đợt cutover đã chuyển 10 instance ban đầu sang `INDEPENDENT_DATABASES=true`; sau đó đã bổ sung năm instance còn thiếu. **Hiện cả 15 instance trên A/B/C** dùng cờ này và database riêng theo service. Các URL database thực trong container đã được đọc lại qua Docker API, không chỉ đối chiếu Compose.
+
+| Service      | Database                | Schema nghiệp vụ | Role kết nối          |
+| ------------ | ----------------------- | ------------------ | ----------------------- |
+| Catalog      | `cinema_catalog`      | `catalog`        | `cinema_catalog`      |
+| Seat         | `cinema_seat`         | `seat`           | `cinema_seat`         |
+| Booking/Auth | `cinema_booking`      | `booking`        | `cinema_booking`      |
+| Payment      | `cinema_payment`      | `payment`        | `cinema_payment`      |
+| Notification | `cinema_notification` | `notification`   | `cinema_notification` |
+
+- Đây là năm database PostgreSQL thật, không phải đổi tên schema. Mỗi database vẫn có schema miền để giữ các truy vấn và trigger hiện có. Role chỉ được CONNECT database của miền mình; cả **20 cặp kết nối chéo** đã bị từ chối trong kiểm tra thực.
+- A/B/C cùng lưu cả năm database bằng WAL replication trong **một cụm PostgreSQL HA**. Chưa phải năm cụm PostgreSQL vật lý độc lập. A là primary tại checkpoint SQL mới; B/C là standby, cùng system identifier `7713249656756183072`.
+- Đã nhập **23 bảng dữ liệu nguồn, 695 hàng tại snapshot cuối**; hash dữ liệu các bảng khớp trước khi mở ghi. Catalog giữ các hàm trigger public; sequence/default/FK nội miền đi cùng pg_dump/pg_restore. Đã chạy thử trigger trước mở ghi và nghiệp vụ sau mở ghi.
+- Đã bổ sung journal `catalog.sales_operations`, hàng rào `seat.sales_barrier` và marker `deployment_admin.import_state` tại các database đích. Giao dịch Catalog/Seat qua hai DB dùng owner API và trạng thái bền vững; không dựa vào advisory lock dùng chung xuyên database.
+- Bốn tài khoản có sẵn được đối chiếu: ID, password hash và role giữ nguyên. Smoke dùng tài khoản fixture đăng ký qua API, kiểm tra đăng nhập rồi vô hiệu hóa/revoke token sau khi hoàn tất; không đặt lại mật khẩu người dùng.
+
+`cinema_management` **vẫn tồn tại để lưu nguồn trước cutover**: đã thu hồi CONNECT khỏi năm role ứng dụng, không còn phiên ứng dụng kết nối, mặc định read-only và có comment archive. `postgres` là database quản trị mặc định. Vì vậy pgAdmin có thể hiển thị nhiều hơn năm database, nhưng chỉ năm database trong bảng trên phục vụ nghiệp vụ. Không xóa archive hay trỏ ứng dụng về archive sau khi DB mới đã nhận ghi.
+
+`.env` của cả ba host đã cập nhật `INDEPENDENT_DATABASES=true` và năm biến `*_DATABASE_NAME=cinema_<domain>`; Compose sử dụng các biến này. Các fallback legacy trong Compose/`.env.example` phục vụ bước bootstrap ban đầu, không mô tả runtime sau cutover. Script `apps` chặn cấu hình trộn flag/database, bootstrap sau split chỉ kiểm tra marker/migration, không seed lại database chung.
+
+Backups/dump/role/config thật nằm trong `database/backups/` và `infra/multihost/secrets/` trên máy A, không đưa vào Git. Công cụ import chặn chạy lại khi đã split hoặc khi database đích đã tồn tại. Hướng dẫn phục hồi và backup hiện hành: [runbook chuyển database](../infra/multihost/INDEPENDENT_DATABASES.md).
+
+## 5. HA hiện hoạt động ở những tầng nào?
+
+### PostgreSQL/Patroni
+
+- Ba PostgreSQL đều dùng container `linux/amd64`; A chạy giả lập trên Mac ARM. A đã clone từ primary C và streaming thành công, không tạo cụm mới.
+- Chính sách DCS thực tế: `synchronous_mode=true`, `synchronous_node_count=1`, `synchronous_mode_strict=false`, `ttl=45`, `loop_wait=10`, `retry_timeout=15`, `maximum_lag_on_failover=1048576`.
+- Có hai standby nhưng chỉ yêu cầu một standby synchronous khi khả dụng; không khẳng định B/C luôn cùng synchronous.
+- Strict tắt cho phép tiếp tục ghi khi không có standby sync. Những ghi đó có thể mất nếu primary lỗi trước khi dữ liệu được sao chép; không cam kết RPO bằng 0 cho mọi tình huống.
+- Các giá trị trong `bootstrap.dcs` áp dụng khi bootstrap; sửa YAML không tự sửa DCS của cụm đã tồn tại.
+- `/patroni` trả 200 cho trạng thái node không chứng minh node là primary. `/primary` trả 503 trên B/C khi đang là standby là hành vi đúng. `HTTP 000` từ curl là chưa nhận HTTP response, cần xem lỗi kết nối/timeout.
+
+### Ứng dụng và HTTP
+
+- Ba instance mỗi service chạy song song, một instance trên từng A/B/C; các replica ứng dụng không có bầu chọn primary/standby như PostgreSQL.
+- Nginx có nhiều upstream; backend HTTP client có retry/failover cho các trường hợp được cho phép. Request đang xử lý vẫn có thể lỗi, nhất là POST đã gửi hoặc mất kết nối sau commit.
+- Ba web endpoint cùng hoạt động, nhưng **chưa có VIP hay một URL tự chuyển host**. Khi máy giữ URL bị tắt, browser cần chuyển sang endpoint còn sống.
+- Khóa nghiệp vụ, idempotency và recovery bảo vệ giao dịch khi thử lại; không dựa vào việc khôi phục bộ nhớ của container đã chết.
+
+### Redis/Sentinel
+
+Snapshot khi ba máy online xác nhận A primary, B/C replica online; `sentinel ckquorum cinema` báo ba Sentinel usable và đủ quorum/failover authorization. Primary ban đầu B trong cấu hình bootstrap không cố định vai trò hiện tại. PostgreSQL vẫn là nguồn sự thật cho ghế/hold; không dùng cache để tái tạo ghế đã bán.
+
+### Kafka/outbox
+
+Đã kiểm tra `cinema.notifications`: ba partition, replication factor 3, `min.insync.replicas=2`, cả ba partition ISR 3. Controller voters `[1,2,3]`, controller leader ID 3 tại snapshot. Controller leader và partition leader là hai khái niệm khác nhau; partition hiện phân bố leader trên các broker.
+
+Booking ghi outbox cùng transaction nghiệp vụ; publisher gửi lại, Notification dùng inbox/dedup và lease theo mã nguồn. Kafka không tự giữ mọi request HTTP thất bại, không tự mở trang Payment trong browser, không thay việc xác minh giao dịch thanh toán. SMTP/merchant thật không được nghiệm thu trong checkpoint này.
+
+## 6. Điểm chưa được xác minh đầy đủ
+
+| Hạng mục                                 | Đã biết                                                                                                             | Cần làm tiếp                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| HAProxy B/C biết pg-a                     | Đã rollout trên cả A/B/C và kiểm tra cấu hình trong container                                                  | Đã quan sát A primary và ba proxy chọn primary; còn cần nghiệm thu nghiệp vụ khi mạng ổn định       |
+| A lên primary qua mọi đường truy cập | Đã đọc SQL qua cả ba proxy khi A là primary; cùng system identifier                                                               | Switchover có kiểm soát và thử ba cổng SQL cùng nghiệp vụ                   |
+| Chịu lỗi host/rejoin                     | Ba thành viên PG và quorum đang online                                                                             | Tắt từng host, đo thời gian, lưu ACK journal, đối chiếu dữ liệu và rejoin |
+| Network partition/fencing                  | Docker Desktop chưa có watchdog/fencing đã nghiệm thu                                                             | Thử riêng model partition/pause; không lấy fail-stop host thay cho partition     |
+| Năm database độc lập                   | Đã chuyển 10 instance ban đầu và mở rộng lên 15; hash 23 bảng nguồn khớp; 20 kết nối chéo bị từ chối | Backup/restore năm DB hiện hành và rehearsal phục hồi phối hợp               |
+| Một URL web tự phục hồi                | Chưa có VIP/endpoint bên ngoài                                                                                     | Chọn giải pháp ingress/LB ngoài host lỗi và kiểm chứng browser               |
+| Build/config B/C                           | Đã kiểm tra mã hỗ trợ split (chuẩn hóa CRLF), cập nhật config/DB URL và xác minh runtime qua Agent         | Còn cần inventory OS/WSL và chuẩn hóa bản phát hành/hash frontend            |
+| RTO/RPO và khôi phục backup             | Đã có số đo mất stack/host và mẫu ACK; chưa nghiệm thu RPO toàn cục/restore                                                                            | Rehearsal, restore trên môi trường cô lập, giữ bằng chứng                   |
+
+## 7. Việc cần làm trên A/B/C tiếp theo
+
+### A — Mac
+
+A hiện chạy đủ năm service, PostgreSQL/Patroni, HAProxy và Nginx; không cần khởi tạo lại. Cấu hình A ưu tiên DB/internal API cục bộ rồi C/B. Giữ PostgreSQL `linux/amd64` để tương thích cụm; không đổi sang ARM native trên volume dữ liệu hiện tại.
+
+Kiểm tra từ gốc repo:
 
 ```sh
-uname -m
-sysctl -n hw.memsize hw.logicalcpu
-networksetup -listallhardwareports
+./infra/multihost/start.sh status
+curl --noproxy '*' http://100.90.1.98:18080/cluster
 ```
 
-Từ danh sách hardware ports chọn đúng interface Ethernet/Wi-Fi đang dùng, rồi đọc IP; ví dụ `en0`:
+### B và C — Windows
 
-```sh
-ipconfig getifaddr en0
-```
+B/C đã được kết nối Portainer qua Agent trong đợt cutover. Đã cập nhật file Compose/start/bootstrap/HAProxy, `.env` và runtime ứng dụng trên cả hai Windows. Không cần chạy lại migration. Các bước dưới là hướng dẫn đồng bộ cho contributor về sau, không phải các việc còn chưa triển khai:
 
-Trong router tạo DHCP reservation cho đúng MAC address của interface đang dùng, ví dụ IP `192.168.50.11`. Nếu Wi-Fi dùng private/random MAC, cần giữ identity ổn định cho mạng lab hoặc cập nhật reservation tương ứng. Nếu phải đặt IP thủ công: System Settings → Network → interface → Details → TCP/IP, điền IP/subnet/router/DNS theo LAN thật; không dùng nguyên gateway/subnet ví dụ ở mạng khác.
-
-### 3.2. Docker Desktop và lưu trữ
-
-- Dùng Docker Desktop bản tương thích macOS/CPU hiện có, Linux containers; không cài UTM/VM Linux riêng. Chọn IPv4 cho LAN lab, không quảng bá địa chỉ IPv6/loopback mà máy khác không truy cập được.
-- Với Mac 16 GiB: dự kiến ngân sách Docker Desktop khoảng 6 GiB RAM/4 CPU để rehearsal; phải tính cả stack hiện có và đo áp lực RAM trước khi tăng. Đổi setting Docker Desktop có thể restart mọi container, gồm workload khác, nên chỉ thực hiện trong maintenance đã chốt. Không tự dừng Airflow/Hyperledger hay xóa volume để giải phóng tài nguyên.
-- PostgreSQL trên Mac phải dùng **image linux/amd64** ở mục 6, qua emulation được Docker Desktop hỗ trợ. Chọn backend hỗ trợ amd64 emulation; Rosetta là tùy chọn tăng tốc khi backend hỗ trợ. Phải thử binary PostgreSQL thực sự chạy và đo lag, không mặc định bật Rosetta là đã nghiệm thu. [Docker Desktop settings](https://docs.docker.com/desktop/settings-and-maintenance/settings/).
-- Node/Kafka/Redis/etcd có thể dùng image native ARM64 nếu image/tag có manifest tương ứng; không trộn kiến trúc PostgreSQL physical replica. Build/pin image và kiểm tra registry trước deploy.
-- Dữ liệu PG/Kafka/etcd/Redis đặt trong Docker named volume, không bind thư mục dữ liệu đang chạy vào iCloud Drive/Dropbox/SMB. Source/config có thể ở repo, secret riêng 0600 ngoài Git.
-- Giữ máy cắm nguồn, không sleep trong demo; có thể dùng `caffeinate -dimsu` trong Terminal khi demo và kết thúc sau đó. Bật Docker Desktop khởi động khi đăng nhập; không hứa service đã sẵn sàng trước khi người dùng đăng nhập sau reboot.
-
-### 3.3. LAN và firewall Mac
-
-Publish cổng lên IP LAN A, không giữ `127.0.0.1:` như profile local. Kiểm tra macOS Firewall/endpoint firewall cho phép Docker Desktop backend nhận đúng traffic LAN. Không tắt firewall toàn máy. Chính sách nguồn theo bảng cổng mục 7; nếu cần lọc theo IP nguồn ngoài khả năng UI Firewall thì cấu hình firewall/router được quản lý, không tự ghi đè PF rules đang có.
-
-Các cổng của A: 25432, 18080, 2379, 2380, 16379, 26379, 29092, 29093, 14006 và 14005. Chỉ mở cổng sau khi service tương ứng đã render/publish; kiểm tra xung đột với stack đang phục vụ trước khi bind.
-
-Mac có thể là máy soạn code/điều phối deploy, nhưng runtime B/C không phụ thuộc Terminal, file share hoặc Docker socket của Mac. Image/frontend/config cần có bản tại từng host trước khi thử tắt A.
-
-## 4. Hai máy Windows cần cấu hình gì?
-
-### 4.1. Kiểm tra trên từng máy — PowerShell
-
-Chạy riêng trên B và C:
+1. Đồng bộ `infra/multihost/compose.yml`, `haproxy.cfg`, `start.ps1`, `start.sh` từ bản mới. Giữ `.env`/secret riêng, không copy `.env` của A đè lên Windows.
+2. B: `PEER_EDGE_IP=100.93.150.22`; C: `PEER_EDGE_IP=100.89.119.61`. Cả hai thêm `PEER_EDGE_2_IP=100.90.1.98`.
+3. Thêm `100.90.1.98:6432` vào `DB_PROXY_HOSTS`, `100.90.1.98:18082` vào `INTERNAL_API_HOSTS`; ưu tiên local của mỗi Windows như trước.
+4. Chạy lần lượt B rồi C, giữ edge còn lại hoạt động:
 
 ```powershell
-Get-ComputerInfo | Select-Object WindowsProductName, OsArchitecture
-$env:PROCESSOR_ARCHITECTURE
-Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, MacAddress
-Get-NetIPConfiguration
-Get-NetConnectionProfile
-wsl --status
-wsl --version
+.\infra\multihost\start.ps1 haproxy
+.\infra\multihost\start.ps1 apps
+.\infra\multihost\start.ps1 status
 ```
 
-Kế hoạch giả định hai Windows dùng Intel/AMD x86-64; nếu kết quả là ARM64 thì phải kiểm tra lại hỗ trợ emulation và image trước triển khai. Xác nhận virtualization được bật trong BIOS/UEFI và Windows đáp ứng yêu cầu Docker Desktop/WSL 2. Không yêu cầu tạo VM trong Hyper-V Manager hoặc cài Ubuntu làm server riêng. Nếu WSL chưa đủ điều kiện, chỉ cài/cập nhật các thành phần Docker Desktop yêu cầu sau khi kiểm tra phiên bản Windows. [Docker Desktop Windows requirements](https://docs.docker.com/desktop/setup/install/windows-install/).
+Script kiểm tra file/cú pháp HAProxy trong container trước khi tạo lại proxy. Việc thay proxy có thể ngắt kết nối đang đi qua nó. Không chạy `init`, không recreate PostgreSQL B/C chỉ để thêm A. Container tạo tay từ image HAProxy trong Portainer không tự có mount cấu hình hoặc biến môi trường của Compose.
 
-### 4.2. Docker Desktop và tài nguyên
+Đợt cutover đã kiểm tra mount/config. Không tự chạy lại các lệnh thay container khi không có thay đổi. Docker API qua Agent dùng đường dẫn Linux của Docker Desktop; công cụ triển khai đã chuẩn hóa đường dẫn Windows và giữ nguyên quyền đọc file cấu hình khi backup/restore.
 
-1. Cài Docker Desktop phù hợp Windows; chọn WSL 2 backend và Linux containers, không chuyển sang Windows containers.
-2. Chốt tài nguyên theo RAM thật. Với máy 16 GiB, ngân sách khởi điểm WSL/Docker khoảng 6 GiB/4 CPU; máy nhiều RAM hơn có thể dành 8 GiB sau đo. B/C chạy nhiều app hơn A, nên phải kiểm tra cả khi máy còn lại chết.
-3. Nếu dùng `.wslconfig`, file ở `%UserProfile%\.wslconfig`; ví dụ cho máy đủ RAM:
+## 8. Kịch bản demo và tiêu chí nghiệm thu
 
-```ini
-[wsl2]
-memory=6GB
-processors=4
-swap=2GB
-```
+Các bài dưới đây giữ làm kế hoạch mở rộng. Đã đạt bài 20 client, mất Payment replica và mô phỏng mất stack từng host; xem checkpoint HA và DEMO cho điều kiện/kết quả, không dùng chúng thay cho physical power-off hoặc partition:
 
-Đây là giới hạn dùng chung cho WSL 2 trên máy, không phải 6 GiB cho mỗi distro/container. Áp dụng thay đổi có thể cần restart WSL/Docker Desktop và ảnh hưởng các workload WSL khác; chỉ làm trong maintenance. Không tự chạy `wsl --shutdown` khi hệ thống đang phục vụ. [Microsoft WSL configuration](https://learn.microsoft.com/en-us/windows/wsl/wsl-config).
+| Bài thử                       | Thao tác                                                      | Kết quả cần chứng minh                                                       |
+| ------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Mất một replica ứng dụng    | Dừng một Payment/Seat instance                               | Replica còn lại phục vụ request mới; retry không nhân thanh toán/đơn   |
+| Tranh một ghế                 | Đã chạy 20 client qua A/B/C cùng suất/ghế | Đạt một thành công, 19 conflict; xem `startup-rollout-contention.json`                |
+| Chuyển primary có kiểm soát | Sau khi B/C biết pg-a, dùng Patroni switchover               | Ba proxy trỏ đúng primary mới; hai node còn lại theo WAL                   |
+| Tắt host A/B/C lần lượt     | Một host mỗi lượt; phục hồi đủ cụm trước lượt sau | Còn quorum; dùng URL sống; giao dịch và dữ liệu khôi phục đúng        |
+| Redis failover                  | Dừng primary Redis hiện hành, không giả định luôn ở B | Sentinel chọn primary mới, app kết nối lại; trạng thái ghế dựa trên DB |
+| Kafka mất một broker          | Dừng một broker rồi bật lại                               | ISR và publish/retry được quan sát; inbox không nhân tác động          |
+| Host quay lại                  | Bật Docker Desktop trên host đã tắt                       | PG/Kafka/Redis theo kịp và join lại; không tự trở thành primary thứ hai  |
+| Backup/restore                  | Restore vào môi trường cô lập                            | Dữ liệu, role, sequence, journal/barrier, outbox/inbox còn đúng             |
 
-4. Dùng Docker named volumes cho dữ liệu; không để data directory đang ghi trên OneDrive/thư mục đồng bộ, không chia sẻ chung một PG volume qua SMB giữa hai máy. Bật tự khởi động Docker Desktop sau login, giữ nguồn điện và đặt thời gian sleep phù hợp demo.
-5. Repo Windows dùng đường dẫn local, ví dụ `C:\Cinema_Management`; shell entrypoint giữ LF và gọi bằng `sh` nếu cần. Các bước deploy phải có wrapper PowerShell/Node, không giả định script Bash trên macOS chạy trực tiếp trong PowerShell.
+Dùng client nằm ngoài host bị tắt để lưu thời điểm lỗi và ACK. Phân biệt lỗi trước/sau commit, giao dịch tiền mơ hồ và đơn hết hạn giữ ghế. Không cam kết mọi request đang chạy đều thành công hoặc tự phát lại POST một cách mù quáng.
 
-### 4.3. Windows B — IP 192.168.50.12
+## 9. Vận hành và nguyên tắc kế thừa
 
-- DHCP reservation trên router theo adapter LAN B. Nếu đặt thủ công: Settings → Network & Internet → Ethernet/Wi-Fi → IP assignment → Edit → Manual IPv4, điền IP/prefix/gateway/DNS đúng mạng.
-- Trên mạng lab do mình quản lý, chọn network profile **Private**. Cấu hình inbound firewall cho source LAN/host quản trị đã chốt; không chuyển mạng công cộng sang Private hoặc tắt Defender Firewall chỉ để vượt lỗi kết nối.
-- Chạy pg-b, etcd-b, kafka-b, redis-b, sentinel-b; Catalog/Booking/Seat/Payment; edge-b và gateway-b.
-- Publish web 5174, internal API 18082, DB proxy 6432, Nginx 18081 và các cổng data/app B trong mục 7. Nếu bật HTTPS, thêm 443 với chứng chỉ đúng hostname.
-- B là endpoint web mặc định ban đầu; không đồng nghĩa B là leader vĩnh viễn của mọi cụm.
+- Các URL web hiện dùng: `http://100.90.1.98:5174`, `http://100.89.119.61:5174`, `http://100.93.150.22:5174`.
+- Xem đúng project `cinema-lan-a/b/c` trong Portainer. Lọc tên container để tránh thao tác vào stack local cũ hoặc dự án khác.
+- `start.sh stop` / `start.ps1 stop` giữ volume nhưng dừng toàn project trên máy đó; chỉ dùng khi chủ động thử host/service interruption.
+- Không dùng `docker compose down -v`, không xóa khóa initialize/leader trong etcd, không copy data directory ARM/AMD64 để “đồng bộ”. Thêm standby qua clone/WAL của Patroni.
+- Không chạy lại `init` trên cụm có dữ liệu. Thay đổi database cần kế hoạch migration, backup, nguồn ghi duy nhất và rollback phù hợp.
+- Mỗi lần sửa topology, IP, replication policy hoặc thực hiện thử lỗi phải cập nhật tài liệu và hồ sơ `docs/verification/multihost/`. Ghi rõ phần đã chạy, phần chỉ có cấu hình nguồn và phần chưa đo.
+- Endpoint healthy trong một snapshot không thay thế thử lỗi, kiểm thử nghiệp vụ, kiểm chứng quyền hay restore. Các tài liệu báo cáo/slide phải ghi đúng mô hình runtime hoặc nêu rõ là kiến trúc mục tiêu.
 
-### 4.4. Windows C — IP 192.168.50.13
+## 10. URL chung — đã chuẩn bị, chờ chủ tailnet
 
-- Cấu hình IP/reservation và Private/firewall như B nhưng dùng IP/MAC của **C**, không sao chép IP của B.
-- Chạy pg-c, etcd-c, kafka-c, redis-c, sentinel-c; Booking/Seat/Payment/Notification; edge-c và gateway-c.
-- Publish cùng bộ cổng data; app C có Notification 14005 thay Catalog 14006. Web 5174, internal API 18082 và DB proxy 6432 là endpoint dự phòng độc lập với B.
-- Cần tự mở được website và gọi API từ máy khác ngay cả khi Mac hoặc B đã tắt.
+Theo yêu cầu mới, đã chuẩn bị ba container Tailscale Services trong project riêng `cinema-entry-a/b/c`; image/config/state volume có trên từng máy, backend HAProxy nội bộ đã kiểm tra. **Cả ba container đang Created, chưa đăng nhập và chưa có URL chung hoạt động.** Chủ dự án cần chủ tailnet hỗ trợ tạo service/khóa có tag; quyền Docker hiện có không cấp quyền quản trị Tailscale. Không đổi danh tính Tailscale cá nhân hoặc database.
 
-### 4.5. Firewall và kiểm tra liên máy trên Windows
+Địa chỉ dự kiến: `https://cinemax.tail411db8.ts.net`. Sau khi tạo `svc:cinemax`, cấp quyền/HTTPS và duyệt các host, TailVIP cung cấp điểm vào ổn định; entry watcher rút quảng bá khi local edge lỗi. Frontend/API/WebSocket dùng cùng origin; kiểm tra JS/CSS của ba web khớp hash. Chưa chạy TLS/login/host-failover qua TailVIP, chưa chốt RTO. Mốc “chưa có URL tự chuyển” phía trên vẫn đúng với runtime.
 
-Ví dụ rule **chỉ cho LAN ví dụ**, PowerShell Administrator, sau khi đã thay subnet và xác nhận network profile. Bỏ các cổng không chạy trên host đó nếu chia rule theo service:
+[Bàn giao và các bước dành cho chủ tailnet](../infra/multihost/ENTRY_URL.md), [prepare thực tế](verification/multihost/entry-prepare.json), [frontend](verification/multihost/entry-preflight.json). Project chính vẫn 12 container/máy; có thêm một entry Created/máy trong project riêng. Sau kích hoạt phải đưa entry vào phạm vi demo mất máy; phép SIGKILL 12 container cũ không đồng nghĩa entry cũng bị dừng.
 
-```powershell
-New-NetFirewallRule -DisplayName 'CineMax-LAN-TCP' `
-  -Direction Inbound -Action Allow -Protocol TCP `
-  -LocalPort 5174,18081,18082,6432,25432,18080,2379,2380,16379,26379,29092,29093,14001,14003,14004,14005,14006 `
-  -RemoteAddress 192.168.50.0/24 -Profile Private
-```
+## 11. Sửa hiện tượng proxy loại nhầm primary — 29/11/2026
 
-Tách rule client web khỏi rule database/quorum khi chốt IP thực; các cổng dữ liệu chỉ cho A/B/C và quản trị cần thiết. Rule host vẫn có thể bị policy doanh nghiệp/VPN/Hyper-V firewall chặn; phải kiểm tra kết nối thực từ container và máy bên kia. Docker Desktop chuyển inbound qua backend process, nên cần xét cả `com.docker.backend.exe`. [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/).
+Đã áp dụng thật trên A/B/C: SQL HAProxy `timeout connect=5s`, `timeout check=10s`, `inter=5s`, `fall=3`, `rise=2`; HTTP web check 5 giây. Patroni sử dụng Unix socket và giới hạn truy vấn giám sát 5 giây, thay vì trùng deadline ngầm 2 giây của proxy. Giữ kiểm tra `/primary=200`, leader lease/quorum và đóng session khi backend được xác định DOWN. Không đổi URL database, tài khoản, cơ chế commit hay tự phát lại SQL. Không restart PostgreSQL trong lượt rollout. Ngân sách mới chấp nhận phản hồi chậm hơn nhưng có thể kéo dài thời gian phát hiện lỗi; không suy ra RTO mới từ bảng đo cũ.
 
-```powershell
-Test-NetConnection 192.168.50.11 -Port 2379
-Test-NetConnection 192.168.50.12 -Port 5174
-Test-NetConnection 192.168.50.13 -Port 6432
-```
+Chẩn đoán chỉ đọc trong container HAProxy: `wget -qO- 'http://127.0.0.1:8404/stats;csv'`. Cổng 8404 chỉ bind loopback bên trong container, không publish trên host. Backend PostgreSQL standby báo `DOWN/L7STS/503` là đúng; cần đúng một primary `UP/L7OK`, không có chu kỳ primary DOWN/UP vì timeout khi cụm ổn định. HAProxy 3.0 cần hoàn tất phân loại backend sau khi restart; giữ cửa sổ bảo trì và kiểm tra trước khi thử giao dịch.
 
-Port chỉ mở khi service đã publish. Ping thành công không chứng minh PostgreSQL/Kafka/Sentinel đã định tuyến đúng.
+Hồ sơ: [tổng hợp nghiệm thu](verification/multihost/healthcheck-fix-summary.json), [rollout](verification/multihost/healthcheck-fix-rollout.json), [regression](verification/multihost/healthcheck-fix-regression.json), [nghiệp vụ](verification/multihost/healthcheck-fix-flow.json), [quan sát thô](verification/multihost/healthcheck-fix-observation.json), [kết nối SQL](verification/multihost/healthcheck-fix-sql.json), [hạ tầng](verification/multihost/healthcheck-fix-infrastructure.json). Kết quả: 601,6 giây, 540 readiness/108 web/309 truy vấn SQL đạt, không đứt SQL hoặc timeout mới trong log. B primary timeline12, A/C streaming khi kiểm tra. Raw monitor có false alarm do tiền tố `* L7OK` chỉ check đang chạy; nguồn đã sửa, tổng hợp giữ bằng chứng và diễn giải đúng theo tài liệu hãng. Bài quan sát chỉ có hiệu lực trong khoảng thời gian ghi trong JSON, không thay phép cắt host mới; giữ nguyên các lượt lỗi và RTO lịch sử trong DEMO.
 
-## 5. Phương thức kết nối LAN trong Docker
+### Mở năm database bằng pgAdmin4
 
-Dùng Compose bridge **cục bộ trên từng máy** và `ports:` publish lên LAN. Không dùng `network_mode: host` làm giả định chung cho macOS/Windows. Ví dụ minh họa cho một node, không phải Compose có thể dùng nguyên để bootstrap dữ liệu:
+Register Server → Connection: Host A `100.90.1.98` (hoặc B/C), Port `6432`. Mỗi kết nối đặt cả Maintenance database và Username theo một trong năm tên: `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification`. Mật khẩu lấy từ secret được cấp; không commit vào tài liệu. Cổng này chọn primary hiện hành, không phải kết nối cố định PostgreSQL trên A. Năm database logic cùng được WAL-replicate trong cụm, không có database tổng để service truy cập chéo. Đã xác minh thông tin runtime của A/B/C trùng nhau theo service và đăng nhập thành công đủ 15 kết nối qua ba proxy: [biên bản](verification/multihost/pgadmin-access-check.json).
 
-```yaml
-services:
-  postgres:
-    image: ${PATRONI_IMAGE:?pin-an-amd64-image-digest}
-    platform: linux/amd64
-    ports:
-      - "${HOST_LAN_IP:?}:25432:5432"
-      - "${HOST_LAN_IP:?}:18080:8008"
-  kafka:
-    image: ${KAFKA_IMAGE:?pin-a-compatible-image-digest}
-    ports:
-      - "${HOST_LAN_IP:?}:29092:29092"
-      - "${HOST_LAN_IP:?}:29093:9093"
-```
+## 12. Mở rộng từ 10 lên 15 instance — 29/11/2026
 
-Một container cần `listen` trên 0.0.0.0 bên trong để nhận traffic publish; địa chỉ `advertise/connect/announce` liên máy lại phải là **IP LAN + cổng host**. Không đưa Docker bridge IP, WSL IP, `127.0.0.1`, `host.docker.internal` hoặc tên service local cho peer ở máy khác. `host.docker.internal` chỉ chỉ host của container đang gọi, không phải tên dùng chung cho ba máy.
+Yêu cầu đã chốt: **mỗi máy chạy đủ Catalog, Seat, Booking/Auth, Payment, Notification**. Đã thêm Seat/Booking/Payment trên A, Notification trên B, Catalog trên C. Không thêm database hoặc chạy lại migration: ba replica cùng service dùng đúng database miền, dữ liệu được PostgreSQL HA sao chép trên ba máy. Ba Nginx có ba upstream cho từng service; script `apps` của Bash/PowerShell khởi động đủ năm service và gateway trên mọi node.
 
-Docker Desktop hỗ trợ publish port ra host/LAN và bind một địa chỉ cụ thể. Nếu binding IP cụ thể không hoạt động trong môi trường đã kiểm tra, có thể dùng `0.0.0.0` kèm firewall giới hạn nguồn, sau khi review các interface/VPN; không coi bind 127.0.0.1 là cách truy cập từ LAN. [Docker port publishing](https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/).
-
-Khi các container **cùng host** cần gọi peer qua IP LAN của chính host đó, phải kiểm tra đường hairpin port-forward. Không chỉ test host → host rồi suy rằng container → host và container → container qua LAN đều chạy.
-
-## 6. Quyết định PostgreSQL ARM64/x86-64
-
-Mac workspace hiện là ARM64; hai Windows dự kiến AMD64. PostgreSQL physical streaming replication yêu cầu kiến trúc tương thích; **không lấy hai image native ARM64/AMD64 rồi mặc định WAL có thể dùng chéo**. Chỉ build multi-arch image chưa giải quyết điều này. [PostgreSQL standby planning](https://www.postgresql.org/docs/16/warm-standby.html).
-
-Phương án lab cần rehearsal:
-
-- Ba PostgreSQL/Patroni cùng chạy **linux/amd64**, cùng child image digest, phiên bản PostgreSQL, thư viện và locale. Trên Mac chọn `platform: linux/amd64` để Docker Desktop chạy binary qua emulation; B/C chạy native nếu là Intel/AMD.
-- Đo PostgreSQL trên Mac, kiểm tra binary `version()`, lag, pg_rewind/rejoin và dữ liệu/index sau failover. Đây là điều kiện nghiệm thu, không phải bảo đảm hiệu năng/support mọi lỗi chỉ vì container khởi động được.
-- Khởi tạo primary đích dự kiến ở B và một sync standby ở C, nhưng A vẫn phải đủ khả năng đồng bộ/tiếp quản sau lỗi. Không đặt A thành `nofailover` rồi tuyên bố còn đủ ba data node chịu lỗi như nhau.
-- Dữ liệu nguồn đang có trên Mac phải chuyển bằng **logical dump/restore** vào cụm amd64 mới; không copy nguyên PG data volume/physical backup ARM64 sang Windows amd64. Sau đó mới dùng physical replication giữa ba node amd64.
-- Nếu emulation trên Mac không đạt yêu cầu, chưa nghiệm thu mục tiêu ba PG data node. Có thể giảm xuống hai PostgreSQL B/C với giới hạn strict chặn ghi khi mất một node; đây là phương án giảm phạm vi phải ghi rõ, không phải bản tương đương chịu lỗi một host và vẫn ghi đồng bộ.
-
-Năm database vẫn là `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification`. Role riêng và quyền CONNECT riêng giữ nguyên; archive `cinema_management` không phải nguồn dữ liệu mới nhất để đem sang cụm đích.
-
-## 7. Cổng host LAN và địa chỉ được quảng bá
-
-Các cổng host được chọn khác phần lớn cổng local hiện hành để hỗ trợ rehearsal; vẫn phải kiểm tra xung đột thật. B/C dùng cùng số cổng vì nằm trên hai máy vật lý khác nhau.
-
-| Chức năng | Host có cổng | Host port → container port | Peer/client dùng |
-|---|---|---|---|
-| Web HTTP lab | B/C | 5174 → HAProxy 8080 | IP B/C:5174 hoặc hostname cinema.test |
-| Web HTTPS khi bật | B/C | 443 → HAProxy 443 | Hostname/chứng chỉ đã cấu hình |
-| Nginx upstream | B/C | 18081 → 8080 | HAProxy B/C → IP B/C:18081 |
-| Owner API proxy | B/C | 18082 → 8081 | Service A/B/C → IP B/C:18082 |
-| PostgreSQL proxy | B/C | 6432 → 6432 | Mỗi service → IP B/C:6432 |
-| PostgreSQL trực tiếp | A/B/C | 25432 → 5432 | Proxy/replicator/admin được cấp quyền |
-| Patroni REST | A/B/C | 18080 → 8008 | HAProxy/Patroni/admin |
-| etcd client/peer | A/B/C | 2379/2380 → 2379/2380 | Patroni và ba etcd qua LAN |
-| Redis | A/B/C | 16379 → 6379 | Client/replica/Sentinel; announce port 16379 |
-| Sentinel | A/B/C | 26379 → 26379 | Client discovery và Sentinel peers |
-| Kafka broker | A/B/C | 29092 → 29092 | Client và inter-broker |
-| Kafka controller | A/B/C | 29093 → 9093 | KRaft voter list dùng host port 29093 |
-| Seat | B/C | 14001 → 4001 | Nginx/proxy/health |
-| Booking | B/C | 14003 → 4003 | Nginx/proxy/health |
-| Payment | B/C | 14004 → 4004 | Nginx/proxy/health |
-| Notification | A/C | 14005 → 4005 | Internal proxy và health |
-| Catalog | A/B | 14006 → 4006 | Nginx/proxy/health |
-
-Firewall client chỉ cần web; data/quorum/app ports dành cho ba host và quản trị có quyền. Không publish Docker daemon. Không có cổng VRRP/Keepalived trong phương án này.
-
-## 8. Cấu hình từng tầng
-
-### 8.1. Patroni/etcd
-
-Trên mỗi node đặt `PATRONI_NAME` riêng; PostgreSQL `connect_address=<IP_LAN>:25432`, REST `connect_address=<IP_LAN>:18080`, còn listen trong container là 5432/8008. etcd listen local container 0.0.0.0:2379/2380; advertise client/peer theo IP LAN của host. Ba member có data volume, tên và ID riêng; không copy member directory để tạo node mới.
-
-Cụm đích dùng scope/namespace/token mới, không join nhầm DCS đang chạy trên laptop. Giữ `synchronous_mode=true`, `synchronous_mode_strict=true`, `synchronous_node_count=1`, `synchronous_commit=on`, `check_timeline=true`; đọc lại DCS `/config` sau bootstrap. Có ba node không bảo đảm mọi standby đều đủ điều kiện promote ở mọi thời điểm. [Patroni replication modes](https://patroni.readthedocs.io/en/latest/replication_modes.html).
-
-Docker Desktop không cung cấp mặc định watchdog/fencing tương đương Linux host đã chốt. Chưa cấu hình `/dev/watchdog required` trên Desktop hoặc tuyên bố chịu mọi network partition. Mô hình nghiệm thu đầu tiên là **fail-stop một host/runtime**; pause/resume, mất mạng một phía và split-brain phải có bài thử, điều kiện fencing và kết luận riêng. Không hạ strict để che lỗi.
-
-### 8.2. Redis/Sentinel
-
-Một primary và hai replica, ba Sentinel quorum 2. Redis mỗi node `replica-announce-ip=<IP_LAN>`, `replica-announce-port=16379`; Sentinel `announce-ip=<IP_LAN>`, announce port 26379. Monitor/replicaof trỏ địa chỉ routable, ví dụ B:16379 lúc bootstrap, không dùng tên `redis-b` ở máy khác. Sau failover dùng cấu hình persisted, không ép startup luôn quay về primary ban đầu.
-
-AOF, giới hạn memory và min-replicas-to-write=1/min-replicas-max-lag=5 phải được thiết lập trên cả ba node. Client theo Sentinel tới primary mới; Redis vẫn bất đồng bộ và có thể mất khóa/Pub-Sub. SQL transaction/version trong Seat DB là lớp bảo vệ cuối của ghế. [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/).
-
-### 8.3. Kafka
-
-Ba broker/controller ID 1/2/3 dùng một cluster ID đích mới. Cấu hình ví dụ trên A:
-
-```properties
-listeners=BROKER://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
-advertised.listeners=BROKER://192.168.50.11:29092
-listener.security.protocol.map=BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
-inter.broker.listener.name=BROKER
-controller.listener.names=CONTROLLER
-controller.quorum.voters=1@192.168.50.11:29093,2@192.168.50.12:29093,3@192.168.50.13:29093
-```
-
-B/C thay IP advertised theo host, giữ voter list. BROKER listener dùng địa chỉ LAN cho cả ứng dụng và broker khác; controller dùng **cổng host 29093**, không dùng cổng container 9093 cho máy bên kia. Không đưa 0.0.0.0 vào advertised.listeners.
-
-Giữ RF3/min ISR2/producer acks=all, kiểm tra cả topic nghiệp vụ và consumer offsets, tắt unclean leader election. Không nâng version cùng lúc đổi topology. Kế hoạch lab dùng PLAINTEXT trên LAN giới hạn firewall; chưa có TLS/mTLS Kafka thì không mô tả là giao tiếp mã hóa. [Kafka configuration](https://kafka.apache.org/38/configuration/broker-configs/).
-
-### 8.4. Proxy và đường web
-
-HAProxy B/C nhận web 5174, internal owner API 8081 trong container và PostgreSQL 6432. HAProxy SQL kiểm tra `http://<IP_LAN>:18080/primary`, route tới PG `<IP_LAN>:25432`. Web route tới hai Nginx B/C:18081; Nginx route ứng dụng theo đúng IP/cổng host trong mục 7. Không chỉ đổi một dòng DNS mà giữ upstream tên Docker local.
-
-Public listener không expose các route internal owner API cho client thường; internal proxy có route đủ năm service, gồm Notification. Giữ WebSocket Upgrade, health check và không retry POST mơ hồ. Hai edge có cùng frontend artifact.
-
-Mặc định lab có hai URL kiểm tra: `http://192.168.50.12:5174` và `http://192.168.50.13:5174`. Để callback/redirect dùng một origin ổn định, cấu hình `FRONTEND_URL=http://cinema.test:5174`, rồi trên máy khách trỏ **một** entry `cinema.test` tới endpoint đang chọn.
-
-- macOS: `/etc/hosts`; Windows: `C:\Windows\System32\drivers\etc\hosts`, sửa bằng quyền quản trị nếu dùng cách này.
-- Ví dụ ban đầu: `192.168.50.12 cinema.test`. Khi B chết, sửa thành IP C và làm mới DNS cache/trình duyệt. Đó là **chuyển thủ công**, không tính là URL HA tự động.
-- Không ghi hai IP trong hosts rồi kết luận trình duyệt tự chọn node khỏe. Truy cập bằng IP khác có origin/localStorage khác; có thể cần login lại. Mock payment có redirect theo FRONTEND_URL nên phải chuyển hostname đúng, không chỉ mở trang phim bằng IP C.
-- Muốn giữ cùng URL tự động: chốt load balancer có health check/dự phòng ở router/hạ tầng hỗ trợ, hoặc giải pháp khác có bằng chứng chuyển endpoint; bản thân load balancer một máy cũng là điểm lỗi đơn. LAN-2 chưa hoàn thành khi chưa có giải pháp này.
-
-### 8.5. Biến ứng dụng và code cần sửa
-
-Ví dụ cho mọi service, riêng DATABASE_URL/INSTANCE_ID khác nhau:
-
-```dotenv
-DATA_OWNERSHIP=true
-INDEPENDENT_DATABASES=true
-FRONTEND_URL=http://cinema.test:5174
-DATABASE_FAILOVER_HOSTS=192.168.50.12:6432,192.168.50.13:6432
-REDIS_SENTINELS=192.168.50.11:26379,192.168.50.12:26379,192.168.50.13:26379
-REDIS_MASTER_NAME=cinema
-KAFKA_BROKERS=192.168.50.11:29092,192.168.50.12:29092,192.168.50.13:29092
-INTERNAL_HTTP_FAILOVER_HOSTS=192.168.50.12:18082,192.168.50.13:18082
-CATALOG_SERVICE_BASE_URL=http://192.168.50.12:18082
-BOOKING_SERVICE_BASE_URL=http://192.168.50.12:18082
-SEAT_SERVICE_BASE_URL=http://192.168.50.12:18082
-PAYMENT_SERVICE_BASE_URL=http://192.168.50.12:18082
-NOTIFICATION_SERVICE_BASE_URL=http://192.168.50.12:18082
-DB_POOL_MAX=4
-```
-
-`DATABASE_URL` giữ đúng database/role riêng qua proxy B/C. JWT/internal secret, mật khẩu role và identity hiện hành được bảo quản riêng, không đưa vào inventory/Git. Payment tiếp tục mock, SMTP chưa cấu hình; không tự nhận là đã tích hợp ngân hàng/email thật.
-
-| Vị trí | Công việc bắt buộc trước cutover |
-|---|---|
-| `backend/shared/http-client.js` | Guard failover hiện chốt tên gateway/db-primary; phải thay bằng endpoint allowlist từ cấu hình để hỗ trợ IP LAN. Chỉ fallback an toàn khi chưa gửi request; không replay timeout/reset mơ hồ |
-| `backend/shared/database.js`, `transaction.js` | Kiểm tra hai proxy LAN, lỗi connection sau COMMIT và giới hạn pool; thêm max lock pool có cấu hình |
-| `backend/shared/redis.js` | Theo Sentinel tới IP/cổng host thực, thử command/pub/sub reconnect và xác thực nếu bật |
-| Nginx/HAProxy templates | Upstream đúng cả hai instance của đủ năm service, separate internal route, SQL health qua cổng publish |
-| Startup/migration/worker | Một migrator theo ledger; runtime không dùng superuser; hai Catalog/Payment/Notification không tạo tác động lặp |
-| Sales barrier | Giữ journal Catalog + barrier Seat khi lỗi liên máy; không mở bán theo TTL khi kết quả chưa rõ |
-| `backend/scripts/*live*.js` | Bỏ hardcode localhost/container name/Docker socket một host; nhận inventory, endpoint và cách chạy trên từng OS |
-
-Connection budget tham khảo: 10 app × 2 proxy pool × 4 business connection = 80; nếu mỗi app thêm 2 lock connection/proxy thì tối đa thêm 40. PG max_connections khoảng 160 còn chỗ vận hành, nhưng cần đo RAM/connection thật. `DB_LOCK_POOL_MAX=2` là đề xuất phải bổ sung vào code, không phải biến đã hoạt động.
-
-## 9. Trình tự triển khai
-
-| Giai đoạn | Công việc | Điều kiện hoàn thành |
-|---|---|---|
-| G0 — Kiểm kê | IP/reservation, OS/CPU Windows, Docker/WSL, RAM, port, LAN không AP isolation; test amd64 PG trên Mac | Ba host routable; hairpin/container traffic chạy; Mac emulation đạt điều kiện rehearsal |
-| G1 — Cấu hình từng OS | Docker Desktop/tài nguyên, publish ports, firewall, file/config local | Host khác truy cập đúng cổng, không public Docker daemon; chưa đổi stack nguồn |
-| G2 — Data plane | Ba etcd, ba PG amd64, Redis/Sentinel, Kafka qua LAN | Quorum, replication/ISR và announce đúng; role ACL khớp |
-| G3 — App/edge | Mười instance, hai edge B/C, frontend/redirect | Endpoint B và C đều chạy được toàn luồng; đánh giá LAN-2 riêng |
-| G4 — Rehearsal | Restore logic vào target cô lập, import Kafka/offset thử, kiểm tra sequence/trigger/ACL | Count/hash và nội dung sự kiện khớp; không worker target phát tác động ngoài song song nguồn |
-| G5 — Cutover | Đóng nhận ghi, drain request/worker nguồn, backup cuối, nhập target, mở ghi đích | Chỉ một nơi nhận ghi, booking/payment/hold/outbox/inbox giữ đúng |
-| G6 — Thử lỗi | Tắt A/B/C lần lượt, recovery/rejoin; thử từ host còn sống hoặc client thứ tư | Không bán trùng/nhân payment; đo ACK/RTO, phân biệt đổi endpoint thủ công và tự động |
-| G7 — Bàn giao | Backup ngoài máy, start theo OS, tài liệu/evidence, giới hạn Desktop/fencing | Contributor làm lại được; không đánh dấu LAN-2/partition đạt khi chưa thử |
-
-Các template/deploy script sẽ nằm riêng trong `infra/multihost/`, có wrapper macOS và PowerShell/Node cho Windows. Compose mỗi host không có depends_on xuyên máy. Project đích dùng `cinema-lan-a/b/c`, không dùng lại `cinema-live` hoặc thay `.env` của nguồn đang phục vụ. Image/frontend phát bằng registry hoặc archive phù hợp architecture và checksum; không mount repo Mac như nguồn sống bắt buộc của B/C. `inventory.example.json` đã mô tả OS, port mapping và phạm vi này; chưa có bộ deploy executable hoàn chỉnh.
-
-## 10. Dữ liệu, cutover và rollback
-
-- Backup từ **năm database đang được ghi** cùng schema/role/sequence, journal/barrier, outbox/inbox, projection và marker. Backup online từng DB không phải một snapshot MVCC xuyên cả năm DB; tại cutover phải dừng writer/worker nguồn để chốt dữ liệu đứng yên.
-- Restore logic sang cụm target amd64; không copy data directory ARM64. Giữ auth secret và kiểm tra quyền CONNECT, search_path, trigger/function và sequence sau restore.
-- Dừng producer/consumer nguồn trước snapshot Kafka cuối. Chuyển key/value/header/timestamp/tombstone, thứ tự partition, config retention/cleanup và mapping consumer offset; không chỉ so số dòng hoặc giả định offset hai cluster bằng nhau.
-- Redis chỉ là dữ liệu hỗ trợ; Seat DB giữ trạng thái ghế/hold. Không kéo dài hold vì chuyển máy và không dựng ghế BOOKED từ cache.
-- Với PowerShell cũ, không dùng text redirection để truyền file dump binary. Dùng `pg_dump -f` trong container rồi `docker cp`, hoặc công cụ Node stream binary đã kiểm tra. Không đưa secret/dump vào Git.
-- Giữ stack local và volume nguồn làm đối chiếu. Trước mở ghi target có thể quay nguồn nếu chắc chắn chưa có ghi mới; sau mở ghi target phải sửa tiếp hoặc reverse migration bảo toàn ghi mới, không đổi endpoint ngược về dữ liệu cũ.
-- Không chạy lại `deploy-live.js`/`split-live-databases.js` để nhập archive cũ. Script source đang có giả định một host/loopback và cần phiên bản inventory-aware.
-
-## 11. Kiểm thử trên LAN
-
-1. **Ma trận kết nối:** host A/B/C → cổng peer, container A/B/C → peer, container → IP LAN chính host, browser → từng edge. Kiểm tra health protocol thực, không chỉ ping/TCP open.
-2. **Tắt Mac A:** B/C còn quorum, dữ liệu và ít nhất một instance mỗi service; không phụ thuộc Mac terminal/file share. Chọn client ở B/C hoặc thiết bị thứ tư để theo dõi.
-3. **Tắt Windows B:** C còn web endpoint, B không thể nhận request. LAN-1 cho phép chuyển client/hostname thủ công sang C; chỉ LAN-2 mới yêu cầu URL tự chuyển. Đồng thời quan sát PG/Redis/Kafka leader và giao dịch.
-4. **Tắt Windows C:** tương tự qua B; phục hồi đủ cụm trước mỗi lượt tiếp theo. Đo downtime và đối chiếu ID đã ACK từ client nằm ngoài host bị tắt.
-5. **PG primary/sync standby:** dừng từng node, quan sát policy strict và standby còn lại, đo thời gian phục hồi ghi. Không tắt strict để test đạt, kiểm tra index/data và rejoin sau amd64 emulation.
-6. **Redis/Kafka:** đổi primary/partition leader, 20 client một ghế vẫn một thắng; outbox phát lại không nhân inbox, topic trở lại ISR3 khi broker rejoin.
-7. **Replica app và worker:** lỗi một instance không làm mất cả Catalog/Payment/Notification; replay/refund không tạo thêm tác động, sales barrier không mở sai.
-8. **Network partition/pause:** ghi riêng model lỗi và kết quả fencing; chưa hứa chịu mọi partition/pause trên Docker Desktop. Fail-stop host không thay thế được bài này.
-9. **Backup/reboot:** khôi phục trên môi trường riêng; tắt/mở OS và đăng nhập để xác nhận Desktop/containers quay lại. Docker restart policy không tự đảm bảo Desktop đã chạy trước login.
-
-Bằng chứng lưu `docs/verification/multihost/`, gồm IP/OS/platform thực, manifest, cấu hình đã áp dụng, lỗi/HTTP status, ACK journal, RTO/RPO và trạng thái rejoin. Không cộng số container thành số standby, không dùng một screenshot thay cho bài lỗi host.
-
-## 12. Đầu vào còn cần cung cấp
-
-| Thông tin | Trạng thái |
-|---|---|
-| IP LAN/CIDR/gateway/DNS và interface của A/B/C | Chưa có; 192.168.50.* là ví dụ |
-| Windows edition/build, Intel/AMD hay ARM, RAM/CPU/đĩa | Chưa kiểm tra được từ Mac |
-| Docker Desktop/WSL version và quyền firewall trên B/C | Cần kiểm tra tại từng máy |
-| Cách chạy deploy | Local Terminal trên Mac, PowerShell trên Windows; SSH từ xa nếu đã cấu hình, không bắt buộc mở SSH để demo LAN |
-| Điểm vào LAN-2 | Chưa chọn router/LB/giải pháp endpoint HA có thể triển khai và thử |
-| Giới hạn lỗi/fencing và lịch maintenance | Cần chốt bằng rehearsal, không sửa máy đang phục vụ để thử ngầm |
-
-Sau mỗi giai đoạn cập nhật `system-review.md`, báo cáo/demo khi có evidence mới. **Hiện chỉ sửa kế hoạch; chưa đổi IP/firewall, tạo container đa máy hay di chuyển dữ liệu.**
+Công cụ `infra/multihost/rollout-all-services.py` chỉ bổ sung instance còn thiếu, dùng image có sẵn đúng kiến trúc tại host đích, kiểm tra readiness trước khi quảng bá backend mới và reload Nginx nhẹ nhàng. Source không đổi quy tắc idempotency, lease/outbox/inbox hay khóa ghế. Việc có ba replica ứng dụng không tạo một primary/hai standby ở tầng Node.js: cả ba ứng dụng cùng phục vụ.

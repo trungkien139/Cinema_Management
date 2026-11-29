@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-11-29T11:47:35.466Z",
+  "booking": {
+    "booking_id": "98ded8b8-6b09-2a0c-2dcf-13af971f94db",
+    "booking_status": "CANCELLED",
+    "payment_status": "REFUNDED",
+    "hold_ids": [
+      "60313656-04ad-4c82-af9e-2f28321c62c9"
+    ],
+    "seat_ids": [
+      "A1"
+    ],
+    "showtime_id": "54650d7c-631c-4a92-8bfc-88c48d80589c",
+    "updated_at": "2026-11-29T11:45:11.434Z"
+  },
+  "holds": [
+    {
+      "hold_id": "60313656-04ad-4c82-af9e-2f28321c62c9",
+      "status": "RELEASED",
+      "updated_at": "2026-11-29T11:45:10.164Z"
+    }
+  ],
+  "seats": [
+    {
+      "seat_id": "A1",
+      "status": "AVAILABLE",
+      "hold_id": null,
+      "updated_at": "2026-11-29T11:45:10.164Z"
+    }
+  ],
+  "notifications": [
+    {
+      "event_id": "98ded8b8-6b09-2a0c-2dcf-13af971f94db:BOOKING_CANCELLED",
+      "created_at": "2026-11-29T11:45:31.659Z"
+    },
+    {
+      "event_id": "98ded8b8-6b09-2a0c-2dcf-13af971f94db:BOOKING_PAID",
+      "created_at": "2026-11-29T11:45:30.999Z"
+    }
+  ],
+  "note": "Read-only follow-up after first C trial final GET returned HTTP500; original failed report preserved."
+}

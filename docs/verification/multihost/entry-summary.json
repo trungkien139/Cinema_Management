@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-11-29T16:23:28.733878+00:00",
+  "state": "prepared-awaiting-tailnet-owner",
+  "intendedUrl": "https://cinemax.tail411db8.ts.net",
+  "preparedNodes": [
+    "a",
+    "b",
+    "c"
+  ],
+  "entryContainersStarted": 0,
+  "urlVerified": false,
+  "sourceMatchesPreparedConfiguration": true,
+  "readyInstancesAtLastInventory": 15,
+  "inventoryCheckedAt": "2026-11-29T16:18:29.951275+00:00",
+  "businessDataChanged": false,
+  "existingTailscaleIdentitiesChanged": false,
+  "supervisorTestsPassed": true,
+  "pending": [
+    "Define svc:cinemax and HTTPS/access policy in owner console",
+    "Supply private reusable preauthorized AUTH key tagged tag:cinemax-entry",
+    "Activate all three nodes and approve service hosts",
+    "Verify TLS, login/session, checkout and same-URL failover; coordinate absolute payment return URLs before cutover"
+  ]
+}

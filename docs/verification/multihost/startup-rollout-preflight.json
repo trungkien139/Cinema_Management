@@ -1,0 +1,105 @@
+{
+  "checkedAt": "2026-11-29T10:39:59.895032+00:00",
+  "instances": [
+    {
+      "node": "a",
+      "service": "booking",
+      "image": "cinema-backend:startup-20261129-arm64",
+      "restartCount": 4,
+      "database": "cinema_booking",
+      "databaseRole": "cinema_booking",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "seat",
+      "image": "cinema-backend:startup-20261129-arm64",
+      "restartCount": 7,
+      "database": "cinema_seat",
+      "databaseRole": "cinema_seat",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "notification",
+      "image": "cinema-backend:startup-20261129-arm64",
+      "restartCount": 0,
+      "database": "cinema_notification",
+      "databaseRole": "cinema_notification",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "catalog",
+      "image": "cinema-backend:startup-20261129-arm64",
+      "restartCount": 2,
+      "database": "cinema_catalog",
+      "databaseRole": "cinema_catalog",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "payment",
+      "image": "cinema-backend:startup-20261129-arm64",
+      "restartCount": 0,
+      "database": "cinema_payment",
+      "databaseRole": "cinema_payment",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "image": "sha256:57e26f6a4802e10b50fb1a4377c514b87dcb56d3afd3a749e62d340a30ef8b57",
+      "restartCount": 12,
+      "database": "cinema_catalog",
+      "databaseRole": "cinema_catalog",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "image": "sha256:57e26f6a4802e10b50fb1a4377c514b87dcb56d3afd3a749e62d340a30ef8b57",
+      "restartCount": 12,
+      "database": "cinema_notification",
+      "databaseRole": "cinema_notification",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "image": "sha256:57e26f6a4802e10b50fb1a4377c514b87dcb56d3afd3a749e62d340a30ef8b57",
+      "restartCount": 12,
+      "database": "cinema_payment",
+      "databaseRole": "cinema_payment",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "image": "sha256:57e26f6a4802e10b50fb1a4377c514b87dcb56d3afd3a749e62d340a30ef8b57",
+      "restartCount": 12,
+      "database": "cinema_booking",
+      "databaseRole": "cinema_booking",
+      "independent": "true",
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "image": "sha256:57e26f6a4802e10b50fb1a4377c514b87dcb56d3afd3a749e62d340a30ef8b57",
+      "restartCount": 12,
+      "database": "cinema_seat",
+      "databaseRole": "cinema_seat",
+      "independent": "true",
+      "health": "healthy"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-29T10:58:21.377895+00:00",
+  "selfState": "Running",
+  "peers": [
+    {
+      "ip": "100.89.119.61",
+      "online": true,
+      "lastSeen": "0001-01-01T00:00:00Z",
+      "direct": "",
+      "relay": "sin"
+    },
+    {
+      "ip": "100.93.150.22",
+      "online": false,
+      "lastSeen": "2026-11-29T11:00:00.1Z",
+      "direct": "",
+      "relay": "hkg"
+    }
+  ]
+}

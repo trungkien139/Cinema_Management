@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-11-28T19:20:39.921064+00:00",
+  "configuredAppInstances": 15,
+  "deployedThisFix": {
+    "a": [
+      "catalog",
+      "seat",
+      "booking",
+      "payment",
+      "notification"
+    ],
+    "b": [],
+    "c": []
+  },
+  "pendingHosts": [
+    "b",
+    "c"
+  ],
+  "pendingReason": "Owner confirms B/C cannot be powered on yet; no remote deployment performed.",
+  "localObservation": "All five A processes running, restartCount=0, live=200, ready=503, API=503. etcd A health 503 RAFT NO LEADER; Patroni A running replica timeline 4.",
+  "tests": {
+    "backend": {
+      "tests": 32,
+      "pass": 22,
+      "skip": 10,
+      "fail": 0
+    },
+    "startupIntegration": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "services": 5,
+      "scenario": "database unavailable at startup, recovery, connection loss after readiness, recovery; same processes throughout",
+      "log": "startup-recovery-integration.tap"
+    },
+    "deploymentTools": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    }
+  },
+  "images": [
+    {
+      "tags": [
+        "cinema-backend:startup-20261129-arm64"
+      ],
+      "architecture": "arm64",
+      "id": "sha256:cef3964b88a9d51b873bf95f68e41616d260673a03997fd9e0301cad0d42359c"
+    },
+    {
+      "tags": [
+        "cinema-backend:startup-20261129-amd64"
+      ],
+      "architecture": "amd64",
+      "id": "sha256:7eee8746cf0fde95e473445bcbb97dcbcbb9e3a5629469af657abf6da5e3261d"
+    }
+  ],
+  "amd64Archive": {
+    "path": "infra/multihost/generated/startup-recovery-amd64.tar.gz",
+    "sha256": "1dbe650031b7986969e6eced2ab0e7570ec96d6517fc78df3e7adaa9ecddd628",
+    "bytes": 71484390
+  },
+  "safety": {
+    "businessDatabaseReset": false,
+    "forcedPromotion": false,
+    "quorumBypass": false,
+    "businessSQLReplayAdded": false
+  },
+  "remainingVerification": [
+    "rollout ten B/C instances when online",
+    "verify all fifteen readiness endpoints",
+    "business flow and seat contention",
+    "actual multihost failover RTO/RPO"
+  ],
+  "artifacts": [
+    "startup-recovery-a.json",
+    "startup-recovery-remote.json",
+    "startup-recovery-integration.tap"
+  ]
+}

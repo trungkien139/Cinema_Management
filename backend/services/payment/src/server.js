@@ -6,13 +6,15 @@ const { pool } = require("./config/db");
 const { createPaymentRouter } = require("./modules/payment/payment.controller");
 const { installShutdown } = require("../../../shared/lifecycle");
 
+const startup = require("../../../shared/startup").createStartup("payment");
 const app = express();
 app.use(identity("payment"));
+app.use(cors());
 require("../../../shared/observability").mount(app, "payment", {
   db: pool,
   env,
+  startup: startup.state,
 });
-app.use(cors());
 app.use(express.json());
 if (require("../../../shared/domains").enabled())
   app.use(
@@ -27,11 +29,11 @@ app.use("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/payments", createPaymentRouter(env));
 
 async function start() {
-  await pool.query("SELECT 1");
   const server = app.listen(env.port, () => {
     console.log(`payment service running on ${env.port}`);
   });
-  installShutdown({ server, close: [() => pool.end()] });
+  installShutdown({ server, stop: [startup.stop], close: [() => pool.end()] });
+  startup.run(() => require("../../../shared/database").checkDatabase(pool));
 }
 
 start().catch((error) => {

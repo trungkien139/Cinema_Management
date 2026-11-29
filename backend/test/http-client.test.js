@@ -10,6 +10,18 @@ async function serve(t, handler) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 test.after(closeHttpClients);
+test('multihost deadline permits a slower response without replaying the request', async t => {
+  const previous = process.env.INTERNAL_HTTP_TIMEOUT_MULTIPLIER;
+  process.env.INTERNAL_HTTP_TIMEOUT_MULTIPLIER = '3';
+  t.after(() => { if (previous === undefined) delete process.env.INTERNAL_HTTP_TIMEOUT_MULTIPLIER;
+    else process.env.INTERNAL_HTTP_TIMEOUT_MULTIPLIER = previous; });
+  let calls = 0;
+  const url = await serve(t, (_req, res) => {
+    calls++; setTimeout(() => { res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true}'); }, 150);
+  });
+  const response = await postInternal(env, url, {}, { timeoutMs: 100 });
+  assert.equal(response.data.ok, true); assert.equal(calls, 1);
+});
 test('internal request has a total deadline and returns a controlled transport error', async t => {
   const url = await serve(t, () => {}), start = Date.now();
   await assert.rejects(postInternal(env, url, {}, { timeoutMs: 100, service: 'PAYMENT' }), error =>

@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-11-29T16:23:28.733511+00:00",
+  "finalSupervisorTest": {
+    "passed": true,
+    "durationSeconds": 3.85,
+    "scope": "Real POSIX supervisor with fake health probe/CLI/daemon; advertisement, drain, daemon shutdown, recovery and no unhealthy-start restart loop"
+  },
+  "toolUnitSuite": {
+    "total": 8,
+    "passed": 7,
+    "skipped": 1,
+    "failed": 0,
+    "durationSeconds": 3.429
+  },
+  "validation": {
+    "pythonCompile": true,
+    "shellSyntax": true,
+    "composeSyntax": true,
+    "diffWhitespace": true
+  },
+  "earlierDockerFixtureAttempts": [
+    {
+      "passed": true,
+      "durationSeconds": 14.921,
+      "scope": "Initial advertisement/drain/recovery before adding close-old-connections behavior"
+    },
+    {
+      "passed": false,
+      "durationSeconds": 34.177,
+      "failure": "Readvertisement deadline expired; fixture cleanup also timed out"
+    },
+    {
+      "passed": false,
+      "durationSeconds": 43.669,
+      "failure": "Docker run timed out before supervisor validation"
+    }
+  ],
+  "fixtureCleanup": "Both Docker fixture containers removed; no test credentials or production outage",
+  "sharedUrlLiveAcceptance": "Pending owner configuration; not tested"
+}

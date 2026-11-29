@@ -14,35 +14,19 @@ const { createBookingRouter } = require("./modules/booking/booking.controller");
 const { createAuthRouter } = require("./modules/auth.controller");
 
 async function start() {
-  await pool.query("SELECT 1");
-  initNotificationProducer(env.kafkaBrokers);
-  const stopOutbox = startWorker(() =>
-    dispatchOutbox(pool, publishNotification),
-  );
-  const stopRecovery =
-    process.env.RECOVERY_AUTOSTART === "false"
-      ? async () => {}
-      : startWorker(() =>
-          require("./modules/booking/recovery").recoverBookings(env),
-        );
-  const stopProjection = require("../../../shared/domains").enabled()
-    ? startWorker(() =>
-        require("./modules/booking/reporting.projection").syncProjection(
-          pool,
-          env,
-        ),
-      )
-    : async () => {};
+  const startup = require("../../../shared/startup").createStartup("booking-order");
+  let stopOutbox = () => {}, stopRecovery = () => {}, stopProjection = () => {};
 
   const app = express();
   app.use(identity("booking-order"));
+  app.use(cors());
   require("../../../shared/observability").mount(app, "booking-order", {
     db: pool,
     env,
+    startup: startup.state,
     kafkaStatus: require("./config/kafka").isConnected,
   });
-  app.use(cors());
-  app.use(express.json({ limit: "1mb" }));
+    app.use(express.json({ limit: "1mb" }));
   if (require("../../../shared/domains").enabled())
     app.use(
       "/api/bookings/internal/domain",
@@ -62,12 +46,33 @@ async function start() {
 
   installShutdown({
     server,
-    stop: [stopOutbox, stopRecovery, stopProjection],
+    stop: [startup.stop, () => stopOutbox(), () => stopRecovery(), () => stopProjection()],
     close: [
       stopNotificationProducer,
       () => require("../../../shared/transaction").closeLocks(pool),
       () => pool.end(),
     ],
+  });
+  startup.run(() => require("../../../shared/database").checkDatabase(pool), () => {
+    initNotificationProducer(env.kafkaBrokers);
+    stopOutbox = startWorker(() =>
+      dispatchOutbox(pool, publishNotification),
+    );
+    stopRecovery =
+      process.env.RECOVERY_AUTOSTART === "false"
+        ? async () => {}
+        : startWorker(() =>
+            require("./modules/booking/recovery").recoverBookings(env),
+          );
+    stopProjection = require("../../../shared/domains").enabled()
+      ? startWorker(() =>
+          require("./modules/booking/reporting.projection").syncProjection(
+            pool,
+            env,
+          ),
+        )
+      : async () => {};
+
   });
 }
 

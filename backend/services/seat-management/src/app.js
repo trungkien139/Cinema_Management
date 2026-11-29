@@ -6,15 +6,16 @@ const { Server } = require("socket.io");
 const { createSeatRouter } = require("./modules/seat/seat.controller");
 const { RealtimePublisher } = require("./modules/realtime/realtime.publisher");
 
-function buildApp({ env, redis }) {
+function buildApp({ env, redis, startup }) {
   const app = express();
   app.use(identity("seat-management"));
+  app.use(cors());
   require("../../../shared/observability").mount(app, "seat-management", {
     db: require("./config/db").pool,
+    startup,
     redis: redis.commandClient,
     env,
   });
-  app.use(cors());
   app.use(express.json());
   if (require("../../../shared/domains").enabled())
     app.use(

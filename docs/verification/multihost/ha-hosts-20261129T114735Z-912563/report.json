@@ -1,0 +1,52 @@
+{
+  "runId": "20261129T114735Z-912563",
+  "startedAt": "2026-11-29T11:47:39.444448+00:00",
+  "mode": "SIGKILL all 12 CineMax containers on one host; physical host/Agent/Tailscale remain alive",
+  "scope": "cinema-lan-a/b/c only",
+  "passed": true,
+  "trials": [
+    {
+      "node": "c",
+      "survivors": [
+        "a",
+        "b"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "30356393-27b2-e739-1f74-0e961fa992ce",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1817,
+        "catalogReadReadyMs": 7250,
+        "allSurvivorServicesReadyMs": 10332,
+        "infrastructureAndAckVerifiedMs": 28690,
+        "newBookingAckMs": 50128,
+        "newPaymentAckMs": 82463,
+        "restoreAndRejoinMs": 13360
+      },
+      "faultStartedAt": "2026-11-29T11:48:56.682107+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "a",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true
+    }
+  ],
+  "completedAt": "2026-11-29T11:50:39.713054+00:00"
+}

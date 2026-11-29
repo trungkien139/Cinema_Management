@@ -1,0 +1,36 @@
+{
+  "sinceEpoch": 1795967140,
+  "checkedAtEpoch": 1795967328,
+  "nodes": [
+    {
+      "node": "a",
+      "postgresStartedAt": "2026-11-29T11:35:47.81934576Z",
+      "postgresRestartCount": 0,
+      "postgresOOMKilled": false,
+      "proxyStartedAt": "2026-11-29T12:14:46.967550417Z",
+      "proxyLayer7Timeouts": 0,
+      "proxyNoSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    },
+    {
+      "node": "b",
+      "postgresStartedAt": "2026-11-29T11:42:30.718716881Z",
+      "postgresRestartCount": 0,
+      "postgresOOMKilled": false,
+      "proxyStartedAt": "2026-11-29T12:13:30.023811267Z",
+      "proxyLayer7Timeouts": 0,
+      "proxyNoSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    },
+    {
+      "node": "c",
+      "postgresStartedAt": "2026-11-29T11:50:29.247066107Z",
+      "postgresRestartCount": 0,
+      "postgresOOMKilled": false,
+      "proxyStartedAt": "2026-11-29T12:13:54.687071815Z",
+      "proxyLayer7Timeouts": 0,
+      "proxyNoSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    }
+  ]
+}

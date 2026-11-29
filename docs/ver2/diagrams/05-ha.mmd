@@ -1,0 +1,7 @@
+flowchart TB
+ APP["Ứng dụng A/B/C\nKhông replay COMMIT mơ hồ"] -->|"SQL/TCP"| HB["HAProxy B :6432"] & HC["HAProxy C :6432"]
+ HB & HC --> R["Chọn primary theo Patroni\nHTTP /primary qua host :18080"]
+ R -->|"Khi B giữ quyền ghi"| PB[("PostgreSQL B\n5 database riêng")]
+ R -.->|"Khi C được promote"| PC[("PostgreSQL C\nBản sao cả 5 database")]
+ PB -->|"WAL streaming\nVai trò có thể đảo sau failover"| PC
+ PB & PC -->|"Patroni · leader lease"| D["etcd A + B + C\nRaft quorum 2/3, metadata điều phối"]

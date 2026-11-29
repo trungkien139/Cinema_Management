@@ -1,0 +1,9 @@
+✔ all five real services survive DB outage at boot and after readiness, then recover without process restart (4480.102542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11549.274125

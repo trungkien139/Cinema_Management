@@ -1,0 +1,37 @@
+# Optional shared TailVIP entry, prepared by deploy-entry.py on each host.
+# Separate project: stopping it does not stop app/data containers.
+name: cinema-entry-${NODE:?}
+services:
+  entry:
+    image: tailscale/tailscale:v1.104.7
+    entrypoint: [sh, /config/entrypoint.sh]
+    command: []
+    restart: unless-stopped
+    mem_limit: 160m
+    stop_grace_period: 15s
+    environment:
+      TS_USERSPACE: 'true'
+      TS_AUTH_ONCE: 'true'
+      TS_ACCEPT_DNS: 'false'
+      TS_AUTHKEY: file:/config/authkey
+      TS_HOSTNAME: cinemax-entry-${NODE}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_EXTRA_ARGS: --advertise-tags=tag:cinemax-entry
+      # The watcher advertises only while the local web edge is reachable.
+      TS_EXPERIMENTAL_SERVICE_AUTO_ADVERTISEMENT: 'false'
+    volumes:
+      - entry-config:/config:ro
+      - entry-state:/var/lib/tailscale
+    networks: [multihost]
+    labels:
+      io.cinemax.component: stable-entry
+volumes:
+  entry-config:
+    name: cinema-entry-${NODE}-config
+  entry-state:
+    name: cinema-entry-${NODE}-state
+networks:
+  multihost:
+    external: true
+    name: cinema-lan-${NODE}_default

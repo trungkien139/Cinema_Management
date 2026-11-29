@@ -1,0 +1,141 @@
+{
+  "checkedAt": "2026-11-29T15:52:04.592Z",
+  "passed": true,
+  "checks": [
+    {
+      "node": "a",
+      "host": "100.90.1.98",
+      "port": 6432,
+      "database": "cinema_payment",
+      "username": "cinema_payment",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "a",
+      "host": "100.90.1.98",
+      "port": 6432,
+      "database": "cinema_catalog",
+      "username": "cinema_catalog",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "a",
+      "host": "100.90.1.98",
+      "port": 6432,
+      "database": "cinema_seat",
+      "username": "cinema_seat",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "a",
+      "host": "100.90.1.98",
+      "port": 6432,
+      "database": "cinema_notification",
+      "username": "cinema_notification",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "a",
+      "host": "100.90.1.98",
+      "port": 6432,
+      "database": "cinema_booking",
+      "username": "cinema_booking",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "host": "100.89.119.61",
+      "port": 6432,
+      "database": "cinema_notification",
+      "username": "cinema_notification",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "host": "100.89.119.61",
+      "port": 6432,
+      "database": "cinema_payment",
+      "username": "cinema_payment",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "host": "100.89.119.61",
+      "port": 6432,
+      "database": "cinema_booking",
+      "username": "cinema_booking",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "host": "100.89.119.61",
+      "port": 6432,
+      "database": "cinema_seat",
+      "username": "cinema_seat",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "host": "100.89.119.61",
+      "port": 6432,
+      "database": "cinema_catalog",
+      "username": "cinema_catalog",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "host": "100.93.150.22",
+      "port": 6432,
+      "database": "cinema_notification",
+      "username": "cinema_notification",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "host": "100.93.150.22",
+      "port": 6432,
+      "database": "cinema_payment",
+      "username": "cinema_payment",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "host": "100.93.150.22",
+      "port": 6432,
+      "database": "cinema_booking",
+      "username": "cinema_booking",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "host": "100.93.150.22",
+      "port": 6432,
+      "database": "cinema_seat",
+      "username": "cinema_seat",
+      "standby": false,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "host": "100.93.150.22",
+      "port": 6432,
+      "database": "cinema_catalog",
+      "username": "cinema_catalog",
+      "standby": false,
+      "passed": true
+    }
+  ]
+}

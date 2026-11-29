@@ -4,7 +4,7 @@ const env = require("./env");
 const pool = createPool(env.databaseUrl);
 
 async function connectDb() {
-  await pool.query("SELECT 1");
+  await require('../../../../shared/database').checkDatabase(pool);
 }
 
 module.exports = { pool, connectDb };

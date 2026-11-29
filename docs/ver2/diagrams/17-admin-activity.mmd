@@ -1,0 +1,17 @@
+flowchart TB
+ A(["Quản trị viên"]) --> B{"Chức năng"}
+ B --> C["Sửa lịch / sơ đồ phòng"]
+ C --> J["Catalog ghi sales operation PENDING"]
+ J --> S["Seat đặt sales barrier bền vững\nCùng khóa cục bộ với tạo hold"]
+ S --> G["Hỏi guard Booking và Seat"]
+ G --> F{"Có booking / hold bảo vệ?"}
+ F -->|"Có hoặc owner lỗi"| X["Từ chối; ghi ABORTED khi kết quả chắc chắn"]
+ F -->|"Không"| U["Catalog commit thay đổi + COMMITTED + feed"]
+ X & U --> V["Seat xác minh kết quả terminal rồi mở barrier"]
+ V --> Z(["Hoàn tất; lỗi mơ hồ giữ chặn và reconcile"])
+ B --> H["Quét QR / bookingId"]
+ H --> I{"BOOKED / PAID / đúng giờ / chưa dùng?"}
+ I -->|"Có"| K["Atomic check-in và audit ACCEPTED"]
+ I -->|"Không"| L["Audit từ chối"]
+ B --> R["Báo cáo / đối soát"]
+ R --> M["Projection có watermark / owner API"]

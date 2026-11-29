@@ -1,0 +1,7506 @@
+{
+  "startedAt": "2026-11-29T15:45:40.194406+00:00",
+  "samples": [
+    {
+      "at": "2026-11-29T15:45:40.201988+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "241",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "213",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "159",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "24",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "159",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.233
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.226
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.226
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.591
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.223
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.498
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.497
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 1.08
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.47
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.309
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.204
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.474
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.204
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.203
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.203
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.092
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.313
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.111
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:45:56.838326+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "15",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "244",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "232",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "173",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "172",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.125
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.135
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.039
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.125
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.374
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.371
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.211
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.999
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.216
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.1
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.096
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.099
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.099
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.402
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.05
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.217
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.025
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:46:13.375932+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "9",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "239",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "247",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "7",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "1090",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "154",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.171
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.17
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.172
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.153
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.153
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.274
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.49
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.49
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.486
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.273
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.08
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.164
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.165
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.165
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.165
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.041
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.28
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.044
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:46:30.031607+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "10",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "243",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "254",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "153",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "24",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "155",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.194
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.19
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.458
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.446
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.446
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.445
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.074
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.298
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.02
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.186
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.185
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.185
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.043
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.297
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.026
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:46:46.494887+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "10",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "227",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "1324",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "7",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "150",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "154",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "2",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.031
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.132
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.132
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.023
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.613
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.375
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.375
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.374
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.375
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.223
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.108
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.106
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.104
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.108
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.071
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.223
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.021
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:47:09.989171+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "25",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "218",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "232",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "192",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "15",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "158",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.019
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.037
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.027
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.173
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.031
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.437
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.442
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.442
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.442
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.3
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.205
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.204
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.204
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.097
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.204
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.048
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.297
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.086
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:47:26.466741+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "33",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "366",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "101",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "394",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "259",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "44",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "249",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.229
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.224
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.228
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.228
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.801
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.37
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.513
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.51
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.512
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.368
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.213
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.021
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.048
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.371
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.035
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:47:43.734365+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "14",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "214",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "213",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "28",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "142",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "8",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.148
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.504
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.987
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.219
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.107
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.102
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.107
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.086
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.219
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.041
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:48:00.212252+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "13",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "508",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "219",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "184",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "31",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "177",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "2",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.198
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.198
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.198
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.449
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.197
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.332
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.445
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 1.064
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.063
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.296
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.186
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.185
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.185
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.186
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.042
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.299
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.026
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:48:16.736522+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "11",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "348",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "88",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "242",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "159",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "23",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "195",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.034
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.157
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.517
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.516
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.431
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.432
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.431
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.079
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.222
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.029
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.112
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.112
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.055
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.223
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.027
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:48:33.381705+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "376",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "282",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "164",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "27",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "165",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.147
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.15
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.147
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.568
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.135
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.248
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.414
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.413
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.172
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.254
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.139
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.14
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.138
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.138
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.042
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.257
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.023
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:48:49.867056+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "270",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "249",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "170",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "24",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "152",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "10",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.132
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.147
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.028
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.861
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.335
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.095
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.111
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.095
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.109
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.11
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.039
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.335
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.028
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:49:06.574368+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "* L7OK",
+            "check_duration": "205",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "58",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "* L7STS",
+            "check_duration": "254",
+            "chkdown": "2",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "268",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "21",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "231",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.166
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.167
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.165
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.01
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.111
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.56
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.56
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.559
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.639
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.291
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.028
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.107
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.102
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.107
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.046
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.297
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.025
+        }
+      },
+      "problems": [
+        "a/pg-b:* L7OK"
+      ]
+    },
+    {
+      "at": "2026-11-29T15:49:23.435344+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "12",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "242",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "14",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "239",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "185",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "22",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "165",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.035
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.137
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.137
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.123
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.122
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.381
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.361
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.212
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.217
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.098
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.101
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.101
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.407
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.101
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.054
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.219
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.02
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:49:39.930205+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "264",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "217",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "146",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "24",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "145",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.193
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.192
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.173
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.173
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.446
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 1.127
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.445
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.445
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.293
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.181
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.181
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.178
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.5
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.177
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.048
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.293
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.057
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:50:03.688194+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "246",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "237",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "159",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "63",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "174",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.036
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.014
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.526
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.032
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.209
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.441
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.441
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.44
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.224
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.096
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.112
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.112
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.099
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.111
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.062
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.222
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.038
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:50:20.187702+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "15",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "* L7OK",
+            "check_duration": "233",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "24",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "227",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "7",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "* L7STS",
+            "check_duration": "149",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "26",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "147",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.311
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.311
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.31
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.919
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.209
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.719
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 1.31
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 1.309
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.305
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.431
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.196
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.192
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.198
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.33
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.198
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.046
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.434
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.021
+        }
+      },
+      "problems": [
+        "a/pg-b:* L7OK"
+      ]
+    },
+    {
+      "at": "2026-11-29T15:50:37.101112+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "13",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "240",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "274",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "154",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "21",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "164",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.172
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.166
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.165
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.653
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.133
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.409
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.409
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.409
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.117
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.27
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.153
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.073
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.157
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.156
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.156
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.073
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.267
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.03
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:50:56.172981+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "15",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "245",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "237",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "157",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "23",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.132
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.129
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.136
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.384
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.433
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.432
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.741
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.211
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.109
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.112
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.108
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.594
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.11
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.04
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.217
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.027
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:51:12.747628+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "35",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "* L7OK",
+            "check_duration": "249",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "244",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "158",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "154",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.183
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.185
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.18
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.016
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.142
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.43
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.43
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.43
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.274
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.274
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.084
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.182
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.162
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.586
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.18
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.042
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.277
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.075
+        }
+      },
+      "problems": [
+        "a/pg-b:* L7OK"
+      ]
+    },
+    {
+      "at": "2026-11-29T15:51:29.402956+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "15",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "229",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "87",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "244",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "147",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "120",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "146",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "9",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.198
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.197
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.196
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.196
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.196
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.438
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.437
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.433
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.282
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.289
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.175
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.177
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.175
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.425
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.176
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.065
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.297
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.112
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:51:45.926586+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "233",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "22",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "254",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "147",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.023
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.13
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.107
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.119
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.438
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.438
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.22
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.438
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.228
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.103
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.108
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.102
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.438
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.02
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.036
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.215
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.021
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:52:02.682115+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "1209",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "229",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "40",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "371",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "155",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "161",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "155",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "2",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.634
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 1.173
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 3.899
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.624
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.623
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.454
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.454
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.453
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.453
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.218
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.453
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.12
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.12
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.025
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.115
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.431
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.21
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.022
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:52:23.122835+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "11",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "209",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "271",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "234",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "32",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "223",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.033
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.015
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.343
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.362
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.029
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.991
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.991
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.991
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.99
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.632
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.21
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.21
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 1.076
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.361
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.21
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.053
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.631
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.024
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:52:40.439165+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "14",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "223",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "36",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "242",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "157",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "27",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "157",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.139
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.139
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.139
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.138
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.138
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.302
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.362
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.362
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.362
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.214
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.128
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.128
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.117
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.037
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.213
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.028
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:52:56.953131+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "13",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "233",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "62",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "237",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "146",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "21",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "158",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.5
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.191
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.455
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 1.14
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.453
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.139
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.296
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.184
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.184
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.181
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.185
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.418
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.058
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.3
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.025
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:53:13.446265+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "28",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "1085",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "243",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "258",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "25",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "197",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.133
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.132
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.153
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.475
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.114
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.222
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.368
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.366
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.041
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.233
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.028
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.101
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.107
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.47
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.109
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.04
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.257
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.024
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:53:29.986938+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "22",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "* L7OK",
+            "check_duration": "240",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "20",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "240",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "22",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "151",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.454
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.44
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 1.066
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.439
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.066
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.295
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.183
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.183
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.023
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.424
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.181
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.042
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.293
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.024
+        }
+      },
+      "problems": [
+        "a/pg-b:* L7OK"
+      ]
+    },
+    {
+      "at": "2026-11-29T15:53:46.457271+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "238",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "79",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "249",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "158",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "60",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "157",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.02
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.135
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.499
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.374
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.373
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.373
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 1.018
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.225
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.104
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.103
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.103
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.494
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.103
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.029
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.225
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.023
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:54:02.865131+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "27",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "236",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "252",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "165",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "21",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "152",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.145
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.127
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.062
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.229
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.377
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.988
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.326
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.11
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.112
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.418
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.106
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.046
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.225
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.025
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:54:19.371583+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "26",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "240",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "18",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "233",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "170",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "96",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "156",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.186
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.187
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.03
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.175
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.442
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.435
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.283
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.446
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.294
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.182
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.183
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.163
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.181
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.045
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.293
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.081
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:54:35.847171+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "241",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "19",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "237",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "155",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "31",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "161",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.149
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.142
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.141
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.142
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.38
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.383
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.383
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.224
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.223
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.038
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.114
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.136
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.035
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.138
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.043
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.224
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.028
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:54:52.202782+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "12",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "248",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "346",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "6",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "147",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "39",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "154",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.194
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.193
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.193
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.145
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.144
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.398
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.397
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.394
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.28
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.277
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.129
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.133
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.134
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.134
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.042
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.277
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.024
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:55:09.830745+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "237",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "17",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "213",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "5",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "* L7STS",
+            "check_duration": "155",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "28",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "153",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "3",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.023
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.131
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.117
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.091
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.101
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.222
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.1
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.091
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.099
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.034
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.222
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.023
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:55:26.218834+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "13",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "238",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "16",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "229",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "7",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "148",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "25",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "157",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.14
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.129
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.022
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.136
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.028
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.234
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.385
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.234
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.134
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.134
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.137
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.138
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.137
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.043
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.24
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.03
+        }
+      },
+      "problems": []
+    },
+    {
+      "at": "2026-11-29T15:55:40.197401+00:00",
+      "proxies": {
+        "a": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "9",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "239",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "22",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "1",
+            "last_chk": ""
+          }
+        ],
+        "b": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "244",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "234",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ],
+        "c": [
+          {
+            "svname": "FRONTEND",
+            "status": "OPEN",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-a",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "33",
+            "chkdown": "2",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "pg-b",
+            "status": "UP",
+            "check_status": "L7OK",
+            "check_duration": "184",
+            "chkdown": "1",
+            "last_chk": ""
+          },
+          {
+            "svname": "pg-c",
+            "status": "DOWN",
+            "check_status": "L7STS",
+            "check_duration": "4",
+            "chkdown": "1",
+            "last_chk": "Service Unavailable"
+          },
+          {
+            "svname": "BACKEND",
+            "status": "UP",
+            "check_status": "",
+            "check_duration": "",
+            "chkdown": "2",
+            "last_chk": ""
+          }
+        ]
+      },
+      "readiness": {
+        "a/catalog": {
+          "http": 200,
+          "seconds": 0.03
+        },
+        "a/seat": {
+          "http": 200,
+          "seconds": 0.142
+        },
+        "a/booking": {
+          "http": 200,
+          "seconds": 0.138
+        },
+        "a/payment": {
+          "http": 200,
+          "seconds": 0.121
+        },
+        "a/notification": {
+          "http": 200,
+          "seconds": 0.119
+        },
+        "b/catalog": {
+          "http": 200,
+          "seconds": 0.375
+        },
+        "b/seat": {
+          "http": 200,
+          "seconds": 0.375
+        },
+        "b/booking": {
+          "http": 200,
+          "seconds": 0.377
+        },
+        "b/payment": {
+          "http": 200,
+          "seconds": 0.226
+        },
+        "b/notification": {
+          "http": 200,
+          "seconds": 0.227
+        },
+        "c/catalog": {
+          "http": 200,
+          "seconds": 0.104
+        },
+        "c/seat": {
+          "http": 200,
+          "seconds": 0.104
+        },
+        "c/booking": {
+          "http": 200,
+          "seconds": 0.113
+        },
+        "c/payment": {
+          "http": 200,
+          "seconds": 0.105
+        },
+        "c/notification": {
+          "http": 200,
+          "seconds": 0.104
+        }
+      },
+      "web": {
+        "a": {
+          "http": 200,
+          "seconds": 0.045
+        },
+        "b": {
+          "http": 200,
+          "seconds": 0.231
+        },
+        "c": {
+          "http": 200,
+          "seconds": 0.024
+        }
+      },
+      "problems": []
+    }
+  ],
+  "scope": "Read-only steady-state checks; no injected host failure",
+  "completedAt": "2026-11-29T15:55:41.779740+00:00",
+  "requestedDurationSeconds": 600,
+  "passed": false,
+  "limitations": "Periodic samples; not continuous proof of availability or a new host-loss trial."
+}

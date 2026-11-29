@@ -1,0 +1,224 @@
+{
+  "verifiedAt": "2026-11-29T00:43:33.749177+07:00",
+  "passed": true,
+  "activeDatabases": [
+    "cinema_catalog",
+    "cinema_seat",
+    "cinema_booking",
+    "cinema_payment",
+    "cinema_notification"
+  ],
+  "applicationInstances": 10,
+  "cutoverId": "b2bd0e531b",
+  "phase": "complete",
+  "imports": [
+    {
+      "domain": "catalog",
+      "database": "cinema_catalog",
+      "hashesMatched": true,
+      "tables": 8,
+      "rows": 479
+    },
+    {
+      "domain": "seat",
+      "database": "cinema_seat",
+      "hashesMatched": true,
+      "tables": 2,
+      "rows": 18
+    },
+    {
+      "domain": "booking",
+      "database": "cinema_booking",
+      "hashesMatched": true,
+      "tables": 8,
+      "rows": 176
+    },
+    {
+      "domain": "payment",
+      "database": "cinema_payment",
+      "hashesMatched": true,
+      "tables": 2,
+      "rows": 5
+    },
+    {
+      "domain": "notification",
+      "database": "cinema_notification",
+      "hashesMatched": true,
+      "tables": 3,
+      "rows": 17
+    }
+  ],
+  "sourceTables": 23,
+  "sourceRows": 695,
+  "crossDatabaseConnectionsDenied": 20,
+  "sourceArchive": {
+    "database": "cinema_management",
+    "runtimeConnectDenied": true,
+    "defaultReadOnly": true,
+    "retained": true,
+    "mayNotBeUsedForBlindRollback": true
+  },
+  "haproxy": [
+    {
+      "node": "a",
+      "postgresBackends": [
+        "pg-a",
+        "pg-b",
+        "pg-c"
+      ],
+      "supersededContainersRemaining": 0
+    },
+    {
+      "node": "b",
+      "postgresBackends": [
+        "pg-a",
+        "pg-b",
+        "pg-c"
+      ],
+      "supersededContainersRemaining": 0
+    },
+    {
+      "node": "c",
+      "postgresBackends": [
+        "pg-a",
+        "pg-b",
+        "pg-c"
+      ],
+      "supersededContainersRemaining": 0
+    }
+  ],
+  "readiness": [
+    {
+      "node": "a",
+      "service": "catalog",
+      "http": 200
+    },
+    {
+      "node": "a",
+      "service": "notification",
+      "http": 200
+    },
+    {
+      "node": "b",
+      "service": "catalog",
+      "http": 200
+    },
+    {
+      "node": "b",
+      "service": "seat",
+      "http": 200
+    },
+    {
+      "node": "b",
+      "service": "booking",
+      "http": 200
+    },
+    {
+      "node": "b",
+      "service": "payment",
+      "http": 200
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "http": 200
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "http": 200
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "http": 200
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "http": 200
+    }
+  ],
+  "sqlEvidence": "independent-sql.json",
+  "flowEvidence": "independent-flow.json",
+  "backupFiles": [
+    {
+      "file": "source.dump",
+      "bytes": 94086,
+      "sha256": "4a71766bec4b52a91e13b9bad7dc468cc81d57e6ccf9f9938988e82ccd20693c"
+    },
+    {
+      "file": "globals.sql",
+      "bytes": 2897,
+      "sha256": "eebb2fd2f03e887d41c592d5047fc8d77874ac0266336668b01d91b24b1ce71a"
+    },
+    {
+      "file": "catalog.dump",
+      "bytes": 33709,
+      "sha256": "cbf5afbbbfc3f04cfd8b4141351bf17383e5e1812b3a1149c533f936a3908287"
+    },
+    {
+      "file": "seat.dump",
+      "bytes": 8923,
+      "sha256": "244e300dee9b085025645600042a6bbd106f3dc28c46931945bc83d10b8a1d47"
+    },
+    {
+      "file": "booking.dump",
+      "bytes": 30586,
+      "sha256": "9dabdd884dcaedddf94cfb59cf27e5304cba0ffe5125bb6bf3b694f9d5b49548"
+    },
+    {
+      "file": "payment.dump",
+      "bytes": 6869,
+      "sha256": "d6ca9d5bd9ef989e20390c536982f1ca4b556ad91f380ef57e155d5e63319d53"
+    },
+    {
+      "file": "notification.dump",
+      "bytes": 6027,
+      "sha256": "68e4f7ac96b4a19252bea79f29370d5bf6d8824f3002ecf997087d5c6c08a336"
+    }
+  ],
+  "tests": {
+    "backendPassed": 18,
+    "backendSkipped": 9,
+    "backendFailed": 0,
+    "controlRegressionPassed": 5
+  },
+  "limitations": [
+    "No forced PostgreSQL failover or host/partition fault injected.",
+    "Payment verification uses the existing mock provider.",
+    "One synchronous standby required while available; strict mode remains off."
+  ],
+  "activeBackup": {
+    "passed": true,
+    "completedAt": "2026-11-28T17:41:39.239Z",
+    "consistency": "Per-database online snapshots; NOT an atomic snapshot across all five databases. Stop writers for coordinated restore points.",
+    "databases": [
+      {
+        "database": "cinema_catalog",
+        "sha256": "406b27ca698cb7e4dbb1cd7cc949a793aecc1ef92c08d8c2c3d81b46718c029a",
+        "bytes": 46685
+      },
+      {
+        "database": "cinema_seat",
+        "sha256": "0376b5815cc1ee6d52c61af2560e38ed97da415a0d42a39cb7068161a4b97072",
+        "bytes": 12774
+      },
+      {
+        "database": "cinema_booking",
+        "sha256": "0c000f56871ce63632797d983af1874058a97a4d132f09e200800eae820510e2",
+        "bytes": 35458
+      },
+      {
+        "database": "cinema_payment",
+        "sha256": "aa285b7f27c31617578c5593077b35ad304f7c525607fa47c3fe5e9e7ce7d9ab",
+        "bytes": 9584
+      },
+      {
+        "database": "cinema_notification",
+        "sha256": "0f2364437f720f35e181c05e5f7282c9201a3cd94620daed4fdd70ec4272d2b6",
+        "bytes": 8933
+      }
+    ]
+  }
+}

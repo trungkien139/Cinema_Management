@@ -13,9 +13,10 @@ bootstrap:
     retry_timeout: 15
     maximum_lag_on_failover: 1048576
     check_timeline: true
-    # Two PostgreSQL nodes (B, C). Synchronous replication protects acknowledged commits;
+    # Three PostgreSQL nodes (A, B, C), one primary and two standbys.
+    # One synchronous standby is required while available; the other may be asynchronous.
     # strict mode is OFF so the primary keeps accepting writes while the standby is away.
-    # Decision recorded in docs/MULTIHOST_PLAN.md; do not silently change.
+    # This preserves the existing cluster policy. bootstrap.dcs does not edit live DCS.
     synchronous_mode: true
     synchronous_mode_strict: false
     synchronous_node_count: 1
@@ -38,6 +39,14 @@ bootstrap:
     - local all all trust
 postgresql:
   listen: 0.0.0.0:5432
+  # Patroni talks to its own PostgreSQL over a local socket, including on the
+  # emulated AMD64 Mac node. No change to application/replication TCP addresses.
+  use_unix_socket: true
+  authentication:
+    superuser:
+      # Includes HA heartbeat/status reads, stays below retry_timeout=15s and
+      # loop_wait=10s; app sessions retain their own query budgets.
+      options: '-c statement_timeout=5000 -c pg_stat_statements.track=none'
   data_dir: /var/lib/postgresql/data/pgdata
   bin_dir: /usr/lib/postgresql/16/bin
   parameters:

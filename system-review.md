@@ -1,6 +1,78 @@
 # Đánh giá và bàn giao hệ thống Cinema_Management
 
-> Cập nhật: **24/11/2026**. Tài liệu kế thừa cho contributor; bản tổng hợp hiện hành trên nhánh `feature/distributed-hardening`. Các mục nhật ký bên dưới là snapshot tại thời điểm nghiệm thu; kết luận hiện tại ưu tiên mục 1–3 và checkpoint mới nhất. Đọc **quyết định phạm vi**, **trạng thái giai đoạn**, **hợp đồng kỹ thuật** và **backlog** trước khi thay đổi luồng nghiệp vụ.
+> Cập nhật: **29/11/2026**. Tài liệu kế thừa cho contributor; ưu tiên checkpoint database-per-service mới nhất và hồ sơ thực chạy. Các quyết định/giai đoạn ngày 24–28/11 phía dưới là snapshot lịch sử, không thay thế trạng thái sau cutover. Đọc cùng `docs/MULTIHOST_PLAN.md` và runbook trước khi thay đổi luồng nghiệp vụ.
+
+## Checkpoint một URL web — chuẩn bị, chưa kích hoạt
+
+Đã chuẩn bị Tailscale Services trên A/B/C: ba project `cinema-entry-a/b/c`, container Created/chưa đăng nhập, image v1.104.7 native, config và state volume riêng. Đã thử kết nối tới HAProxy bằng image thật và đối chiếu JS/CSS ba web; frontend tương đương. Watcher advertise/drain theo sức khỏe edge đã có test cách ly. Chưa có URL chung active: cần chủ tailnet tạo `svc:cinemax`, bật HTTPS, cấp AUTH key có tag và duyệt host. Chủ dự án xác nhận cần người quản trị hỗ trợ, vì quyền Portainer không đủ. Không thay danh tính Tailscale cá nhân, dừng service chính hay sửa dữ liệu.
+
+URL dự kiến `https://cinemax.tail411db8.ts.net`; nghiệm thu TLS, đăng nhập/checkout, giữ phiên và failover cùng URL còn chờ quyền. [Bàn giao](infra/multihost/ENTRY_URL.md), [prepare](docs/verification/multihost/entry-prepare.json). Không dùng mốc này để tuyên bố đã hoàn thành HA ingress hoặc thay URL demo trước khi kiểm tra thực tế.
+
+## Checkpoint sửa kiểm tra sức khỏe SQL proxy — 29/11/2026
+
+Đã áp dụng cấu hình mới lên A/B/C, không restart PostgreSQL hoặc đổi dữ liệu/quyền sở hữu năm database. Nguyên nhân quan sát trước sửa: HAProxy dùng deadline kiểm tra ngầm 2 giây, trùng ngân sách truy vấn trạng thái Patroni 2 giây; primary trả chậm khiến proxy báo `Layer7 timeout`, không còn backend rồi ngắt các session. Đã đặt SQL `timeout check=10s`, connect 5 giây, chu kỳ 5 giây, fall 3/rise 2; web check 5 giây. Patroni dùng Unix socket nội bộ và ngân sách truy vấn giám sát 5 giây. Giữ nguyên `/primary`, leader lease/quorum và `shutdown-sessions` khi backend thật sự DOWN; không replay transaction.
+
+Triển khai lần lượt B/C/A, chỉ restart proxy và nối lại session giám sát REST của Patroni; [biên bản](docs/verification/multihost/healthcheck-fix-rollout.json) xác nhận PostgreSQL không restart trong đợt áp dụng. Kiểm thử proxy cách ly đạt: primary chậm 3,2 giây vẫn được phục vụ; node bị demote bị loại; khi không còn primary thì không route ghi. Luồng giao dịch qua ba Booking đạt, có một payment, hoàn tiền/trả ghế và hai sự kiện Notification; fixture đã disable. [Nghiệp vụ](docs/verification/multihost/healthcheck-fix-flow.json), [regression](docs/verification/multihost/healthcheck-fix-regression.json).
+
+Theo dõi 601,6 giây: 36 mẫu, 540/540 readiness và 108/108 kiểm tra web đạt; 309 truy vấn trên ba kết nối SQL bền đều đạt, không đứt session. Log ba proxy không có Layer7 timeout hoặc mất toàn backend SQL; Patroni không có statement timeout mới trong cửa sổ. Snapshot mới: B primary timeline12, C sync standby, A async standby, cả hai streaming lag0; Redis/Kafka/etcd đạt kiểm tra. [Tổng hợp nghiệm thu](docs/verification/multihost/healthcheck-fix-summary.json) giữ cả lỗi harness: raw monitor nhầm tiền tố `* L7OK` là lỗi dù primary UP, counter DOWN không tăng và probe đều đạt. Đã sửa cách đọc theo tài liệu HAProxy, giữ raw artifact và ghi rõ diễn giải trong tổng hợp. Đây là quan sát ổn định với B primary, không phải thử host-loss mới hoặc cam kết zero downtime.
+
+## Checkpoint thử lỗi HA theo host — 29/11/2026
+
+Đã chạy năm lượt SIGKILL toàn bộ 12 container CineMax trên một host, lần lượt A/B/C và các lượt thử lại; mỗi lần đều khôi phục đủ cụm trước khi chuyển lượt sau. A/B/C đều có một lượt đạt đủ đặt vé–thanh toán–hủy/hoàn tiền–trả ghế–Notification khi host lỗi còn dừng. Các lượt mất primary đã quan sát PostgreSQL A→C và C→A, Redis A→B và B→A; Kafka ISR2 khi thiếu một broker, ISR3 sau rejoin; etcd còn quorum hai node. Mẫu ACK cũ khớp digest trong cả năm lượt.
+
+Hai lượt ban đầu có HTTP409 ở hủy hoặc GET500 sau hoàn tiền; trạng thái cuối đúng và được giữ nguyên bằng chứng. Công cụ test bổ sung retry GET giới hạn và đối soát cùng booking CANCELLING, không thay logic runtime hoặc thêm replay SQL/transaction. RTO quan sát phụ thuộc vai trò/đường mạng; nhóm mười service ready từ 6,7 đến 158,6 giây ở các lượt full pass. Mẫu ACK là đơn đã hủy/hoàn tiền, chưa là RPO toàn cục hay phép cắt đúng COMMIT.
+
+Bàn giao: 15 service ready, 36 container chạy/policy gốc khôi phục; PostgreSQL A primary timeline11, B/C streaming lag0; Redis A primary, Kafka ISR3. Không còn fixture active hoặc booking fixture chưa kết thúc. [Cách demo và bảng mọi lượt](DEMO.md), [tổng hợp](docs/verification/multihost/ha-hosts-summary.json). Chưa nghiệm thu mất điện máy thật/kernel, partition/fencing, VIP tự chuyển URL, ACK liên tục hoặc restore phối hợp năm DB.
+
+## Checkpoint nghiệm thu ba máy v3 — 29/11/2026
+
+**Đã triển khai và nghiệm thu đủ 15 instance trên A/B/C**, năm database/role đúng theo từng service. Source runtime được xác minh 76 hash trên từng image, dependency JSON/lock tương đương. Bản v3 giữ sửa startup/readiness/client PostgreSQL đã mượn, thêm ngân sách RPC đa máy (hệ số 3), Nginx 90 giây và HAProxy web 120 giây. Các edge/config đã được kiểm tra và áp dụng thật.
+
+Trong thử tải đã phát hiện Docker OOM trên PostgreSQL A ở giới hạn 384 MiB. Đã tăng cả ba node lên 768 MiB bằng cập nhật resource trực tiếp và lưu Compose; bài 20 client chạy đạt sau đó, PG A không restart thêm. Counter/bằng chứng hai lần restart trước khi sửa được giữ nguyên.
+
+Kết quả live: luồng Catalog barrier → giữ ghế → replay cùng booking qua A/B/C → một payment → PAID → hủy/hoàn tiền → trả ghế → hai sự kiện thông báo **đạt**. Hai mươi khách đồng thời qua ba Booking có **một HTTP 201, 19 HTTP 409**; fixture đã hủy/disable. Dừng Payment A: 18/18 lần đọc trạng thái qua ba edge được Payment B/C phục vụ; đã bật A và readiness về 200. Các fixture dở ở đợt trước đã recovery sang FAILED/EXPIRED hoặc CANCELLED/REFUNDED/RELEASED theo nghiệp vụ.
+
+Backend: 23 pass, 10 skip do thiếu fixture tương ứng, 0 fail; startup integration chạy riêng 1 pass, công cụ config 6 pass. Chưa chốt RTO/RPO toàn host, partition/fencing, Redis/Kafka fault injection hoặc restore năm DB. [Kế hoạch hiện hành](docs/MULTIHOST_PLAN.md), [bằng chứng tổng hợp](docs/verification/multihost/startup-rollout-summary.json), [runbook](infra/multihost/STARTUP_RECOVERY.md).
+
+## Lịch sử: checkpoint rollout ba máy v2 — 29/11/2026
+
+**Đã triển khai đủ 15 instance A/B/C**, gồm image ARM64 trên A, image AMD64 đầy đủ trên C và image AMD64 delta trên B. B bị timeout khi truyền image qua relay; công cụ delta đã kiểm tra dependency JSON/lock tương đương và 76 hash source khớp. B/C được cập nhật `.env`, compose/start scripts và thay instance qua Agent; không migration lại dữ liệu. [Biên bản](docs/verification/multihost/startup-recovery-remote.json), [delta B](docs/verification/multihost/startup-rollout-delta-b.json).
+
+Bổ sung xử lý `error` cho PostgreSQL client đang được mượn khỏi pool; log cũ cho thấy client này mất kết nối gây Node thoát dù startup retry đã có. Kiểm thử terminate client trên fixture, phục hồi năm service và 22 bài backend đều đạt, không thêm replay SQL/transaction.
+
+Đã đọc đủ 15 readiness=200, Docker healthy, restart=0 khi ba máy online: [snapshot](docs/verification/multihost/startup-rollout-all-online.json). A primary, C sync standby, B async standby khi kiểm tra; ba proxy chọn primary; Redis đủ ba Sentinel, Kafka đủ ISR 3. Năm database và 20 từ chối CONNECT chéo được giữ nguyên.
+
+**Nghiệm thu chưa hoàn tất:** sau snapshot, C mất liên lạc và B có thời điểm timeout; trạng thái cuối phải xem [JSON mới nhất](docs/verification/multihost/startup-rollout-status.json). Smoke A/C trước đó pass, nhưng lượt v2 replay đủ ba Booking dừng ở payment do conflict khi mạng gián đoạn; fixture đã disable, một booking cần kiểm tra recovery/giải phóng ghế sau khi quorum trở lại. Chưa chốt RTO/RPO, tranh ghế hay fault injection toàn cụm. Hướng dẫn tiếp tục nằm trong [MULTIHOST_PLAN](docs/MULTIHOST_PLAN.md) và [runbook](infra/multihost/STARTUP_RECOVERY.md).
+
+## Lịch sử: checkpoint sửa khởi động và mất quorum — 29/11/2026
+
+B/C hiện tắt hoặc chưa mở Docker/Tailscale; chủ dự án xác nhận chưa thể bật lại. Cấu hình vẫn là 15 instance/năm database độc lập, nhưng **không phải 15 instance đang healthy**. Một A không đủ quorum etcd; PostgreSQL chưa có primary nhận ghi qua proxy ở lần kiểm tra mới nhất.
+
+Đã sửa cơ chế khởi động cho cả năm loại service và **đã triển khai năm instance trên A**: giữ HTTP sống khi DB chưa sẵn sàng, thử lại lỗi kết nối tạm thời theo backoff, chỉ mở nghiệp vụ và worker sau khởi tạo; lỗi cấu hình cố định được báo riêng. Health probe dùng chung lần kiểm tra đang chạy, tránh dồn truy vấn do timeout. Cả năm A có `RestartCount=0` sau hơn 28 phút, `/live=200`, `/ready=503` và API 503 có `Retry-After`. Không đổi readiness thành liveness để che mất DB.
+
+Kiểm thử backend: 22 pass, 10 bài tích hợp bỏ qua do không cấp fixture tương ứng, 0 fail; kiểm thử tích hợp phục hồi được chạy riêng: 1 pass, 0 fail, đủ năm tiến trình service thật qua hai lần mất/kết nối lại DB. Sáu bài kiểm tra công cụ rollout đều pass. Không khởi tạo lại dữ liệu hay ép promote khi thiếu quorum.
+
+B/C chưa được áp dụng image mới vì offline; chuẩn bị sẵn image AMD64 và `deploy-startup-recovery.py`. Cần bật máy, khôi phục quorum, rollout B/C rồi nghiệm thu lại 15 readiness và giao dịch. [Runbook](infra/multihost/STARTUP_RECOVERY.md), [bằng chứng A](docs/verification/multihost/startup-recovery-a.json), [phần còn chờ](docs/verification/multihost/startup-recovery-remote.json), [test tích hợp](docs/verification/multihost/startup-recovery-integration.tap).
+
+## Checkpoint replica ứng dụng — 29/11/2026
+
+Theo yêu cầu mới, mỗi A/B/C chạy đủ năm service, tổng **15 instance ứng dụng**. Đã thêm Seat/Booking/Payment trên A, Notification trên B và Catalog trên C; năm database độc lập giữ nguyên. Ba Nginx phân phối mỗi service qua ba upstream, script start hỗ trợ đầy đủ trên mọi host. [Bằng chứng](docs/verification/multihost/fifteen-instances.json). Con số 10 trong checkpoint cutover phía dưới là lịch sử trước lần mở rộng này.
+
+## Checkpoint database-per-service — 29/11/2026
+
+**Đã chuyển production trên cả A/B/C sang năm database riêng**, đủ 10 instance đặt `INDEPENDENT_DATABASES=true`, dùng `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification`. Trước mở ghi đã đối chiếu hash 23 bảng/695 hàng nguồn, khôi phục trigger/sequence và từ chối đủ 20 kết nối chéo role/database. Cả ba PostgreSQL đã có đủ năm database; C primary, A/B standby tại lần kiểm tra. Đã kiểm tra luồng Catalog barrier → giữ ghế → replay qua Booking B/C → payment duy nhất → xác nhận → hoàn tiền/trả ghế → hai sự kiện Notification. Fixture kiểm thử đã bị vô hiệu hóa; bốn tài khoản gốc giữ nguyên password hash và role.
+
+`cinema_management` được giữ làm archive: runtime không được CONNECT, không còn session ứng dụng, mặc định read-only. Không đổi URL ngược về nguồn sau khi target nhận ghi. Cả ba HAProxy/config Windows đã được rollout qua Portainer Agent; không còn mục “chỉ mới ở source trên Mac” cho các thay đổi này. Chưa chạy thử mất host/ép failover trong đợt migration.
+
+Nguồn vận hành: [MULTIHOST_PLAN](docs/MULTIHOST_PLAN.md), [runbook](infra/multihost/INDEPENDENT_DATABASES.md), [bằng chứng](docs/verification/multihost/independent-cutover.json). Các đoạn một DB/năm schema phía dưới là snapshot **trước cutover**, không phải trạng thái hiện hành.
+
+## Checkpoint vận hành multihost — 28/11/2026
+
+Theo yêu cầu bổ sung hạ tầng trên Mac A, profile `infra/multihost` đã mở rộng A chạy PostgreSQL/Patroni (`linux/amd64` giả lập), HAProxy và Nginx. A sao chép từ cụm đang hoạt động; không khởi tạo lại dữ liệu, không chạy bootstrap migration. Tại thời điểm kiểm tra: C primary, B sync standby, A streaming standby; tổng cộng một primary và hai standby. Giữ chính sách `synchronous_node_count=1`, strict tắt; không suy ra cả hai standby đều sync hay RPO luôn bằng 0.
+
+Web A: `http://100.90.1.98:5174`; Patroni A: `:18080`; proxy PostgreSQL A: `:6432`; Nginx A: `:18081` và `:18082`. Cấu hình nguồn HAProxy đã có cả ba PostgreSQL và ba edge. B/C chưa được cập nhật từ phiên làm việc trên Mac; cần áp dụng bản mới trên từng Windows trước khi nghiệm thu chuyển primary sang A qua mọi proxy.
+
+Profile đang chạy vẫn dùng **một database `cinema_management`, năm schema và năm role**, không tự chuyển thành năm database riêng trong lần thêm standby này. Các tài liệu Ver2 mô tả giả định năm database theo yêu cầu trước đó, không thay thế inventory runtime. Hồ sơ và bước bàn giao: [triển khai máy A](docs/verification/multihost/2026-11-28-node-a.md). Các checkpoint/nhận định phía dưới là lịch sử, phải đọc cùng mốc vận hành mới này.
 
 ## 1. Quyết định phạm vi và kiến trúc
 

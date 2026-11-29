@@ -1,0 +1,222 @@
+{
+  "checkedAt": "2026-11-29T11:51:30.817285+00:00",
+  "passed": true,
+  "components": [
+    {
+      "node": "a",
+      "service": "payment",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "catalog",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "seat",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "notification",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "booking",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "haproxy",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "pg",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "gateway",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "kafka",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "sentinel",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "redis",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "a",
+      "service": "etcd",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "notification",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "payment",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "booking",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "seat",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "catalog",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "haproxy",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "gateway",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "kafka",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "sentinel",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "redis",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "pg",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "b",
+      "service": "etcd",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "haproxy",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "gateway",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "kafka",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "sentinel",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "redis",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "pg",
+      "running": true,
+      "restartPolicyRestored": true
+    },
+    {
+      "node": "c",
+      "service": "etcd",
+      "running": true,
+      "restartPolicyRestored": true
+    }
+  ]
+}

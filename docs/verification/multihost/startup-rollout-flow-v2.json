@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-11-29T10:54:43.433Z",
+  "origin": "http://100.90.1.98:5174",
+  "mockPayment": true,
+  "passed": false,
+  "fixturePasswordLogin": true,
+  "sessionMethod": "Dedicated API-registered smoke fixture; existing users/passwords unchanged; fixture disabled after verification",
+  "movies": 20,
+  "crossDatabaseSalesBarrier": true,
+  "bookingId": "9384f9f0-1a93-9f5f-5550-0ce1995b4e47",
+  "bookingInstances": [
+    "booking-c",
+    "booking-a",
+    "booking-b"
+  ],
+  "cleanupError": "/api/bookings/9384f9f0-1a93-9f5f-5550-0ce1995b4e47: 409 OPERATION_IN_PROGRESS",
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T10:55:34.957Z"
+}

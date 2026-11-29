@@ -1,0 +1,23 @@
+{
+  "isolatedDockerRegression": {
+    "passed": true,
+    "durationSeconds": 40.57,
+    "slowPrimarySeconds": 3.2,
+    "checks": [
+      "healthy slow primary remains routable",
+      "demoted primary removed and replacement selected",
+      "no writable backend when all peers are standby",
+      "no Layer7 timeout"
+    ]
+  },
+  "toolUnitTests": {
+    "passed": 6,
+    "skipped": 1,
+    "failed": 0
+  },
+  "infrastructureInitialAttempt": {
+    "passed": false,
+    "reason": "Instantaneous standby replay lag not yet zero; following direct query found both streaming and lag_bytes=0"
+  },
+  "syntaxValidation": "Python compile passed"
+}

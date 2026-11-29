@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-11-29T11:02:19.659Z",
+  "origin": "http://100.90.1.98:5174",
+  "mockPayment": true,
+  "passed": false,
+  "fixturePasswordLogin": true,
+  "sessionMethod": "Dedicated API-registered smoke fixture; existing users/passwords unchanged; fixture disabled after verification",
+  "movies": 20,
+  "crossDatabaseSalesBarrier": true,
+  "bookingId": "4950461c-0f6e-39b7-cb45-fffbbfc70b85",
+  "bookingInstances": [
+    "booking-b",
+    "booking-a"
+  ],
+  "paid": true,
+  "singlePayment": true,
+  "cleanupError": "The operation was aborted due to timeout",
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T11:04:42.433Z"
+}
