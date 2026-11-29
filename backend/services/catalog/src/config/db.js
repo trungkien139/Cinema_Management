@@ -2,9 +2,14 @@ const { createPool } = require("../../../../shared/database");
 
 let pool = null;
 
+function initPool(databaseUrl) {
+  if (!pool) pool = createPool(databaseUrl);
+  return pool;
+}
+
 async function connectDb(databaseUrl) {
-  pool = createPool(databaseUrl);
-  await pool.query('SELECT 1');
+  initPool(databaseUrl);
+  await require('../../../../shared/database').checkDatabase(pool);
   return pool;
 }
 
@@ -19,4 +24,4 @@ function query(text, params) {
   return getPool().query(text, params);
 }
 
-module.exports = { connectDb, getPool, query };
+module.exports = { connectDb, initPool, getPool, query };

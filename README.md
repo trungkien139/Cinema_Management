@@ -36,3 +36,14 @@ Nếu đang chạy container all-in-one cũ `cinema-backend`, dùng `start-dev.s
 - [DEMO.md](DEMO.md): kịch bản trình bày và phần giai đoạn 1 ở cuối file.
 - [docs/PHASE1.md](docs/PHASE1.md): triển khai, lỗi, cách đo cô lập Payment và giới hạn bằng chứng.
 - [backend/README.md](backend/README.md), [database/README.md](database/README.md): thao tác từng phần.
+
+
+**Portainer:**
+
+- Username: admin
+- Password: `CineMax!7vR4nQ9pL2sX`
+- Setup token: `5c6747d6f18b834b6fb43d78e3d8356f9f27dcaa1d2b6414bebe865a1d9d0630`
+
+**Database:**
+
+-  Mật khẩu: 4b303c42f62b638184ef152bf5cd15f0d5917d2c88ecee45

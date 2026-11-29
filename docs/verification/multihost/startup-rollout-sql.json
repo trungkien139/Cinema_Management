@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-11-29T10:54:32.176Z",
+  "primary": "pg-a",
+  "nodes": [
+    {
+      "node": "a",
+      "direct": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      }
+    },
+    {
+      "node": "b",
+      "direct": {
+        "recovery": true,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      }
+    },
+    {
+      "node": "c",
+      "direct": {
+        "recovery": true,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      }
+    }
+  ],
+  "replication": [
+    {
+      "application_name": "pg-c",
+      "state": "streaming",
+      "sync_state": "sync",
+      "lag_bytes": "0"
+    },
+    {
+      "application_name": "pg-b",
+      "state": "streaming",
+      "sync_state": "async",
+      "lag_bytes": "0"
+    }
+  ],
+  "passed": true,
+  "pgNameArrayNormalized": true
+}

@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-11-29T16:12:45.730254+00:00",
+  "frontendEquivalent": true,
+  "rawHTMLDifference": "CRLF/CR line endings only; JS/CSS asset hashes checked independently",
+  "nodes": [
+    {
+      "node": "a",
+      "http": 200,
+      "gateway": "81f8421dadeb",
+      "indexRawSHA256": "9c394feaa9f14bcd1f8bff351482a855032c40acdb1385289d98280cde59ef95",
+      "indexNormalizedSHA256": "9c394feaa9f14bcd1f8bff351482a855032c40acdb1385289d98280cde59ef95",
+      "assets": {
+        "/assets/index-CITusvAW.js": "c57b7274e9bfc5099278213b05cd9c185cdda5249de18d3ab69f8aab0e4e306f",
+        "/assets/index-CKYtS9f9.css": "654586478883e5c1862039ec2b614bda60ecfe4bdd73e46ec3ff62f2b7a6e912"
+      }
+    },
+    {
+      "node": "b",
+      "http": 200,
+      "gateway": "c8be4665e49c",
+      "indexRawSHA256": "d5e3a9b61be3a5e5e7690afb23924f131b210702b9c6bdf0a5772cfeea0439de",
+      "indexNormalizedSHA256": "9c394feaa9f14bcd1f8bff351482a855032c40acdb1385289d98280cde59ef95",
+      "assets": {
+        "/assets/index-CITusvAW.js": "c57b7274e9bfc5099278213b05cd9c185cdda5249de18d3ab69f8aab0e4e306f",
+        "/assets/index-CKYtS9f9.css": "654586478883e5c1862039ec2b614bda60ecfe4bdd73e46ec3ff62f2b7a6e912"
+      }
+    },
+    {
+      "node": "c",
+      "http": 200,
+      "gateway": "25efb2ac3e07",
+      "indexRawSHA256": "d5e3a9b61be3a5e5e7690afb23924f131b210702b9c6bdf0a5772cfeea0439de",
+      "indexNormalizedSHA256": "9c394feaa9f14bcd1f8bff351482a855032c40acdb1385289d98280cde59ef95",
+      "assets": {
+        "/assets/index-CITusvAW.js": "c57b7274e9bfc5099278213b05cd9c185cdda5249de18d3ab69f8aab0e4e306f",
+        "/assets/index-CKYtS9f9.css": "654586478883e5c1862039ec2b614bda60ecfe4bdd73e46ec3ff62f2b7a6e912"
+      }
+    }
+  ],
+  "existingFrontendBehavior": {
+    "apiAndSocketUseSameOrigin": true,
+    "mockCheckoutKeepsBrowserOrigin": true
+  },
+  "sharedUrlActivated": false
+}

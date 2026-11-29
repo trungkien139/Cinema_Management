@@ -1,0 +1,17 @@
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.314Z","event":"database.leased_connection_lost","outcome":"57P01"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.320Z","event":"database.leased_connection_lost","outcome":"connection_error"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.448Z","event":"database.leased_connection_lost","outcome":"57P01"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.450Z","event":"database.leased_connection_lost","outcome":"connection_error"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.585Z","event":"database.leased_connection_lost","outcome":"57P01"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.587Z","event":"database.leased_connection_lost","outcome":"connection_error"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.800Z","event":"database.leased_connection_lost","outcome":"57P01"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-20012","time":"2026-11-29T10:42:41.804Z","event":"database.leased_connection_lost","outcome":"connection_error"}
+✔ all five real services survive DB outage at boot and after readiness, then recover without process restart (14687.639ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21605.248042

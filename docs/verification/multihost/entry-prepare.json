@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-11-29T16:22:13.380845+00:00",
+  "action": "prepare",
+  "intendedUrl": "https://cinemax.tail411db8.ts.net",
+  "activated": false,
+  "urlVerified": false,
+  "nodes": [
+    {
+      "node": "a",
+      "project": "cinema-entry-a",
+      "network": "cinema-lan-a_default",
+      "state": "created",
+      "alreadyExists": true,
+      "backendReachable": true,
+      "configurationSHA256": {
+        "serve.json": "8b209aecf4196751eb575941369097ac7ba2db526458c24283b3654dc44bd48b",
+        "entrypoint.sh": "cbefc4e5f3b5279c9964ef0a21b3e1edb194854b2131b79d09a00d78e7d63604"
+      },
+      "passed": true
+    },
+    {
+      "node": "b",
+      "project": "cinema-entry-b",
+      "network": "cinema-lan-b_default",
+      "state": "created",
+      "alreadyExists": true,
+      "backendReachable": true,
+      "configurationSHA256": {
+        "serve.json": "8b209aecf4196751eb575941369097ac7ba2db526458c24283b3654dc44bd48b",
+        "entrypoint.sh": "cbefc4e5f3b5279c9964ef0a21b3e1edb194854b2131b79d09a00d78e7d63604"
+      },
+      "passed": true
+    },
+    {
+      "node": "c",
+      "project": "cinema-entry-c",
+      "network": "cinema-lan-c_default",
+      "state": "created",
+      "alreadyExists": true,
+      "backendReachable": true,
+      "configurationSHA256": {
+        "serve.json": "8b209aecf4196751eb575941369097ac7ba2db526458c24283b3654dc44bd48b",
+        "entrypoint.sh": "cbefc4e5f3b5279c9964ef0a21b3e1edb194854b2131b79d09a00d78e7d63604"
+      },
+      "passed": true
+    }
+  ],
+  "completedAt": "2026-11-29T16:22:40.644775+00:00",
+  "passed": true,
+  "pending": "Owner must define svc:cinemax, enable HTTPS, grant access and approve the three tagged hosts; then verify URL/failover."
+}

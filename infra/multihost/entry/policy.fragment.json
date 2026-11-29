@@ -1,0 +1,9 @@
+{
+  "tagOwners": {"tag:cinemax-entry": ["autogroup:admin"]},
+  "autoApprovers": {
+    "services": {"svc:cinemax": ["tag:cinemax-entry"]}
+  },
+  "grants": [
+    {"src": ["autogroup:member"], "dst": ["svc:cinemax"], "ip": ["tcp:443"]}
+  ]
+}

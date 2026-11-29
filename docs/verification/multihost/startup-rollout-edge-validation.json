@@ -1,0 +1,32 @@
+[
+  {
+    "node": "a",
+    "component": "haproxy",
+    "configurationValid": true
+  },
+  {
+    "node": "a",
+    "component": "gateway",
+    "configurationValid": true
+  },
+  {
+    "node": "b",
+    "component": "haproxy",
+    "configurationValid": true
+  },
+  {
+    "node": "b",
+    "component": "gateway",
+    "configurationValid": true
+  },
+  {
+    "node": "c",
+    "component": "haproxy",
+    "configurationValid": true
+  },
+  {
+    "node": "c",
+    "component": "gateway",
+    "configurationValid": true
+  }
+]

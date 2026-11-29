@@ -1,0 +1,322 @@
+{
+  "id": "e4fbf1b318",
+  "created": [
+    {
+      "node": "a",
+      "service": "seat",
+      "id": "747ad08e70404b7089525ebc6fa7086669a3696c6bdf5721f93997224796a5da"
+    },
+    {
+      "node": "a",
+      "service": "booking",
+      "id": "41a8c32b02cefedfa86d7a364f3a48b827eca37fb59964d09db21e72816e0c05"
+    },
+    {
+      "node": "a",
+      "service": "payment",
+      "id": "a0298b4a26e0d7f986c5e4a2014687896cc8850fcd33f143aaf3c218e7857d86"
+    },
+    {
+      "node": "b",
+      "service": "notification",
+      "id": "07530eb1b5589734211539a12d5246064d7c71f1c99fd39fe89ec804c45b7bdb"
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "id": "de1886b42e058b543447163c56a7d8eedb5988099125b782a8daf2c57b0ff5f2"
+    }
+  ],
+  "instances": [
+    {
+      "node": "a",
+      "service": "catalog",
+      "instanceId": "catalog-a",
+      "database": "cinema_catalog",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "a",
+      "service": "seat",
+      "instanceId": "seat-a",
+      "database": "cinema_seat",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "a",
+      "service": "booking",
+      "instanceId": "booking-a",
+      "database": "cinema_booking",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "a",
+      "service": "payment",
+      "instanceId": "payment-a",
+      "database": "cinema_payment",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "a",
+      "service": "notification",
+      "instanceId": "notification-a",
+      "database": "cinema_notification",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "b",
+      "service": "catalog",
+      "instanceId": "catalog-b",
+      "database": "cinema_catalog",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "b",
+      "service": "seat",
+      "instanceId": "seat-b",
+      "database": "cinema_seat",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "b",
+      "service": "booking",
+      "instanceId": "booking-b",
+      "database": "cinema_booking",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "b",
+      "service": "payment",
+      "instanceId": "payment-b",
+      "database": "cinema_payment",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "b",
+      "service": "notification",
+      "instanceId": "notification-b",
+      "database": "cinema_notification",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "instanceId": "catalog-c",
+      "database": "cinema_catalog",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "instanceId": "seat-c",
+      "database": "cinema_seat",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "instanceId": "booking-c",
+      "database": "cinema_booking",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "instanceId": "payment-c",
+      "database": "cinema_payment",
+      "independent": "true",
+      "readyHTTP": 200
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "instanceId": "notification-c",
+      "database": "cinema_notification",
+      "independent": "true",
+      "readyHTTP": 200
+    }
+  ],
+  "gateways": [
+    {
+      "node": "a",
+      "upstreamsPerService": 3,
+      "reload": "graceful"
+    },
+    {
+      "node": "b",
+      "upstreamsPerService": 3,
+      "reload": "graceful"
+    },
+    {
+      "node": "c",
+      "upstreamsPerService": 3,
+      "reload": "graceful"
+    }
+  ],
+  "passed": true,
+  "crossHostConnectivity": [
+    {
+      "fromNode": "a",
+      "toNewAReplicas": [
+        {
+          "port": 14001,
+          "http": 200
+        },
+        {
+          "port": 14003,
+          "http": 200
+        },
+        {
+          "port": 14004,
+          "http": 200
+        }
+      ]
+    },
+    {
+      "fromNode": "b",
+      "toNewAReplicas": [
+        {
+          "port": 14001,
+          "http": 200
+        },
+        {
+          "port": 14003,
+          "http": 200
+        },
+        {
+          "port": 14004,
+          "http": 200
+        }
+      ]
+    },
+    {
+      "fromNode": "c",
+      "toNewAReplicas": [
+        {
+          "port": 14001,
+          "http": 200
+        },
+        {
+          "port": 14003,
+          "http": 200
+        },
+        {
+          "port": 14004,
+          "http": 200
+        }
+      ]
+    }
+  ],
+  "verifiedAt": "2026-11-29T00:55:29.404502+07:00",
+  "renderedNginx": [
+    {
+      "node": "a",
+      "upstreams": {
+        "catalog": [
+          "100.90.1.98:14006",
+          "100.89.119.61:14006",
+          "100.93.150.22:14006"
+        ],
+        "seats": [
+          "100.90.1.98:14001",
+          "100.89.119.61:14001",
+          "100.93.150.22:14001"
+        ],
+        "bookings": [
+          "100.90.1.98:14003",
+          "100.89.119.61:14003",
+          "100.93.150.22:14003"
+        ],
+        "payments": [
+          "100.90.1.98:14004",
+          "100.89.119.61:14004",
+          "100.93.150.22:14004"
+        ],
+        "notifications": [
+          "100.90.1.98:14005",
+          "100.89.119.61:14005",
+          "100.93.150.22:14005"
+        ]
+      }
+    },
+    {
+      "node": "b",
+      "upstreams": {
+        "catalog": [
+          "100.90.1.98:14006",
+          "100.89.119.61:14006",
+          "100.93.150.22:14006"
+        ],
+        "seats": [
+          "100.90.1.98:14001",
+          "100.89.119.61:14001",
+          "100.93.150.22:14001"
+        ],
+        "bookings": [
+          "100.90.1.98:14003",
+          "100.89.119.61:14003",
+          "100.93.150.22:14003"
+        ],
+        "payments": [
+          "100.90.1.98:14004",
+          "100.89.119.61:14004",
+          "100.93.150.22:14004"
+        ],
+        "notifications": [
+          "100.90.1.98:14005",
+          "100.89.119.61:14005",
+          "100.93.150.22:14005"
+        ]
+      }
+    },
+    {
+      "node": "c",
+      "upstreams": {
+        "catalog": [
+          "100.90.1.98:14006",
+          "100.89.119.61:14006",
+          "100.93.150.22:14006"
+        ],
+        "seats": [
+          "100.90.1.98:14001",
+          "100.89.119.61:14001",
+          "100.93.150.22:14001"
+        ],
+        "bookings": [
+          "100.90.1.98:14003",
+          "100.89.119.61:14003",
+          "100.93.150.22:14003"
+        ],
+        "payments": [
+          "100.90.1.98:14004",
+          "100.89.119.61:14004",
+          "100.93.150.22:14004"
+        ],
+        "notifications": [
+          "100.90.1.98:14005",
+          "100.89.119.61:14005",
+          "100.93.150.22:14005"
+        ]
+      }
+    }
+  ],
+  "businessFlowEvidence": "independent-flow.json",
+  "bookingReplicasObserved": [
+    "booking-a",
+    "booking-b",
+    "booking-c"
+  ]
+}

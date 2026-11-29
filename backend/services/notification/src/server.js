@@ -13,15 +13,18 @@ const { installShutdown } = require("../../../shared/lifecycle");
 const { startWorker } = require("../../../shared/outbox");
 async function start() {
   const db = createPool(env.databaseUrl);
-  await db.query("SELECT 1");
-  const stopConsumer = startNotificationConsumer(env, db);
+  const startup = require("../../../shared/startup").createStartup("notification");
   const transport = createTransport(env);
-  const stopDelivery = startWorker(() =>
-    deliverNotifications(db, transport, env.smtpFrom),
-  );
+  let stopConsumer = () => {}, stopDelivery = () => {};
   const app = express();
   app.use(identity("notification"));
   app.use(express.json());
+  require("../../../shared/observability").mount(app, "notification", {
+    db: db,
+    env,
+    startup: startup.state,
+    kafkaStatus: () => stopConsumer.isConnected?.() || false,
+  });
   if (require("../../../shared/domains").enabled())
     app.use(
       "/api/notifications/internal/domain",
@@ -42,11 +45,6 @@ async function start() {
         },
       }),
     );
-  require("../../../shared/observability").mount(app, "notification", {
-    db: db,
-    env,
-    kafkaStatus: stopConsumer.isConnected,
-  });
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
   app.use(
     "/api/notifications",
@@ -58,8 +56,12 @@ async function start() {
   const server = app.listen(env.port);
   installShutdown({
     server,
-    stop: [stopDelivery, stopConsumer],
+    stop: [startup.stop, () => stopDelivery(), () => stopConsumer()],
     close: [() => transport?.close(), () => db.end()],
+  });
+  startup.run(() => require("../../../shared/database").checkDatabase(db), () => {
+    stopConsumer = startNotificationConsumer(env, db);
+    stopDelivery = startWorker(() => deliverNotifications(db, transport, env.smtpFrom));
   });
 }
 start().catch((err) => {

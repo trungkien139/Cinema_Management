@@ -1,0 +1,230 @@
+{
+  "checkedAt": "2026-11-28T19:18:51.497709+00:00",
+  "instances": [
+    {
+      "service": "catalog",
+      "restartCount": 0,
+      "image": "cinema-backend:startup-20261129-arm64",
+      "status": "running",
+      "startedAt": "2026-11-28T18:49:01.081642805Z",
+      "dockerHealth": "unhealthy",
+      "/live": {
+        "http": 200,
+        "body": {
+          "status": "alive",
+          "service": "catalog"
+        }
+      },
+      "/ready": {
+        "http": 503,
+        "body": {
+          "status": "not_ready",
+          "service": "catalog",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      },
+      "/api/unavailable-probe": {
+        "http": 503,
+        "body": {
+          "error": "SERVICE_NOT_READY",
+          "service": "catalog",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    {
+      "service": "seat",
+      "restartCount": 0,
+      "image": "cinema-backend:startup-20261129-arm64",
+      "status": "running",
+      "startedAt": "2026-11-28T18:49:00.90866418Z",
+      "dockerHealth": "unhealthy",
+      "/live": {
+        "http": 200,
+        "body": {
+          "status": "alive",
+          "service": "seat-management"
+        }
+      },
+      "/ready": {
+        "http": 503,
+        "body": {
+          "status": "not_ready",
+          "service": "seat-management",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      },
+      "/api/unavailable-probe": {
+        "http": 503,
+        "body": {
+          "error": "SERVICE_NOT_READY",
+          "service": "seat-management",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    {
+      "service": "booking",
+      "restartCount": 0,
+      "image": "cinema-backend:startup-20261129-arm64",
+      "status": "running",
+      "startedAt": "2026-11-28T18:49:00.367057429Z",
+      "dockerHealth": "unhealthy",
+      "/live": {
+        "http": 200,
+        "body": {
+          "status": "alive",
+          "service": "booking-order"
+        }
+      },
+      "/ready": {
+        "http": 503,
+        "body": {
+          "status": "not_ready",
+          "service": "booking-order",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      },
+      "/api/unavailable-probe": {
+        "http": 503,
+        "body": {
+          "error": "SERVICE_NOT_READY",
+          "service": "booking-order",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    {
+      "service": "payment",
+      "restartCount": 0,
+      "image": "cinema-backend:startup-20261129-arm64",
+      "status": "running",
+      "startedAt": "2026-11-28T18:49:00.565715179Z",
+      "dockerHealth": "unhealthy",
+      "/live": {
+        "http": 200,
+        "body": {
+          "status": "alive",
+          "service": "payment"
+        }
+      },
+      "/ready": {
+        "http": 503,
+        "body": {
+          "status": "not_ready",
+          "service": "payment",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      },
+      "/api/unavailable-probe": {
+        "http": 503,
+        "body": {
+          "error": "SERVICE_NOT_READY",
+          "service": "payment",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    },
+    {
+      "service": "notification",
+      "restartCount": 0,
+      "image": "cinema-backend:startup-20261129-arm64",
+      "status": "running",
+      "startedAt": "2026-11-28T18:49:00.724071263Z",
+      "dockerHealth": "unhealthy",
+      "/live": {
+        "http": 200,
+        "body": {
+          "status": "alive",
+          "service": "notification"
+        }
+      },
+      "/ready": {
+        "http": 503,
+        "body": {
+          "status": "not_ready",
+          "service": "notification",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      },
+      "/api/unavailable-probe": {
+        "http": 503,
+        "body": {
+          "error": "SERVICE_NOT_READY",
+          "service": "notification",
+          "dependencies": {
+            "postgres": "waiting_for_initialization"
+          },
+          "startup": {
+            "status": "waiting_for_database",
+            "attempts": 91,
+            "errorCode": "DEPENDENCY_UNAVAILABLE"
+          }
+        }
+      }
+    }
+  ]
+}

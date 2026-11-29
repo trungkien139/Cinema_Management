@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-11-29T10:54:32.101Z",
+  "nodes": [
+    {
+      "node": "a",
+      "replication": {
+        "role": "master",
+        "connected_slaves": "2",
+        "slave0": "ip=100.93.150.22,port=16379,state=online,offset=4007957,lag=0",
+        "slave1": "ip=100.89.119.61,port=16379,state=online,offset=4007943,lag=1"
+      },
+      "sentinelMaster": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    },
+    {
+      "node": "b",
+      "replication": {
+        "role": "slave",
+        "master_host": "100.90.1.98",
+        "master_link_status": "up",
+        "connected_slaves": "0"
+      },
+      "sentinelMaster": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    },
+    {
+      "node": "c",
+      "replication": {
+        "role": "slave",
+        "master_host": "100.90.1.98",
+        "master_link_status": "up",
+        "connected_slaves": "0"
+      },
+      "sentinelMaster": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    }
+  ]
+}

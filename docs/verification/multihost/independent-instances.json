@@ -1,0 +1,92 @@
+[
+  {
+    "node": "a",
+    "service": "notification",
+    "instanceId": "notification-a",
+    "database": "cinema_notification",
+    "role": "cinema_notification",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "a",
+    "service": "catalog",
+    "instanceId": "catalog-a",
+    "database": "cinema_catalog",
+    "role": "cinema_catalog",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "b",
+    "service": "payment",
+    "instanceId": "payment-b",
+    "database": "cinema_payment",
+    "role": "cinema_payment",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "b",
+    "service": "booking",
+    "instanceId": "booking-b",
+    "database": "cinema_booking",
+    "role": "cinema_booking",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "b",
+    "service": "seat",
+    "instanceId": "seat-b",
+    "database": "cinema_seat",
+    "role": "cinema_seat",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "b",
+    "service": "catalog",
+    "instanceId": "catalog-b",
+    "database": "cinema_catalog",
+    "role": "cinema_catalog",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "c",
+    "service": "notification",
+    "instanceId": "notification-c",
+    "database": "cinema_notification",
+    "role": "cinema_notification",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "c",
+    "service": "payment",
+    "instanceId": "payment-c",
+    "database": "cinema_payment",
+    "role": "cinema_payment",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "c",
+    "service": "booking",
+    "instanceId": "booking-c",
+    "database": "cinema_booking",
+    "role": "cinema_booking",
+    "independent": "true",
+    "state": "running"
+  },
+  {
+    "node": "c",
+    "service": "seat",
+    "instanceId": "seat-c",
+    "database": "cinema_seat",
+    "role": "cinema_seat",
+    "independent": "true",
+    "state": "running"
+  }
+]

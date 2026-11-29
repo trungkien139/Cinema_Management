@@ -7,3 +7,7 @@ frontend/web/dist
 
 # Real data and recovery secrets are never part of the image build context.
 database/backups
+infra/multihost/secrets
+infra/multihost/generated
+infra/multihost/inventory.json
+infra/multihost/__pycache__

@@ -1,0 +1,9 @@
+{
+  "bookingId": "fc2419d6-b520-c130-1b39-2fba6812a8fd",
+  "observedAfterRestore": true,
+  "bookingStatus": "CANCELLED",
+  "paymentStatus": "REFUNDED",
+  "paymentRows": 1,
+  "holdStatus": "RELEASED",
+  "note": "SQL read-only verification after initial cancel HTTP409; initial run remains failed in its original report."
+}

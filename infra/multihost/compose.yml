@@ -7,10 +7,14 @@ name: cinema-lan-${NODE:?set NODE in infra/multihost/.env}
 x-app-env: &app-env
   NODE_ENV: production
   DATA_OWNERSHIP: 'true'
-  INDEPENDENT_DATABASES: 'false'
+  # Switch only after the verified migration and coordinated rollout on ALL hosts.
+  INDEPENDENT_DATABASES: ${INDEPENDENT_DATABASES:-false}
   DATABASE_FAILOVER_HOSTS: ${DB_PROXY_HOSTS:?}
   DB_POOL_MAX: '4'
   DB_CONNECT_TIMEOUT_MS: '5000'
+  READINESS_TIMEOUT_MS: '5000'
+  READINESS_REQUIRE_WRITABLE_DB: 'true'
+  INTERNAL_HTTP_TIMEOUT_MULTIPLIER: '3'
   REDIS_SENTINELS: ${IP_A:?}:26379,${IP_B:?}:26379,${IP_C:?}:26379
   REDIS_MASTER_NAME: cinema
   REDIS_URI: redis://${IP_B}:16379
@@ -33,16 +37,16 @@ x-app-env: &app-env
   NODE_OPTIONS: --max-old-space-size=128
 
 x-app: &app
-  image: cinema-backend:multihost
+  image: ${BACKEND_IMAGE:-cinema-backend:multihost}
   pull_policy: never
   init: true
   restart: unless-stopped
   mem_limit: 224m
   stop_grace_period: 40s
   healthcheck:
-    test: [CMD, node, -e, "fetch('http://127.0.0.1:'+(process.env.PORT||4003)+'/ready',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    test: [CMD, node, -e, "fetch('http://127.0.0.1:'+(process.env.PORT||4003)+'/ready',{signal:AbortSignal.timeout(8000)}).then(async r=>{console.log(await r.text());process.exit(r.ok?0:1)}).catch(e=>{console.error(e.message);process.exit(1)})"]
     interval: 15s
-    timeout: 6s
+    timeout: 10s
     retries: 4
     start_period: 40s
 
@@ -131,13 +135,15 @@ services:
     ports: ['${BIND_IP}:29092:29092', '${BIND_IP}:29093:9093']
     volumes: [kafka-data:/var/lib/kafka/data]
 
-  # ---------- PostgreSQL / Patroni: B and C only (amd64) ----------
+  # ---------- PostgreSQL / Patroni: A, B and C (amd64, emulated on Mac ARM) ----------
   pg:
     image: cinema-patroni:multihost
     build: {context: ../postgres-ha}
     platform: linux/amd64
     restart: unless-stopped
-    mem_limit: 384m
+    # Mac ARM runs this AMD64 PostgreSQL under emulation; 384m OOMed under
+    # concurrent registration/booking load. Preserve headroom on all three nodes.
+    mem_limit: 768m
     stop_grace_period: 30s
     environment:
       PATRONI_NAME: pg-${NODE}
@@ -153,18 +159,27 @@ services:
       - pg-data:/var/lib/postgresql/data
       - ./patroni.yml:/etc/patroni.yml:ro
 
-  # ---------- Edge: B and C ----------
+  # ---------- Edge: A, B and C ----------
   haproxy:
     image: haproxy:3.0-alpine
     restart: unless-stopped
     mem_limit: 64m
     environment:
+      IP_A: ${IP_A}
       IP_B: ${IP_B}
       IP_C: ${IP_C}
       NODE_IP: ${NODE_IP}
       PEER_EDGE_IP: ${PEER_EDGE_IP:?}
+      PEER_EDGE_2_IP: ${PEER_EDGE_2_IP:-${IP_A}}
     ports: ['${BIND_IP}:6432:6432', '${BIND_IP}:5174:8080']
-    volumes: ['./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro']
+    volumes:
+      - type: bind
+        source: ./haproxy.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          # Fail instead of silently creating a directory when the file is missing.
+          create_host_path: false
 
   gateway:
     image: nginx:1.28-alpine
@@ -194,10 +209,10 @@ services:
       - --config=min.insync.replicas=2
 
   bootstrap:
-    image: cinema-backend:multihost
+    image: ${BACKEND_IMAGE:-cinema-backend:multihost}
     build: {context: ../.., dockerfile: backend/Dockerfile}
     restart: 'no'
-    command: [sh, -c, 'node /opt/multihost/bootstrap-db.js && node scripts/bootstrap-ownership.js']
+    command: [node, /opt/multihost/bootstrap-db.js]
     environment:
       <<: *app-env
       NODE_PATH: /app/node_modules
@@ -206,13 +221,13 @@ services:
       OWNERSHIP_ROLE_PASSWORD: ${OWNERSHIP_ROLE_PASSWORD:?}
     volumes: ['./bootstrap-db.js:/opt/multihost/bootstrap-db.js:ro']
 
-  # ---------- Application: two instances per service, on different machines ----------
+  # ---------- Application: all five services on each host, fifteen instances total ----------
   catalog:
     <<: *app
     command: [node, services/catalog/src/server.js]
     environment:
       <<: *app-env
-      DATABASE_URL: postgresql://cinema_catalog:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/cinema_management
+      DATABASE_URL: postgresql://cinema_catalog:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/${CATALOG_DATABASE_NAME:-cinema_management}
       SERVICE_DOMAIN: catalog
       INSTANCE_ID: catalog-${NODE}
       PORT: '4006'
@@ -223,7 +238,7 @@ services:
     command: [node, services/seat-management/src/server.js]
     environment:
       <<: *app-env
-      DATABASE_URL: postgresql://cinema_seat:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/cinema_management
+      DATABASE_URL: postgresql://cinema_seat:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/${SEAT_DATABASE_NAME:-cinema_management}
       SERVICE_DOMAIN: seat
       INSTANCE_ID: seat-${NODE}
       PORT: '4001'
@@ -234,7 +249,7 @@ services:
     command: [node, services/booking-order/src/server.js]
     environment:
       <<: *app-env
-      DATABASE_URL: postgresql://cinema_booking:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/cinema_management
+      DATABASE_URL: postgresql://cinema_booking:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/${BOOKING_DATABASE_NAME:-cinema_management}
       SERVICE_DOMAIN: booking
       INSTANCE_ID: booking-${NODE}
       PORT: '4003'
@@ -245,7 +260,7 @@ services:
     command: [node, services/payment/src/server.js]
     environment:
       <<: *app-env
-      DATABASE_URL: postgresql://cinema_payment:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/cinema_management
+      DATABASE_URL: postgresql://cinema_payment:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/${PAYMENT_DATABASE_NAME:-cinema_management}
       SERVICE_DOMAIN: payment
       INSTANCE_ID: payment-${NODE}
       PORT: '4004'
@@ -256,7 +271,7 @@ services:
     command: [node, services/notification/src/server.js]
     environment:
       <<: *app-env
-      DATABASE_URL: postgresql://cinema_notification:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/cinema_management
+      DATABASE_URL: postgresql://cinema_notification:${OWNERSHIP_ROLE_PASSWORD}@${IP_B}:6432/${NOTIFICATION_DATABASE_NAME:-cinema_management}
       SERVICE_DOMAIN: notification
       INSTANCE_ID: notification-${NODE}
       PORT: '4005'

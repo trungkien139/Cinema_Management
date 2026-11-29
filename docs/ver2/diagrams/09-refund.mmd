@@ -1,0 +1,23 @@
+sequenceDiagram
+ participant W as Web
+ participant B as Booking
+ participant BD as cinema_booking
+ participant P as Payment
+ participant PD as cinema_payment
+ participant S as Seat
+ participant SD as cinema_seat
+ W->>B: DELETE booking
+ B->>BD: Claim CANCELLING trong khóa ngắn
+ Note over B,P: Không giữ booking lock qua refund HTTP
+ B->>P: Refund theo paymentRef / định danh hoàn tiền
+ P->>PD: Claim REFUND_PENDING + request ID
+ P-->>B: REFUNDED hoặc REVIEW
+ alt Đã xác nhận hoàn tiền
+ B->>BD: Lưu refund outcome
+ B->>S: Release theo hold gốc, idempotent
+ S->>SD: Trả ghế bằng transaction owner
+ B->>BD: CANCELLED + outbox cùng transaction
+ B-->>W: Đã hủy / đã hoàn
+ else Kết quả nhà cung cấp chưa rõ
+ B-->>W: Chờ đối soát, không hoàn tiền lặp mù
+ end

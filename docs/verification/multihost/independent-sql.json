@@ -1,0 +1,44 @@
+{
+  "replicas": [
+    {
+      "node": "a",
+      "databases": [
+        "cinema_booking",
+        "cinema_catalog",
+        "cinema_notification",
+        "cinema_payment",
+        "cinema_seat"
+      ],
+      "isStandby": true,
+      "systemIdentifier": "7713249656756183072"
+    },
+    {
+      "node": "b",
+      "databases": [
+        "cinema_booking",
+        "cinema_catalog",
+        "cinema_notification",
+        "cinema_payment",
+        "cinema_seat"
+      ],
+      "isStandby": true,
+      "systemIdentifier": "7713249656756183072"
+    },
+    {
+      "node": "c",
+      "databases": [
+        "cinema_booking",
+        "cinema_catalog",
+        "cinema_notification",
+        "cinema_payment",
+        "cinema_seat"
+      ],
+      "isStandby": false,
+      "systemIdentifier": "7713249656756183072"
+    }
+  ],
+  "originalAccountsPreserved": 4,
+  "originalPasswordHashesAndRolesMatch": true,
+  "legacyRuntimeSessions": 0,
+  "legacyConnectDenied": 5
+}

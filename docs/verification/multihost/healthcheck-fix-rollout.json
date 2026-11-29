@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-11-29T12:12:49.869629+00:00",
+  "runId": "health-31e35f1176",
+  "nodes": [
+    {
+      "node": "b",
+      "unixSocketVerified": true,
+      "postgresStartUnchanged": true,
+      "postgresRole": "replica",
+      "timeline": 11,
+      "proxyRestarted": true,
+      "configurationValidated": true,
+      "proxyCheckSeconds": 10,
+      "postgresMonitorQuerySeconds": 5
+    },
+    {
+      "node": "c",
+      "unixSocketVerified": true,
+      "postgresStartUnchanged": true,
+      "postgresRole": "replica",
+      "timeline": 11,
+      "proxyRestarted": true,
+      "configurationValidated": true,
+      "proxyCheckSeconds": 10,
+      "postgresMonitorQuerySeconds": 5
+    },
+    {
+      "node": "a",
+      "unixSocketVerified": true,
+      "postgresStartUnchanged": true,
+      "postgresRole": "primary",
+      "timeline": 11,
+      "proxyRestarted": true,
+      "configurationValidated": true,
+      "proxyCheckSeconds": 10,
+      "postgresMonitorQuerySeconds": 5
+    }
+  ],
+  "postgresRestarted": false,
+  "forcedPromotion": false,
+  "completedAt": "2026-11-29T12:15:01.542025+00:00",
+  "passed": true
+}

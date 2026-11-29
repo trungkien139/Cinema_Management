@@ -22,3 +22,4 @@ infra/live/.deployment-state.json
 infra/multihost/inventory.json
 infra/multihost/secrets/
 infra/multihost/generated/
+infra/multihost/__pycache__/
