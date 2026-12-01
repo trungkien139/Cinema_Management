@@ -6,7 +6,12 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import unicodedata
 import uuid
+
+
+class PortainerAuthenticationError(RuntimeError):
+    """Authentication rejected before any Docker operations are performed."""
 
 
 class Portainer:
@@ -16,8 +21,9 @@ class Portainer:
         hostname = urllib.parse.urlsplit(self.base).hostname
         self.context = ssl._create_unverified_context() if hostname in ('localhost', '127.0.0.1') else ssl.create_default_context()
         self.token = None
+        self.username = os.environ.get('PORTAINER_USER', 'admin')
         self.token = self.request('POST', '/auth', {
-            'Username': os.environ.get('PORTAINER_USER', 'admin'),
+            'Username': self.username,
             'Password': os.environ['PORTAINER_PASSWORD'],
         })['jwt']
 
@@ -32,6 +38,18 @@ class Portainer:
                 data = response.read()
                 return data if raw else json.loads(data) if data else None
         except urllib.error.HTTPError as error:
+            if method == 'POST' and path == '/auth' and error.code in (401, 422):
+                error.close()
+                password = os.environ.get('PORTAINER_PASSWORD', '')
+                hints = ['Check the username, API address and password source. '
+                         'deploy-entry.py --prompt-password ignores an existing PORTAINER_PASSWORD.']
+                if password != password.strip():
+                    hints.append('The supplied password has leading/trailing whitespace.')
+                if any(unicodedata.category(char) == 'Cf' for char in password):
+                    hints.append('The supplied password contains invisible Unicode formatting characters; type it manually.')
+                raise PortainerAuthenticationError(
+                    f'Portainer rejected login for user {getattr(self, "username", "admin")!r} '
+                    f'at {self.base} (HTTP {error.code}). ' + ' '.join(hints)) from None
             # Docker reports already-stopped/already-started containers as HTTP 304.
             if error.code == 304 and method == 'POST' and ('/stop' in path or path.endswith('/start')):
                 return None

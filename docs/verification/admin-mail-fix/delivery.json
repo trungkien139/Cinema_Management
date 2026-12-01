@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-30T08:01:56.834Z",
+  "bookingId": "b6fe0cab-8e08-24da-d08f-0863067993b8",
+  "booking": [
+    {
+      "event_id": "b6fe0cab-8e08-24da-d08f-0863067993b8:BOOKING_PAID",
+      "status": "SENT",
+      "attempts": 0,
+      "sent_at": "2026-11-30T08:01:11.512Z"
+    }
+  ],
+  "notification": [
+    {
+      "event_id": "b6fe0cab-8e08-24da-d08f-0863067993b8:BOOKING_PAID",
+      "status": "SENT",
+      "attempts": 0,
+      "sent_at": "2026-11-30T08:01:17.632Z",
+      "last_error": null
+    }
+  ]
+}

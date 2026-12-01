@@ -2,19 +2,15 @@ const { transaction } = require("../../../../shared/transaction");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const { createSmtpTransport } = require('../../../../shared/smtp');
 const env = require("../config/env");
 const User = require("./user.model");
 const { pool } = require("../config/db");
 
 function createMailTransport() {
-  if (!env.smtpUser || !env.smtpPass) {
-    throw new Error("SMTP_NOT_CONFIGURED");
-  }
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: { user: env.smtpUser, pass: env.smtpPass },
-  });
+  const transport=createSmtpTransport(env);
+  if (!transport) throw new Error('SMTP_NOT_CONFIGURED');
+  return transport;
 }
 
 function normalizeEmail(email) {
@@ -233,12 +229,13 @@ async function requestPasswordReset(email) {
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
   await User.setResetToken(user.id, tokenHash, expiresAt);
 
-  await createMailTransport().sendMail({
+  const transport=createMailTransport();
+  try { await transport.sendMail({
     from: env.smtpFrom,
     to: user.email,
     subject: "Cinema Management - Password reset code",
     text: `Your password reset code is:\n\n${resetToken}\n\nThis code expires in 15 minutes. If you did not request this, ignore this email.`,
-  });
+  }); } finally { transport.close(); }
   return {
     message: "If the email exists, a reset code has been sent.",
   };

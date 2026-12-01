@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-29T19:44:36.029627+00:00",
+  "scope": "Plan review; read-only runtime checks, no failover or resets",
+  "coreDeploymentCompleted": true,
+  "allAcceptanceCompleted": false,
+  "lastSuccessfulEntryDeployment": "2026-11-29T17:37:53.797391+00:00",
+  "runtime": {
+    "readinessCheckedAt": "2026-11-29T19:43:02.495936+00:00",
+    "readyInstances": 0,
+    "expectedInstances": 15,
+    "unavailableAgents": [
+      "b",
+      "c"
+    ],
+    "aEtcd": "RAFT NO LEADER",
+    "aPostgresRole": "replica",
+    "aServiceReadinessHTTP": 503,
+    "sharedHTTPSHealthHTTP": 200,
+    "interpretation": "UI ingress remains reachable; business writes are unavailable with B/C offline and etcd quorum lost"
+  },
+  "completed": [
+    "Three physical hosts with five app replicas each (15 total) when online",
+    "Five logical service databases and restricted service roles in one replicated PostgreSQL cluster",
+    "PostgreSQL/Patroni, etcd, Redis/Sentinel, Kafka RF3 and three HAProxy/Nginx deployments",
+    "Shared HTTPS TailVIP across three independent entry containers",
+    "Booking/payment/refund/notification and 20-client seat contention acceptance",
+    "Previous per-host 12-container fault/rejoin trials and shared-URL entry-only browser tests"
+  ],
+  "remainingAcceptance": [
+    "Physical-host/OS loss with shared HTTPS URL and an independent connected client",
+    "Network partition, pause, fencing/watchdog acceptance",
+    "Coordinated restore/PITR of the five active databases",
+    "Continuous ACK/in-flight transaction testing and agreed whole-host RTO/RPO"
+  ],
+  "productionExtensionsNotAccepted": [
+    "Real merchant payments and external SMTP delivery",
+    "Centralized monitoring/alerting and service-to-service mTLS"
+  ],
+  "databaseTopologyCaveat": "Five logical databases, one PostgreSQL HA cluster; not five physically independent PostgreSQL clusters",
+  "manualNextStep": "Bring Docker/Tailscale on B/C online; let quorum/replication recover and verify readiness before demo"
+}

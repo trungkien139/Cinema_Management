@@ -11,12 +11,14 @@ module.exports = {
     "postgresql://postgres:postgres@127.0.0.1:55432/cinema_management",
   vnPayTmnCode: process.env.VNPAY_TMN_CODE || "",
   vnPayHashSecret: process.env.VNPAY_HASH_SECRET || "",
+  vnPayEnvironment: process.env.VNPAY_ENVIRONMENT || 'sandbox',
+  vnPayPublicCallbacksVerified: process.env.VNPAY_PUBLIC_CALLBACKS_VERIFIED === 'true',
   vnPayPaymentUrl:
     process.env.VNPAY_PAYMENT_URL ||
-    "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+    (process.env.VNPAY_ENVIRONMENT === 'production' ? '' : "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
   vnPayRefundUrl:
     process.env.VNPAY_REFUND_URL ||
-    "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction",
+    (process.env.VNPAY_ENVIRONMENT === 'production' ? '' : "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction"),
   vnPayReturnUrl:
     process.env.VNPAY_RETURN_URL ||
     "http://localhost:4004/api/payments/vnpay/return",

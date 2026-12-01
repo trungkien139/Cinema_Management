@@ -9,9 +9,16 @@ const root = path.resolve(__dirname, '../..');
 const c = require('dotenv').parse(fs.readFileSync(path.join(root, 'infra/multihost/.env')));
 const base = process.env.MULTIHOST_SMOKE_ORIGIN || `http://${c.IP_A}:5174`;
 const origin = new URL(base);
-assert.ok(origin.protocol === 'http:' && origin.port === '5174'
-  && [c.IP_A, c.IP_B, c.IP_C].includes(origin.hostname), 'Use a configured CineMax edge');
+const configuredEdge = origin.protocol === 'http:' && origin.port === '5174'
+  && [c.IP_A, c.IP_B, c.IP_C].includes(origin.hostname);
+const configuredService = origin.origin === 'https://cinemax.tail411db8.ts.net';
+assert.ok((configuredEdge || configuredService) && origin.pathname === '/'
+  && !origin.username && !origin.password && !origin.search && !origin.hash,
+  'Use a configured CineMax edge or the shared HTTPS service');
+if (configuredService) assert.notEqual(process.env.NODE_TLS_REJECT_UNAUTHORIZED, '0',
+  'Shared HTTPS acceptance requires certificate verification');
 const report = { startedAt: new Date().toISOString(), origin: base, mockPayment: true, passed: false };
+if (configuredService) report.certificateValidation = true;
 async function apiOnce(route, body, token, key, method) {
   const response = await fetch(base + route, {
     method: method || (body ? 'POST' : 'GET'), signal: AbortSignal.timeout(60000),

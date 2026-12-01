@@ -1,11 +1,48 @@
 #!/usr/bin/env bash
-# Start PostgreSQL, Redis, Kafka and backend in Docker, then Vite in this terminal.
+# Start the configured CineMax deployment and verify business readiness.
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-if [[ "${CINEMA_STACK:-}" == live || -f "$ROOT_DIR/infra/live/.active.json" ]]; then
-  exec "$ROOT_DIR/infra/live/start.sh" "$@"
+# Explicit profile wins; the configured multihost deployment takes precedence
+# over a historic live marker. Never silently switch databases on startup.
+stack="${CINEMA_STACK:-auto}"
+if [[ "${1:-}" == --stack ]]; then
+  [[ $# -ge 2 ]] || { echo 'Cần giá trị sau --stack: multihost|live|local' >&2; exit 1; }
+  stack="$2"; shift 2
 fi
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+  cat <<'HELP'
+Usage: ./start-dev.sh [--stack multihost|live|local] [--status]
+
+Default: multihost when infra/multihost/.env exists, otherwise the active live
+stack, otherwise the legacy local development stack. CINEMA_STACK overrides auto.
+
+Multihost: opens Docker Desktop on Mac if needed; starts the configured containers,
+shared web entry and installed monitoring; verifies PostgreSQL primary, quorum and
+all five local APIs. Uses the existing data, secrets and containers. No migrations,
+volume deletion, new cluster bootstrap or forced PostgreSQL promotion.
+
+B/C must have power, Docker Desktop and Tailscale running. An A-only restart cannot
+restore a three-node cluster's quorum. --status diagnoses without starting services.
+Optional: PORTAINER_PASSWORD enables starting existing containers on reachable B/C
+via their registered Portainer Agents. No password is embedded or saved by this script.
+
+Local only: WEB_PORT=5174 ./start-dev.sh --stack local
+The local/live profiles have separate data; they are never an automatic fallback.
+HELP
+  exit 0
+fi
+if [[ "$stack" == auto ]]; then
+  if [[ -f "$ROOT_DIR/infra/multihost/.env" ]]; then stack=multihost
+  elif [[ -f "$ROOT_DIR/infra/live/.active.json" ]]; then stack=live
+  else stack=local; fi
+fi
+case "$stack" in
+  multihost) exec python3 "$ROOT_DIR/infra/multihost/start-all.py" "$@" ;;
+  live) exec "$ROOT_DIR/infra/live/start.sh" "$@" ;;
+  local) ;;
+  *) printf 'Stack không hợp lệ: %s. Xem --help.\n' "$stack" >&2; exit 1 ;;
+esac
 COMPOSE_FILE="$ROOT_DIR/database/docker-compose.yml"
 ENV_FILE="$ROOT_DIR/database/.env"
 WEB_PORT_EXPLICIT="${WEB_PORT:+1}"

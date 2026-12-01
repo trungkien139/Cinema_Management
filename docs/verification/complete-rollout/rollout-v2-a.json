@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-11-30T07:33:57.556291+00:00",
+  "node": "a",
+  "image": "cinema-backend:complete-v2-20261130-a-arm64",
+  "services": [
+    {
+      "service": "catalog",
+      "readyHTTP": 200,
+      "imageId": "sha256:2ca85eb2f2cea3e1451a55f6b492b74463547dcf6b8997ff206ef553925d21a4",
+      "environmentPreserved": true,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "seat",
+      "readyHTTP": 200,
+      "imageId": "sha256:2ca85eb2f2cea3e1451a55f6b492b74463547dcf6b8997ff206ef553925d21a4",
+      "environmentPreserved": true,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "booking",
+      "readyHTTP": 200,
+      "imageId": "sha256:2ca85eb2f2cea3e1451a55f6b492b74463547dcf6b8997ff206ef553925d21a4",
+      "environmentPreserved": true,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "payment",
+      "readyHTTP": 200,
+      "imageId": "sha256:2ca85eb2f2cea3e1451a55f6b492b74463547dcf6b8997ff206ef553925d21a4",
+      "environmentPreserved": true,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "notification",
+      "readyHTTP": 200,
+      "imageId": "sha256:2ca85eb2f2cea3e1451a55f6b492b74463547dcf6b8997ff206ef553925d21a4",
+      "environmentPreserved": true,
+      "databaseReadiness": "ready"
+    }
+  ],
+  "externalNodes": "not_modified_in_this_run",
+  "realProvidersActivated": false,
+  "persistedImage": true,
+  "previousContainersRemoved": true,
+  "completedAt": "2026-11-30T07:35:56.693167+00:00"
+}

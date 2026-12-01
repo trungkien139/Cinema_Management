@@ -1,6 +1,7 @@
 const domains = require("../../../../../shared/domains");
 function createDomainRouter(env, db) {
   return domains.router(env, {
+    'seat-layouts':async({showtimeIds})=>({items:await require('../../../../../shared/inventory').getShowtimeLayouts(db,showtimeIds)}),
     "sales-operation": async ({ operationId }) => {
       if (!require("../../../../../shared/sales-barrier").independent()) throw new Error("INDEPENDENT_DATABASES_REQUIRED");
       const { rows } = await db.query("SELECT status FROM sales_operations WHERE operation_id=$1", [operationId]);

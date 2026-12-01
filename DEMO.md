@@ -1,284 +1,326 @@
-# Demo CineMax — HA trên ba máy và nhất quán đặt vé
+# Demo CineMax — hướng dẫn theo từng kịch bản
 
-> Cập nhật: 29/11/2026. Profile đang dùng: `infra/multihost`, ba máy qua Tailscale, 15 instance ứng dụng và năm database nghiệp vụ riêng. Trạng thái vận hành: [MULTIHOST_PLAN](docs/MULTIHOST_PLAN.md). Kịch bản cũ được giữ ở [bản lưu](docs/DEMO_LEGACY_20261124.md).
+Cập nhật 30/11/2026. Dùng cho cụm một Mac A và hai Windows B/C, 15 instance ứng dụng, năm database riêng theo service.
 
-## 1. Ba điều cần chứng minh
+**Cách dùng:** chuẩn bị một lần, chạy KB1 → KB2 → KB3; nếu còn thời gian, thêm KB4 và KB5. Sau mỗi lượt phải khôi phục đủ cụm trước lượt tiếp theo.
 
-1. Nhiều điểm truy cập cùng bán một kho ghế: một cặp `showtimeId + seatId` chỉ có một chủ giữ ghế hợp lệ; request lặp cùng ý định không tạo thêm đơn/payment.
-2. Một host mất toàn bộ thành phần CineMax: hai host còn lại tự duy trì điều phối, tiếp nhận giao dịch qua URL còn sống và giữ được dữ liệu đã xác nhận trong mẫu kiểm chứng.
-3. Host trở lại: PostgreSQL theo WAL/timeline hiện hành, Redis theo primary do Sentinel chọn, Kafka bắt kịp ISR; không phải khởi tạo lại dữ liệu hoặc trả vai trò primary về máy ban đầu.
+Đây là hướng dẫn thao tác và tiêu chí nghiệm thu. KB1 đã được chạy lại ngày 01/12/2026 sau sửa đường truy cập; bằng chứng nằm trong report mới nhất và bản lưu riêng từng lượt. Các bài tắt service/host phải được diễn tập, ghi đúng mô hình lỗi và đo lại thời gian phục hồi. Kết quả cũ được giữ ở [bản lưu lịch sử](docs/DEMO_HISTORY_20261130.md).
 
-**Lời dẫn mở đầu:**
+## 1. Chuẩn bị trước buổi demo
 
-“Em sẽ cho nhiều khách tranh cùng một ghế, sau đó ngắt cả tầng ứng dụng và hạ tầng CineMax trên một máy. Phần quan sát gồm thời gian gián đoạn, primary mới, dữ liệu đã được xác nhận trước sự cố và một giao dịch mới trong lúc máy đó vẫn đang ngừng hoạt động.”
+### 1.1. Các màn hình cần mở
 
-## 2. Mô hình dùng trong buổi demo
-
-| Máy | Địa chỉ Tailscale | Website | Thành phần CineMax |
-|---|---|---|---|
-| A — Mac ARM | `100.90.1.98` | `http://100.90.1.98:5174` | Năm service; PostgreSQL/Patroni; etcd; Redis/Sentinel; Kafka; HAProxy/Nginx |
-| B — Windows | `100.89.119.61` | `http://100.89.119.61:5174` | Cùng 12 thành phần như A |
-| C — Windows | `100.93.150.22` | `http://100.93.150.22:5174` | Cùng 12 thành phần như A |
-
-Năm service là Catalog, Seat, Booking/Auth, Payment, Notification. Ba instance của một service cùng nhận việc; tầng ứng dụng không bầu một primary/hai standby. Tầng PostgreSQL có một primary và hai standby, vai trò thay đổi theo thời điểm.
-
-```mermaid
-flowchart TB
-    U["Khách hàng / Admin\nMột website, nhiều phiên độc lập"]
-    E["Ba cổng web A/B/C :5174\nHAProxy HTTP → Nginx"]
-    APP["A/B/C: mỗi máy đủ 5 service\n15 instance đang hoạt động"]
-    I["Nginx nội bộ A/B/C :18082\nHTTP JSON + service secret"]
-    SQL["HAProxy SQL A/B/C :6432\nChọn backend Patroni /primary=200"]
-    PG["PostgreSQL + Patroni A/B/C :25432 / :18080\n1 primary + 2 standby, WAL replication\n5 database, role riêng theo service"]
-    D["etcd A/B/C\nRaft, quorum 2/3\nPatroni leader lease"]
-    R["Redis A/B/C + 3 Sentinel\nKhóa/cache/PubSub, tự đổi primary"]
-    K["Kafka A/B/C\nKRaft 3 voter, RF3, min ISR2"]
-    U -->|HTTP / WebSocket| E
-    E -->|HTTP API| APP
-    APP -->|HTTP liên dịch vụ| I
-    I --> APP
-    APP -->|PostgreSQL protocol| SQL
-    SQL --> PG
-    PG -->|Điều phối qua etcd API| D
-    APP -->|RESP / PubSub| R
-    APP -->|Outbox / Kafka protocol| K
-```
-
-**Dữ liệu nằm ở nhiều nơi vì sao?**
-
-- Năm database `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification` tách quyền sở hữu nghiệp vụ; từng service chỉ CONNECT database của mình.
-- Cả ba PostgreSQL giữ bản sao của năm database nhờ WAL. Đây là năm database logic trong một cụm PostgreSQL HA, chưa phải năm cụm PostgreSQL vật lý độc lập.
-- Kafka sao chép sự kiện giữa ba broker để một broker mất vẫn có hai bản ISR phục vụ ghi theo `min.insync.replicas=2`.
-- Redis sao chép dữ liệu cache/khóa; Sentinel phát hiện lỗi và chọn primary mới. PostgreSQL vẫn giữ trạng thái ghế/booking bền vững.
-- Các role/leader trong ảnh chụp chỉ có giá trị tại thời điểm chụp. etcd giữ thông tin điều phối; phim, vé và tiền không được lưu thay thế trong etcd.
-
-## 3. Chuẩn bị trước buổi demo
-
-**URL chung hiện còn chờ chủ tailnet:** đã chuẩn bị ba project `cinema-entry-a/b/c`, mỗi project một container Created/chưa đăng nhập. [Các bước kích hoạt](infra/multihost/ENTRY_URL.md) dành cho chủ tailnet và người triển khai. Chưa dùng `https://cinemax.tail411db8.ts.net` để trình bày như tính năng đã chạy; hiện vẫn demo bằng ba URL IP. Khi hoàn tất phải bổ sung bài kiểm tra giữ nguyên URL/phiên trong lúc từng host lỗi. Project entry riêng không nằm trong danh sách 12 container mà công cụ thử host cũ SIGKILL.
-
-**Bổ sung sau sửa proxy ngày 29/11:** cấu hình health check đã áp dụng trên ba máy: SQL HAProxy check 10 giây, Patroni giám sát nội bộ 5 giây qua Unix socket; PostgreSQL không restart trong rollout. Trước sửa từng quan sát primary bị loại nhầm vì deadline 2 giây. Các thời gian trong bảng thử host bên dưới là lịch sử trước bản sửa, chưa phải RTO mới. [Rollout](docs/verification/multihost/healthcheck-fix-rollout.json), [luồng sau sửa](docs/verification/multihost/healthcheck-fix-flow.json), [quan sát ổn định](docs/verification/multihost/healthcheck-fix-observation.json). Chỉ bắt đầu demo khi cụm đã ổn định và kết quả kiểm tra hiện hành đạt.
-
-[Nghiệm thu sau sửa](docs/verification/multihost/healthcheck-fix-summary.json): quan sát 10 phút, 540 readiness/108 web/309 truy vấn SQL đạt, không mất session SQL hoặc Layer7 timeout mới. Primary lúc quan sát là B, timeline12. Tổng hợp giải thích false alarm `* L7OK` của công cụ đọc stats; raw được giữ nguyên. Kết quả này xác nhận cửa sổ ổn định, không thay phép đo mất cả host dưới đây.
-
-- Bật Tailscale và Docker Desktop trên cả ba máy, tránh sleep trong suốt buổi chạy.
-- Mở Portainer trên A, kiểm tra ba environment. Lọc đúng `cinema-lan-a`, `cinema-lan-b`, `cinema-lan-c`; mỗi stack có 12 container. Portainer và Agent nằm ngoài các stack này.
-- Mở sẵn ba URL web trong ba tab. Nếu đổi từ origin A sang B/C, có thể cần đăng nhập lại vì browser lưu phiên theo origin; dữ liệu tài khoản/vé vẫn ở cụm database.
-- Chuẩn bị hai profile trình duyệt độc lập cho hai khách; không dùng hai tab chung `localStorage` để giả làm hai tài khoản.
-- Chọn một suất tương lai còn ghế. Ghi `showtimeId`, `seatId`, booking ID và thời điểm ACK từ Network khi trình bày.
-- Thanh toán hiện dùng provider cấu hình `mock`. Demo không thu tiền ngân hàng thật; không đưa kết quả này thành nghiệm thu merchant. Bằng chứng Notification là consumer đã lưu sự kiện; chưa kiểm tra email đến hộp thư SMTP thật.
-
-Từ repo trên A, kiểm tra chỉ đọc:
-
-```sh
-python3 infra/multihost/verify-startup-recovery.py
-node backend/scripts/inspect-multihost-ha.js
-```
-
-Công cụ Portainer hỏi mật khẩu trong terminal. Điều kiện bắt đầu: 15 `/ready=200`, ba etcd có quorum, đúng một PostgreSQL primary/hai standby streaming, Redis một primary/hai replica online, ba Sentinel đủ quorum, Kafka ba partition ISR 3. `/live=200` chỉ chứng minh tiến trình sống.
-
-Trước thử lỗi, tạo backup năm database hiện hành bằng `node backend/scripts/backup-multihost-independent.js`. Backup online là snapshot riêng từng DB, chưa phải một snapshot nguyên tử xuyên cả năm DB. Đợt thử này đã lưu [biên bản backup](docs/verification/multihost/ha-backup.json).
-
-Không chạy `start-dev.sh` để chuẩn bị profile multihost; script đó phục vụ deployment khác. Không chạy lại `init`, xóa volume, reset etcd hoặc ép promote để làm giao diện xanh.
-
-## 4. Lịch trình đề xuất — 20–25 phút
-
-| Thời lượng | Phần trình bày | Màn hình bằng chứng |
+| Màn hình | Địa chỉ / thao tác | Dùng để làm gì |
 |---|---|---|
-| 2 phút | Mô hình ba máy, năm database, giao thức | Sơ đồ và Portainer |
-| 3 phút | Hai khách cùng chọn một ghế | Hai browser, Network |
-| 2 phút | 20 client cạnh tranh | Kết quả script: 1 thắng, 19 conflict |
-| 2 phút | Dừng một Payment replica | Portainer; request trả từ Payment B/C |
-| 7–10 phút | Một host mất cả 12 thành phần, giao dịch qua hai host còn lại | Portainer, primary mới, ACK journal và booking mới |
-| 3 phút | Host quay lại, bản sao theo kịp | Patroni streaming, Redis replica, Kafka ISR 3 |
-| 2 phút | Kết quả đo và giới hạn | Bảng nghiệm thu cuối tài liệu |
+| Website chính | https://cinemax.tail411db8.ts.net | Đặt vé, thanh toán, xem vé; giữ nguyên URL trong KB3 |
+| Portainer trên A | https://localhost:9443 | Chọn environment A/B/C, dừng/bật đúng container |
+| Grafana trên A | http://localhost:13000/d/cinemax-multihost | Theo dõi instance, primary PostgreSQL, Kafka ISR, Redis |
+| Vai trò PostgreSQL | http://100.90.1.98:18080/cluster | Xem node nào đang là leader/primary |
+| Gmail của dự án/người vận hành | Hộp thư đã cấu hình nhận vé | Đối chiếu email ở KB4 |
 
-Chỉ trình bày một host trong buổi bảo vệ nếu thời gian hạn chế. Công cụ tự động hỗ trợ thử lần lượt A/B/C, khôi phục đủ cụm trước lượt kế tiếp.
+Trong Portainer: chọn environment cần thao tác → **Containers** → lọc theo tên đầy đủ. Các container có tên dạng cinema-lan-a-payment-1. Đừng chọn toàn bộ environment vì có thể còn dự án khác.
 
-## 5. Demo chống bán trùng ghế
+**Tài khoản website và tài khoản Portainer là hai tài khoản riêng.** Đăng nhập website bằng tài khoản hiện hành; tài khoản admin đã được gán hộp thư nhận thông báo qua cấu hình SMTP_ADMIN_RECIPIENT. Khách hàng nhận thư qua email đăng ký của họ.
 
-### Trực quan: hai khách cùng một ghế
+### 1.2. Đúng địa chỉ của ba máy
 
-1. Hai khách mở cùng một `showtimeId`, chọn A1 và bấm giữ/đặt gần như đồng thời.
-2. Khách thắng có booking/hold hợp lệ. Khách còn lại nhận xung đột và cần chọn ghế khác.
-3. Tải lại sơ đồ: ghế có trạng thái theo backend. Trạng thái hiển thị cũ ở browser không có quyền quyết định bán ghế.
-4. Gửi lại request tạo booking với **cùng Idempotency-Key, cùng body**. Booking ID giữ nguyên. Đổi body với cùng key phải bị từ chối.
+| Máy | IP Tailscale | URL riêng để kiểm tra | Nhóm container chính |
+|---|---|---|---|
+| A — Mac | 100.90.1.98 | http://100.90.1.98:5174 | cinema-lan-a |
+| B — Windows | 100.89.119.61 | http://100.89.119.61:5174 | cinema-lan-b |
+| C — Windows | 100.93.150.22 | http://100.93.150.22:5174 | cinema-lan-c |
 
-### Tự động: 20 khách qua ba Booking
+Mỗi máy có năm service **catalog, seat, booking, payment, notification**. Cả ba instance của một service cùng phục vụ; không có một Payment primary và hai Payment standby. Nginx ưu tiên instance cùng máy rồi dùng instance trên máy khác khi kết nối cục bộ thất bại.
 
-```sh
-MULTIHOST_SMOKE_FIXTURE_ACCOUNT=true MULTIHOST_CONTENTION_HOSTS=a,b,c MULTIHOST_CONTENTION_CLIENTS=20 node backend/scripts/verify-multihost-contention.js
-```
+PostgreSQL có một primary và hai standby. Trong trang /cluster, **leader là primary**. Vai trò thay đổi sau failover; luôn xem trước buổi demo, không mặc định B hoặc C mãi là primary.
 
-Trên PowerShell đặt ba biến bằng `$env:TEN_BIEN='gia_tri'`, rồi chạy lệnh `node` tương ứng. Chạy từ root repo đã cài dependency backend.
+### 1.3. Checklist bắt đầu
 
-Kết quả đã đạt ở đợt nghiệm thu ứng dụng: 20 request qua `booking-a/b/c`, một HTTP 201, 19 HTTP 409. Script hủy booking thử và disable 20 tài khoản fixture. [Bằng chứng](docs/verification/multihost/startup-rollout-contention.json).
+1. Bật Tailscale và Docker Desktop trên cả A/B/C, giữ máy không sleep trong buổi demo.
+2. Trong Portainer, kiểm tra mỗi nhóm cinema-lan có 12 container chạy, thêm một entry riêng cinema-entry-a-1 / b-1 / c-1. Start những container đã Stop ở lượt trước.
+3. Trên terminal Mac A, tại thư mục dự án, chạy:
 
-**Giải thích:** khóa Redis giảm cạnh tranh, transaction/khóa/unique key/version trong PostgreSQL bảo vệ trạng thái bền vững; idempotency gắn các lần gửi lại với cùng ý định. Ghế A1 của hai suất khác nhau là hai tồn kho khác nhau.
+       ./start-dev.sh
+       ./start-dev.sh --status
 
-## 6. Demo mất một replica Payment
+4. Chỉ bắt đầu khi đủ **15/15 API ready**, ba PostgreSQL running, đúng một primary, hai standby streaming; etcd đủ ba node healthy, Redis/Sentinel đủ quorum, Kafka ISR đủ 3 trước thử lỗi. Dashboard có thể cập nhật chậm theo chu kỳ scrape; /health web xanh chưa chứng minh đặt vé được.
+5. Chuẩn bị một suất tương lai còn ghế và một tài khoản nhận được email. Đặt/thanh toán thử một đơn để chắc chắn đường nghiệp vụ hoạt động.
+6. Ghi lại primary hiện tại và mã một vé đã thanh toán. Chuẩn bị đồng hồ và nơi lưu ảnh/video.
+7. Tải lại trình duyệt để dùng bundle mới. Nếu dùng các URL IP khác nhau, đăng nhập trước trên từng URL vì localStorage được tách theo origin. Khi quan sát API/header, mở DevTools → Network, bật Preserve log và Disable cache; lấy request mới làm bằng chứng, tránh đọc header từ trang/asset đã cache.
+8. Trước KB3, nên lưu backup năm DB hiện hành từ Mac A:
 
-### Dùng giao diện Portainer
+       NODE_TLS_REJECT_UNAUTHORIZED=1 node backend/scripts/backup-multihost-independent.js
 
-1. Environment A → Containers → lọc `cinema-lan-a-payment-1` → **Stop**.
-2. Giữ nguyên Payment B/C. Tạo đơn và thanh toán qua website còn sống; quan sát `X-Instance-Id` trong Network hoặc log.
-3. Start Payment A; kiểm tra `/ready` về 200 và cả ba replica trở lại healthy.
+   Backup được lưu trong database/backups/. Đây là dump riêng từng DB, chưa phải một snapshot nguyên tử xuyên năm DB; không dùng nó làm bằng chứng RPO=0.
 
-Công cụ kiểm chứng đã chạy (chỉ đọc một payment fixture đã tồn tại):
+**Trong lúc đang cố ý dừng thành phần:** dùng Portainer, website và lệnh **./start-dev.sh --status** để quan sát. Lệnh **./start-dev.sh** không có --status có thể bật lại container đang dừng, làm mất điều kiện thử lỗi.
 
-```sh
-MULTIHOST_ALLOW_SERVICE_FAULT_TEST=true node backend/scripts/verify-multihost-payment-failover.js
-```
+Thanh toán trong các bài này là **Payment mock**, không thu tiền ngân hàng. Đơn tạo thủ công vẫn là dữ liệu nghiệp vụ trong môi trường demo và có thể ảnh hưởng dashboard. Các tài khoản thử của KB1 không dùng để chứng minh gửi email.
 
-Kết quả đợt trước: 18/18 lần đọc qua ba edge do Payment B/C phục vụ khi A dừng; A đã khôi phục. [Receipt](docs/verification/multihost/startup-rollout-payment-failover.json). Bài đọc trạng thái này chưa chứng minh một giao dịch tiền đang xử lý luôn hoàn tất xuyên sự cố.
+## 2. KB1 — 20 client cùng chọn một ghế
 
-## 7. Demo một máy mất toàn bộ thành phần CineMax
+**Mục tiêu:** nhiều khách đi qua cả ba Booking replica nhưng chỉ một khách giữ được cùng một ghế của cùng một suất.
 
-### Phạm vi đã tự động hóa
+### Thao tác
 
-Công cụ gửi `SIGKILL` gần đồng thời tới **12 container của đúng một stack CineMax**, tạm tắt restart policy để host không tự hồi phục ngay; sau thử khôi phục policy và start lại. Tailscale, Portainer/Agent, host vật lý và dự án khác vẫn chạy.
+1. Đảm bảo đã đạt checklist 15/15, không dừng service trong bài này.
+2. Mở terminal trên Mac A, tại thư mục dự án, chạy một lệnh:
 
-Đây là mô phỏng mất toàn bộ tiến trình CineMax trên một host. Nó không đo mất điện vật lý, kernel treo hoặc network partition/blackhole. Khi trình bày cần nêu đúng phạm vi.
+       ./infra/multihost/demo-20-clients.sh
 
-### Diễn tiến ở lượt mất A
+3. Chờ script chuẩn bị 20 tài khoản thử. Sau đó script gửi 20 yêu cầu tạo booking gần đồng thời, với cùng showtimeId và seatId nhưng khách hàng/idempotency key khác nhau.
+4. Xem bảng kết quả cuối terminal:
 
-```mermaid
-sequenceDiagram
-    participant KH as Client trên máy còn sống
-    participant A as Stack CineMax A
-    participant DC as etcd B/C + Patroni
-    participant RS as Sentinel B/C
-    participant WEB as Edge và service B/C
-    participant PG as PostgreSQL C
-    KH->>WEB: Giao dịch trước lỗi, nhận ACK
-    Note over A: SIGKILL cả 12 container
-    DC->>PG: C nhận vai trò primary, timeline mới
-    RS->>RS: Chọn Redis B làm primary
-    WEB->>PG: SQL proxy chọn primary C
-    KH->>WEB: Đọc lại đơn cũ và tạo đơn mới
-    WEB-->>KH: Booking/payment qua replica B/C
-    Note over A: Start lại stack
-    A->>PG: Rejoin, rewind/replay WAL nếu cần
-    Note over A,WEB: Đủ cụm, Kafka ISR trở lại 3
-```
+   | Chỉ số | Kết quả cần đạt |
+   |---|---:|
+   | Số client | 20 |
+   | Giữ ghế thành công — HTTP 201 | 1 |
+   | Xung đột — HTTP 409 | 19 |
+   | Booking replica đã nhận việc | 3 |
 
-### Thử bằng công cụ tự động
+5. Mở [report KB1](docs/verification/multihost/startup-rollout-contention.json), kiểm tra **startedAt/completedAt đúng lượt vừa chạy**, passed=true, các instance có booking-a/b/c. Chụp bảng kết quả. File chạy cũng giữ bản sao report cũ và bản riêng cho lượt mới trong docs/verification/demo-manual/.
 
-```sh
-python3 infra/multihost/test-host-ha.py --allow-host-fault --nodes a
-```
+20 client ở đây là **20 tài khoản và 20 phiên HTTP tự động**, không phải 20 tab dùng chung một tài khoản. Request được chia qua ba Booking A/B/C; không cần mở 20 trình duyệt.
 
-Thử cả ba lần lượt:
+Script gửi qua web gateway `A/B/C:5174` và kiểm tra header phải đúng `booking-a/b/c` cho từng client. Trước khi tạo tài khoản, nó thử cả ba tuyến; nếu gateway chuyển sang replica máy khác thì bài thử dừng, không tính là đã đi qua đủ ba máy. Chế độ chẩn đoán cổng Booking trực tiếp: `MULTIHOST_CONTENTION_TRANSPORT=direct ./infra/multihost/demo-20-clients.sh`. Chế độ này yêu cầu cổng `14003` của cả ba máy truy cập được.
 
-```sh
-python3 infra/multihost/test-host-ha.py --allow-host-fault --nodes a,b,c
-```
+Nếu báo thiếu phản hồi, xem `preflight`, `attempts`, `transportFailures` và `responsesByHost` trong report: mỗi client có máy đích, HTTP status hoặc mã lỗi kết nối. Không coi request timeout là xung đột ghế. Các lượt không đạt cũng được lưu riêng trong `docs/verification/demo-manual/`; script tra lại booking của đúng tài khoản/request key thử để dọn cả trường hợp đã ghi đơn nhưng mất phản hồi.
 
-Công cụ thực hiện:
+**Lượt kiểm chứng 01/12/2026, 22:16–22:18 (giờ Việt Nam):** 20/20 phản hồi qua ba gateway: A nhận 7/7, B nhận 7/7, C nhận 6/6; đúng `booking-a/b/c`, 1 HTTP 201 và 19 HTTP 409. Đã tìm đúng một booking fixture, hủy đơn và khóa 20 tài khoản. Lượt lỗi trước đó 14/20 được giữ tại `docs/verification/demo-manual/kb1-failed-20261201-151027.json`; cổng Booking trực tiếp `C:14003` timeout trong khi gateway `C:5174` vẫn trả từ `booking-c`. Việc sửa script không thay đổi firewall hay thuật toán giữ ghế.
 
-1. Xác minh cả cụm và lưu restart policy riêng trước khi thay đổi.
-2. Chạy một giao dịch fixture hoàn chỉnh, ghi ACK và digest trạng thái bền vững vào journal, flush xuống đĩa trước sự cố.
-3. Kill cả 12 container của host được chọn; xác nhận chúng đều dừng.
-4. Đo khả năng đọc Catalog và readiness của mười service trên hai host còn lại. Kiểm tra primary mới, hai SQL proxy còn sống, Redis/Sentinel và Kafka ISR 2.
-5. Đối chiếu booking/payment/hold/notification đã được ACK; sau đó chạy luồng đặt vé–thanh toán–hoàn tiền–thông báo mới trong khi host lỗi vẫn dừng.
-6. Khởi động host trở lại; chờ đủ 15 service, PostgreSQL streaming cùng timeline, Redis theo primary hiện hành, Kafka ISR 3. Chỉ sau đó mới sang lượt kế tiếp.
+### Những điều dễ hiểu nhầm
 
-Kết quả có run ID trong `docs/verification/multihost/ha-hosts-*/`. [Lần chạy mới nhất](docs/verification/multihost/ha-hosts-latest.json) trỏ tới report; mỗi lượt có baseline, during-flow, during-infra, rejoined-infra và ACK journal.
+- Bài thử là **giữ/đặt chỗ trước thanh toán**, chưa chứng minh 20 người cùng trả tiền. Chỉ ghế trong cùng showtimeId mới là cùng một tồn kho.
+- Script tự chọn một suất còn ghế, in phim/suất/ghế trong report; không bắt buộc luôn là A1.
+- Sau kiểm tra, script **hủy đơn thử chưa thanh toán và khóa 20 tài khoản thử**. Vì vậy ghế trở lại trống là đúng. Dữ liệu/audit thử vẫn được giữ.
+- Tài khoản thử dùng miền example.invalid; đừng chờ email của chúng. Luồng hủy có thể tạo thông báo cho fixture; ở KB4 hãy lọc đúng booking ID của tài khoản nhận thư thật.
+- Nếu có timeout/503 hoặc ít hơn 20 phản hồi, lượt đó **chưa đạt điều kiện 1 thắng/19 xung đột**. Giữ report và kiểm tra cụm; không tính lỗi mạng thành xung đột, không lấy report cũ để trình bày.
 
-### Demo bằng Portainer
+**Câu trình bày:**
 
-1. Chụp trạng thái trước lỗi: 15 service, vị trí PostgreSQL/Redis primary, Kafka ISR 3.
-2. Ở environment của host chọn, lọc đúng `cinema-lan-X-`, chọn 12 container và **Stop**. Cách Stop trong GUI thường dừng có thứ tự/graceful, khác bài SIGKILL; không dùng số đo của bài tự động làm thời gian cam kết cho thao tác GUI.
-3. Nếu URL đang mở nằm trên host bị dừng, nó sẽ không truy cập được. **Chuyển sang URL B hoặc C còn sống**; chưa có VIP/URL bên ngoài tự chuyển host.
-4. Theo dõi khoảng chuyển tiếp: API có thể trả 503, request đang chạy có thể mất phản hồi. Kiểm tra trạng thái cùng booking trước khi thử lại; không tạo đơn mới để che một kết quả thanh toán chưa rõ.
-5. Khi primary/quorum ổn định, mở lại đơn đã ACK, tạo một đơn mới, thanh toán, hủy/hoàn tiền và xem thông báo.
-6. Start hạ tầng của host vừa dừng, rồi proxy/ứng dụng. Chờ đủ cụm trước khi tắt host khác.
+> “Hai mươi khách tạo hai mươi ý định mua khác nhau, đi qua ba instance. Redis hỗ trợ điều phối cạnh tranh; transaction, khóa, version và ràng buộc PostgreSQL bảo vệ trạng thái ghế bền vững. Kết quả chỉ có một booking giữ ghế thành công.”
 
-**Khi A là PostgreSQL và Redis primary trước sự cố:**
+**Khôi phục:** script tự xử lý đơn/tài khoản thử khi hoàn tất bình thường. Nếu báo cleanup lỗi hoặc bị đóng terminal giữa chừng, kiểm tra report và đơn thử trước khi chạy lại; hold chưa thanh toán có hạn hết hiệu lực. Không xóa bảng hoặc sửa trực tiếp trạng thái ghế.
 
-- etcd B/C còn 2/3: duy trì quyết định điều phối; Patroni có thể bầu một standby đủ điều kiện thành PostgreSQL primary.
-- HAProxy SQL B/C theo Patroni `/primary`; ứng dụng nối lại proxy. Không có thao tác sửa URL database của từng service sau failover.
-- Sentinel B/C bầu Redis primary mới; client phát hiện lại master. Trạng thái ghế bền vững vẫn dựa vào PostgreSQL.
-- Kafka B/C còn đa số KRaft, topic RF3 có thể ghi khi ISR còn hai; outbox/consumer tiếp tục hoặc retry có kiểm soát.
-- Mỗi service còn hai instance; các edge còn sống phân phối request tới replica phục vụ được.
+## 3. KB2 — Một đến ba instance service bị dừng
 
-**Khi host quay lại:**
+**Mục tiêu:** replica còn sống tiếp tục phục vụ. Bài này giữ nguyên PostgreSQL, Redis, Kafka, gateway và entry.
 
-- PostgreSQL có thể rewind/replay WAL và theo timeline mới; thường trở lại standby. Không cần trả quyền primary về máy cũ.
-- Redis được Sentinel cấu hình theo master mới; Kafka catch-up về ISR 3.
-- Đọc lại vé/booking; đối chiếu ACK journal. Việc container Up chưa đủ, cần readiness và replication bắt kịp.
+Để buộc request đi vào gateway A rồi kiểm chứng nó chuyển sang replica khác, dùng **http://100.90.1.98:5174** cho KB2. Website vẫn hỗ trợ URL chung; URL IP ở đây giúp bài thử có đường đi rõ ràng. Không dùng URL IP của máy bị tắt trong KB3.
 
-### Nếu buổi thử bị gián đoạn
+### KB2.1 — Dừng một Payment instance giữa luồng đặt vé
 
-Private recovery state nằm ở `infra/multihost/secrets/ha-hosts-<run-id>.json`, đường dẫn được in trong terminal. Khôi phục policy/container bằng:
+1. Trên website A, chọn phim/ghế, tạo booking và đi tới trang thanh toán có nút **Xác nhận thanh toán**. Ghi mã booking; **chưa bấm nút này**.
+2. Trong Portainer environment A, tìm đúng **cinema-lan-a-payment-1** → chọn **Stop**, đợi trạng thái stopped/exited. Giữ Payment B/C chạy.
+3. Trở lại chính đơn đang mở, bấm **Xác nhận thanh toán** trước khi hết hạn giữ ghế.
+4. Mở **My tickets / Vé của tôi**, đối chiếu cùng booking ID có trạng thái đã thanh toán.
+5. Trong Portainer B/C, mở Logs của Payment còn sống, tìm booking ID vừa ghi. Request hoàn tất mock có route /mock/complete; đối chiếu instanceId payment-b/c và outcome 200 cùng thời điểm. Chụp log request tương ứng.
+6. **Start Payment A**, chờ healthy/ready; chỉ sau đó chuyển lượt tiếp theo.
 
-```sh
-python3 infra/multihost/test-host-ha.py --restore infra/multihost/secrets/ha-hosts-<run-id>.json
-```
+**Đạt khi:** Payment A đang stopped, đơn đang giữ vẫn hoàn tất qua Payment B hoặc C, booking ID không bị thay bằng đơn mới.
 
-Không dùng `down -v`, xóa lease/initialize của etcd, force-promote hoặc reinitialize database để làm lại demo. Một host dừng vẫn cần hai host còn lại khỏe; không chuyển sang thử host kế tiếp khi cụm chưa hồi phục.
+**Lưu ý bằng chứng:** trình duyệt gọi Booking /pay hoặc /mock-payment rồi Booking gọi Payment nội bộ. Header X-Instance-Id của request này có thể là **booking-a**, không phải payment-b/c. Muốn xác định Payment nào xử lý, xem log Payment theo booking ID và thời điểm; đừng suy luận sai từ header Booking.
 
-## 8. Cách đọc số đo
+### KB2.2 — Dừng ba instance thuộc ba service khác nhau
 
-| Trường | Ý nghĩa |
+Sau khi đủ 15/15 trở lại:
+
+1. Trong environment A, chỉ Stop ba container:
+   - cinema-lan-a-catalog-1
+   - cinema-lan-a-seat-1
+   - cinema-lan-a-payment-1
+2. Đợi cả ba container mục tiêu stopped/exited. Giữ Booking A, gateway/HAProxy A, toàn bộ hạ tầng dữ liệu và các instance B/C chạy.
+3. Trên cùng website A: tải lại phim → mở sơ đồ ghế → tạo đơn mới → thanh toán.
+4. Trong DevTools → Network, xem response phim/ghế: X-Instance-Id phải thuộc catalog-b/c và seat-b/c. Với Payment, xem log B/C như KB2.1.
+5. Start cả ba container A; đợi trở lại 15/15.
+
+**Đạt khi:** ba container A vẫn stopped trong lúc thực hiện giao dịch; mỗi loại service còn hai instance phục vụ.
+
+### KB2.3 — Dừng hai Payment instance, chỉ còn một
+
+1. Stop **payment A và payment B**, đợi cả hai stopped/exited; để Payment C chạy.
+2. Tạo/thanh toán một đơn từ website A, xem log Payment C.
+3. Start lại A/B, chờ đủ ba Payment ready.
+
+**Đạt khi:** chỉ Payment C còn sống mà giao dịch mới vẫn hoàn tất.
+
+| Tình huống | Có thể kỳ vọng tiếp tục thanh toán? |
 |---|---|
-| `killBatchMs` | Thời gian gửi và hoàn tất nhóm kill; chưa phải thời gian phục hồi |
-| `catalogReadReadyMs` | Lần quan sát các edge còn sống đọc được danh mục, tính từ bắt đầu gây lỗi |
-| `allSurvivorServicesReadyMs` | Lần quan sát đủ mười service còn lại ready và Catalog đọc được |
-| `infrastructureAndAckVerifiedMs` | Đã kiểm tra hạ tầng còn sống và digest ACK cũ |
-| `newBookingAckMs`, `newPaymentAckMs` | Thời gian tới ACK giao dịch mới, gồm kiểm tra hạ tầng và chuẩn bị fixture; là phép đo end-to-end bảo thủ |
-| `restoreAndRejoinMs` | Thời gian từ bắt đầu start host tới khi đủ cụm và bản sao bắt kịp |
-| `ackSampleUnchanged` | Mẫu booking/payment/hold/notification đã ACK còn nguyên theo digest |
+| Dừng Payment A | Có, qua B/C khi các phụ thuộc sẵn sàng |
+| Dừng Catalog A + Seat A + Payment A | Có, mỗi loại vẫn còn B/C |
+| Dừng Payment A + Payment B | Có, còn Payment C |
+| Dừng cả Payment A + B + C | Không còn instance Payment phục vụ; phải khôi phục Payment |
 
-Bộ kiểm thử chờ hai giây giữa các đợt probe; mỗi đợt còn chịu thời gian request/timeout riêng. Ghi số đo theo lần chạy; không khẳng định mọi request đang chạy đều thành công hoặc RTO luôn cố định. Bài thử đối chiếu mẫu đã ACK trước lỗi và tạo mới sau chuyển vai trò; chưa cắt đúng cửa sổ COMMIT của request đang chạy. RPO quan sát bằng 0 đối với mẫu journal không phải bảo đảm RPO bằng 0 cho mọi transaction: cấu hình hiện tại giữ `synchronous_mode_strict=false`.
+Không dùng Kafka để giải thích rằng cả ba Payment mất mà mọi request thanh toán đồng bộ vẫn thành công. Request đang xử lý đúng lúc lỗi có thể mất phản hồi; trước khi thử lại phải xem **cùng booking ID**, không tạo đơn mới để che kết quả chưa rõ.
 
-## 9. Kết quả chạy thực tế — 29/11/2026
+**Câu trình bày:**
 
-Đã chạy **năm lượt**, mỗi lượt kill đúng 12 container trên một host, khôi phục đủ cụm trước lượt sau. A/B/C đều có ít nhất một lượt đạt đầy đủ nghiệp vụ trong lúc host đó vẫn dừng. Hai lượt ban đầu gặp lỗi HTTP tạm thời được giữ nguyên, không xóa khỏi hồ sơ.
+> “Các replica ứng dụng cùng hoạt động. Gateway định tuyến sang instance còn sống khi kết nối tới instance cục bộ thất bại. Đây là chuyển tuyến, không phải bầu leader cho Payment. Trạng thái nghiệp vụ được lưu bền vững nên không phụ thuộc bộ nhớ của một container.”
 
-| Lượt | Vai trò trước → sau lỗi | 10 service ready (giây) | ACK booking mới (giây) | Khôi phục đủ cụm (giây) | Kết quả client |
-|---|---|---:|---:|---:|---|
-| A1 | PG A→C; Redis A→B | 158.6 | 187.3 | 40.1 | Đạt toàn luồng |
-| B1 | PG C→C; Redis B→A | 34.1 | 106.3 | 31.1 | Hủy trả 409; trạng thái cuối đúng |
-| B2 | PG C→C; Redis A→A | 6.7 | 82.4 | 14.8 | Đạt toàn luồng |
-| C1 | PG C→A; Redis A→A | 66.7 | 103.4 | 61.4 | GET ghế trả 500 sau hoàn tiền; đọc sau đúng |
-| C2 | PG A→A; Redis A→A | 10.3 | 50.1 | 13.4 | Đạt toàn luồng |
+## 4. KB3 — Một máy A/B/C ngừng hoạt động
 
-Các số đo là một lần quan sát trên mạng Tailscale và cấu hình hiện hành. Cột ACK booking gồm kiểm tra hạ tầng và chuẩn bị fixture; không dùng nó như thời gian bầu leader thuần túy. Ví dụ A1: Catalog đọc lại được sau 67,3 giây, đủ mười service ready sau 158,6 giây; đây là gián đoạn đo được, không phải zero downtime.
+**Mục tiêu:** kiểm chứng cả tầng ứng dụng, dữ liệu và URL chung khi một máy ngừng hoạt động.
 
-### Các lớp HA đã quan sát
+### 4.1. Chọn máy bị tắt và máy quan sát
 
-- **PostgreSQL/Patroni + etcd:** mất A primary thì C lên primary; sau đó mất C primary thì A lên primary, timeline tăng. Mẫu ACK trước lỗi giữ nguyên digest trong cả năm lượt; các host trở lại streaming cùng timeline, lag replay về 0 ở checkpoint kiểm tra.
-- **Redis/Sentinel:** mất Redis primary A thì B lên primary; ở lượt B1, mất primary B thì A lên primary. Sau rejoin, một master/hai replica online và ba Sentinel đủ quorum.
-- **Kafka:** mỗi lúc mất một host, topic thông báo còn RF3 trong cấu hình, ISR thực tế 2, `min.insync.replicas` vẫn 2. Khi host trở lại, ISR về 3. Các lượt full pass đã nhận đủ hai sự kiện trong Notification database khi host lỗi còn dừng.
-- **Ứng dụng/edge:** còn mười service trên hai host. Website của host đã dừng không truy cập được; URL của host sống tiếp tục phục vụ. Không có VIP tự đổi origin cho browser.
+| Máy bị tắt | Máy nên mở website để quan sát | Lưu ý |
+|---|---|---|
+| A | B hoặc C | Portainer/Grafana trên A cũng mất nếu A tắt thật |
+| B | A hoặc C | Có thể tiếp tục dùng Portainer/Grafana A |
+| C | A hoặc B | Có thể tiếp tục dùng Portainer/Grafana A |
 
-### Hai lỗi tạm thời cần trình bày trung thực
+**Không tắt hai máy cùng lúc.** Cụm ba node cần ít nhất hai node cho quorum của các thành phần tương ứng. Chọn máy đang giữ PostgreSQL primary để trình diễn failover dữ liệu rõ nhất; xác định bằng /cluster trước thử.
 
-- **B1:** đặt vé/thanh toán thành công, request hủy đầu tiên trả 409; kiểm tra sau xác nhận `CANCELLED/REFUNDED/RELEASED`. Test client được bổ sung đối soát trạng thái và chỉ tiếp tục cùng thao tác hủy khi đơn còn `CANCELLING`.
-- **C1:** đặt vé/thanh toán/hoàn tiền thành công, bước GET sơ đồ ghế trả 500 `Connection terminated unexpectedly`. Kiểm tra sau thấy ghế `AVAILABLE`, hold `RELEASED`, hai sự kiện Notification được lưu sau đó. Lượt này chưa hoàn tất mọi bước kiểm chứng khi C còn dừng. Test client bổ sung tối đa ba lần retry **GET**; không thêm retry mù cho thao tác ghi hay replay SQL/transaction.
-- Khi demo bằng browser gặp lỗi tương tự, tải lại/đọc trạng thái **cùng booking** trước khi thao tác tiếp. Các kết quả full pass của công cụ dùng chính sách retry/đối soát nói trên; chúng không có nghĩa mọi request đầu tiên đều HTTP 200.
+Nếu thời gian hạn chế, demo một máy primary trước. Muốn thử lần lượt A → B → C, phải phục hồi đủ cụm và xác định lại primary giữa các lượt.
 
-### Bằng chứng và trạng thái bàn giao
+### 4.2. Trước sự cố — làm ngay trên máy quan sát còn sống
 
-- [Tổng hợp tất cả lượt và giới hạn](docs/verification/multihost/ha-hosts-summary.json).
-- [Run A1/B1](docs/verification/multihost/ha-hosts-20261129T113145Z-0fea9e/report.json), [run B2/C1](docs/verification/multihost/ha-hosts-20261129T114023Z-b4367f/report.json), [run C2](docs/verification/multihost/ha-hosts-20261129T114735Z-912563/report.json). ACK journal và snapshot nằm cùng thư mục từng run.
-- [Hạ tầng cuối](docs/verification/multihost/ha-final-infrastructure.json), [36 container và restart policy đã khôi phục](docs/verification/multihost/ha-final-restoration.json), [dọn fixture](docs/verification/multihost/ha-final-fixtures.json).
+1. Mở **https://cinemax.tail411db8.ts.net**, đăng nhập và giữ nguyên tab/URL này.
+2. Tạo một đơn, thanh toán xong và ghi **booking ID, phim, ghế, trạng thái**. Đây là dữ liệu đã được ứng dụng xác nhận trước sự cố.
+3. Mở /cluster trên một máy sẽ còn sống, ví dụ:
+   - http://100.90.1.98:18080/cluster
+   - http://100.89.119.61:18080/cluster
+   - http://100.93.150.22:18080/cluster
+4. Chụp primary/standby và dashboard ban đầu; ghi node lỗi dự định. Có thể mở /patroni trên từng standby để xem state=running, replication_state=streaming. Chờ các replica streaming và dữ liệu kiểm chứng theo kịp trước khi tắt.
 
-Kết thúc đợt thử: **15/15 service ready**, PostgreSQL A primary/timeline 11 và B/C streaming, Redis A primary, Kafka ISR 3/3/3. Cả 36 container CineMax chạy và restart policy gốc được phục hồi; không còn tài khoản fixture active hoặc booking fixture chưa kết thúc.
+### 4.3. Gây lỗi — chọn một cách
 
-Mẫu journal tự động là booking đã hủy/hoàn tiền cùng payment, hold đã trả và event ID tương ứng. Nó chứng minh độ bền của mẫu đã ACK; chưa đại diện cho vé đang `BOOKED`, luồng ghi liên tục hoặc request bị cắt đúng lúc COMMIT. Nếu demo một vé còn hiệu lực, chuẩn bị thêm một đơn `BOOKED/PAID`, giữ tab trạng thái trước/sau và ghi rõ đây là phép thử bổ sung.
+**Cách dễ lặp lại bằng Portainer, chỉ tác động dự án CineMax:**
 
-## 10. Câu hỏi bảo vệ và giới hạn
+1. Ở environment của máy chọn, lọc **cinema-lan-x-** tương ứng a/b/c.
+2. Chọn đúng **12 container** của nhóm này → Stop.
+3. Tìm riêng **cinema-entry-x-1** → Stop. Entry nằm ngoài nhóm 12 container.
+4. Kiểm tra cả 13 container mục tiêu đã stopped và vẫn giữ chúng dừng trong bước tiếp theo.
 
-- **Có một máy center không?** Portainer A quản trị, không nằm trên đường bắt buộc của giao dịch. Website có ba edge; từng URL vẫn phụ thuộc host giữ URL đó.
-- **Năm database có phải một database tổng không?** Năm database logic/role riêng theo service, được sao chép trong cùng một cụm PostgreSQL vật lý. Owner API và sự kiện đồng bộ nghiệp vụ, WAL sao chép dữ liệu giữa node.
-- **Raft đồng bộ phim/vé không?** etcd Raft điều phối lease; Kafka có KRaft riêng; PostgreSQL truyền WAL. Đây là các cơ chế khác nhau.
-- **Tắt Payment thì Kafka tự mở lại trang thanh toán?** Request mới có thể được replica còn sống phục vụ. Kafka vận chuyển sự kiện đã được hệ thống ghi vào outbox; không giữ mọi request HTTP hoặc tự mở trang browser.
-- **Vì sao API có thể lỗi một lúc khi còn hai máy?** Cần thời gian phát hiện lỗi, bầu leader, chọn proxy/backend và nối lại. Trạng thái trung gian/idempotency/recovery xử lý kết quả mơ hồ.
-- **Hai máy cùng sập?** Cụm ba thành viên thường không còn quorum cho các lớp điều phối tương ứng. Hệ thống phải từ chối ghi khi không thể bảo đảm điều kiện phục vụ; không lấy cached UI làm chứng cứ bán vé thành công.
-- **Mất mạng một phía đã an toàn tuyệt đối chưa?** Chưa nghiệm thu partition/fencing/watchdog trên Docker Desktop. Kết quả fail-stop một host không thay thế bài đó.
-- **Đã production-ready chưa?** Còn cần rehearsal restore phối hợp năm DB, tải dài hạn, partition/fencing, ingress/VIP ngoài host lỗi, bảo mật vận hành và merchant thật.
+Cách này mô phỏng mất app/data/entry CineMax trên một host; hệ điều hành, Docker, Tailscale host, Agent và các dự án khác còn chạy. Khi mô phỏng A theo cách này, Portainer/Grafana A có thể vẫn xem được. Không gọi đây là bằng chứng mất điện cả máy.
 
-## 11. Kết thúc demo
+**Cách chứng minh máy thật ngừng hoạt động:**
 
-Đưa cụm về đủ ba host trước khi bàn giao: 15 service ready, đúng một PostgreSQL primary/hai standby streaming, Redis một primary/hai replica, ba Sentinel đủ quorum, Kafka ISR 3. Các fixture của script phải được hủy/hoàn tiền hoặc recovery về trạng thái cuối; tài khoản fixture bị disable. Giữ report, ACK journal và backup; không xóa lịch sử thử lỗi để chỉ còn ảnh chụp healthy.
+Sau diễn tập ổn định bằng cách trên, chọn máy cần tắt và dùng **Shut down / Tắt máy** của hệ điều hành. Để máy đó tắt trong lúc thực hiện bước 4.4. Đây là thử mất host có kiểm soát; shutdown có thể dừng dịch vụ trật tự, chưa tương đương mất điện đột ngột. Không chỉ tắt tab trình duyệt hoặc chỉ ngắt Wi-Fi rồi gọi đó là cùng một loại lỗi; mất mạng bất đối xứng thuộc bài partition/fencing riêng.
+
+### 4.4. Trong lúc máy lỗi vẫn đang dừng
+
+1. Bấm giờ từ lúc gây lỗi. Giữ nguyên URL chung, thử tải lại danh mục bằng F5 nếu kết nối cũ đã hỏng.
+2. Quan sát khoảng hội tụ: có thể có timeout/503 tạm thời. Không khẳng định zero downtime; đo thời gian thực tế tới khi API và giao dịch hoạt động lại.
+3. Tải lại /cluster trên máy sống:
+   - Nếu máy bị tắt là primary, một standby đủ điều kiện phải trở thành leader.
+   - Nếu tắt standby, primary có thể giữ nguyên.
+4. Mở **Vé của tôi**, đối chiếu đơn đã ghi ở bước 4.2.
+5. **Khi máy lỗi còn dừng**, tạo một đơn khác và thanh toán qua cùng URL chung. Ghi booking ID mới.
+6. Nếu Grafana A còn sống, quan sát:
+   - 10 instance ứng dụng trên hai máy sống sẵn sàng; không cần đủ 15 trong lúc đang thử lỗi.
+   - etcd còn quorum 2/3, tức còn đủ đa số để điều phối.
+   - Redis còn master phục vụ; nếu mất master, Sentinel chọn master mới.
+   - Kafka ISR thường từ 3 xuống 2: còn hai bản sao đang theo kịp; RF cấu hình vẫn là 3, min ISR vẫn là 2.
+7. Chụp/video website, primary mới, container/máy lỗi và mã hai đơn. Nếu A tắt thật, dùng website và /cluster từ B/C; không kỳ vọng dashboard đặt trên A vẫn hoạt động.
+
+**Đạt khi:** URL không đổi, đọc được dữ liệu kiểm chứng trước sự cố, tạo/thanh toán được đơn mới khi máy lỗi còn tắt, và các thành phần còn sống đủ điều kiện ghi.
+
+Nếu phải đổi sang IP B/C để cứu bài demo, ghi rõ **đường IP dự phòng hoạt động**, chưa kết luận failover của URL chung đạt. Nếu chưa tạo được giao dịch trong lúc host còn dừng, chưa hoàn thành nghiệm thu KB3.
+
+### 4.5. Bật máy trở lại
+
+Nếu tắt máy thật: bật nguồn → đăng nhập hệ điều hành → bật Tailscale và Docker Desktop. Kiểm tra container tự lên; Start những container còn dừng.
+
+Nếu Stop bằng Portainer, bật theo nhóm:
+
+1. etcd của host vừa dừng.
+2. pg, redis, sentinel, kafka của host đó.
+3. haproxy, gateway và năm service ứng dụng.
+4. entry của host đó.
+
+Sau đó chờ:
+
+- Trở lại 15/15 API ready.
+- PostgreSQL có đúng một primary, hai standby streaming; dữ liệu theo kịp. Máy cũ có thể trở lại làm standby, không phải giành lại primary.
+- Redis replica nối lại master hiện hành; Kafka ISR trở lại 3, Sentinel đủ quorum.
+- Mở lại cả hai booking ID để đối chiếu.
+
+Replica bắt kịp WAL có thể mất vài phút hoặc lâu hơn qua relay. Container Up chưa đủ chứng minh đã phục hồi. Không chạy init, xóa volume hoặc ép promote để làm dashboard xanh.
+
+**Câu trình bày:**
+
+> “Hai máy còn lại giữ quorum. Patroni/etcd điều phối vai trò PostgreSQL, HAProxy tìm primary, Sentinel quản lý Redis, Kafka duy trì bản sao sự kiện, còn các replica ứng dụng tiếp tục phục vụ. Khi node trở lại, nó theo dữ liệu và vai trò hiện hành của cụm.”
+
+**Giới hạn cần nói đúng:** policy hiện có một synchronous standby khi khả dụng và synchronous_mode_strict=false. Bài này kiểm tra dữ liệu ACK đã chọn, không tự chứng minh RPO bằng 0 trong mọi tình huống. URL chung và lớp dữ liệu phải được nghiệm thu cùng nhau trong lượt mới; số đo host-loss cũ chưa thay thế bước đó.
+
+## 5. KB4 — Notification tạm dừng, sự kiện chờ rồi email được gửi
+
+**Nên thêm nếu còn thời gian:** bài này làm rõ vai trò Kafka và sự khác biệt giữa xử lý đồng bộ với xử lý bất đồng bộ.
+
+1. Khôi phục đủ cụm trước bài này. Dùng tài khoản có email nhận thật, ví dụ admin đã gán SMTP_ADMIN_RECIPIENT.
+2. Trong Portainer, Stop **notification A, B và C**, đợi cả ba stopped/exited. Giữ Booking, Payment, Kafka và database hoạt động.
+3. Trên website, đặt/thanh toán một vé. Ghi booking ID và kiểm tra vé đã thanh toán; email tương ứng chưa được worker gửi trong lúc cả ba Notification dừng.
+4. Đừng dùng sự xuất hiện của vé hoặc Outbox SENT làm bằng chứng email đã gửi. Outbox SENT chỉ là Kafka đã nhận. Tab Đối soát hiện gọi Notification nên có thể báo không tải được khi cả ba instance này dừng.
+5. Start **một Notification**, chẳng hạn notification-b-1.
+6. Chờ consumer xử lý sự kiện đã lưu trong Kafka. Sau đó mở Đối soát, lọc/tìm đúng booking ID, kiểm tra Notification SENT và Gmail Inbox/Spam có thư cùng mã đơn.
+7. Start hai Notification còn lại, chờ đủ 15/15.
+
+**Đạt khi:** đơn thanh toán tồn tại trong lúc Notification dừng; sau khi consumer trở lại, email cho cùng đơn được gửi mà không đặt/thanh toán lại.
+
+**Câu trình bày:**
+
+> “Booking ghi sự kiện vào outbox cùng transaction nghiệp vụ. Publisher đưa sự kiện vào Kafka; Notification có thể tạm ngừng rồi tiếp tục tiêu thụ. Việc gửi email được tách khỏi thời điểm khách hoàn tất thanh toán.”
+
+Đối chiếu bằng đúng booking ID và event, tránh nhầm thư cũ. Cơ chế gửi email là at-least-once; dedup sự kiện/inbox không đồng nghĩa cam kết SMTP exactly-once trong mọi cửa sổ crash.
+
+## 6. KB5 — Gửi lặp một yêu cầu, không sinh thêm booking
+
+**Nên thêm để giải thích retry an toàn:** khác KB1, đây là cùng một ý định mua được gửi lại.
+
+1. Khôi phục đủ cụm. Mở DevTools → Network → bật Preserve log.
+2. Tạo một booking mới; tìm request **POST /api/bookings/create**.
+3. Ghi booking ID trong response và Idempotency-Key trong request headers.
+4. Nếu trình duyệt có **Replay XHR**, gửi lại chính request đó hai hoặc ba lần ngay trong cùng phiên. Giữ nguyên tài khoản, body và key.
+5. Đối chiếu các response: cùng booking ID. HTTP vẫn có thể là 201; tiêu chí là không có booking/hold mới cho cùng ý định, không chỉ nhìn mã HTTP.
+6. Thanh toán đúng đơn đó một lần, kiểm tra mục vé/giao dịch chỉ có một đơn tương ứng. Có thể hủy đơn thử qua giao diện sau bài nếu cần.
+
+Nếu trình duyệt không hỗ trợ Replay XHR, bỏ phần thao tác này và trình bày cơ chế bằng mã nguồn/bằng chứng kiểm thử; không thay bằng nhiều lần bấm nút vốn bị frontend chặn, rồi kết luận server đã được thử idempotency.
+
+**Câu trình bày:**
+
+> “KB1 là nhiều khách cạnh tranh một tồn kho; KB5 là một khách gửi lại cùng ý định khi mạng chập chờn. Hai vấn đề cần hai lớp bảo vệ khác nhau: kiểm soát cạnh tranh và idempotency.”
+
+## 7. Lịch demo ngắn và bằng chứng cần lưu
+
+| Thời gian gợi ý | Kịch bản | Ảnh/bằng chứng chính |
+|---|---|---|
+| 2 phút | Chuẩn bị, sơ đồ ba máy và vai trò | Portainer, /cluster, URL chung |
+| 2–3 phút | KB1 — 20 client | Bảng 1/19, report mới, ba Booking instance |
+| 4–5 phút | KB2 — chọn 2.1 và 2.2 | Container stopped, cùng booking thanh toán, log B/C |
+| 6–10 phút hoặc hơn | KB3 — một host | Host/13 container dừng, primary, URL không đổi, đơn trước/sau lỗi |
+| 2–3 phút | KB4 — queue/email phục hồi | Notification dừng, vé PAID, sau đó email cùng booking ID |
+| 1–2 phút | KB5 — request lặp | Key giữ nguyên, booking ID giữ nguyên |
+
+Đây là lịch trình, không phải cam kết RTO. Nếu chỉ có 15–20 phút, chọn KB1 + KB2.1 + một lượt KB3 + KB4; diễn tập để biết thời gian rejoin thực tế. Đừng bắt đầu lượt lỗi mới khi lượt cũ chưa hồi phục.
+
+Mỗi lượt lưu một dòng:
+
+| Lượt | Thành phần bị dừng | Primary trước → sau | Đơn trước lỗi còn đúng? | Đơn mới khi lỗi còn dừng? | Thời gian hồi phục đo được | Đã khôi phục đủ cụm? |
+|---|---|---|---|---|---|---|
+| KB3 — A/B/C | Điền máy và cách gây lỗi | Điền kết quả thực | Có/Không + ID | Có/Không + ID | Tự đo | Có/Không |
+
+Có thể lưu ảnh/video và ghi chú vào docs/verification/demo-manual/. Giữ cả lượt chưa đạt và nguyên nhân; không dùng ảnh healthy từ lượt cũ thay cho kết quả mới.
+
+## 8. Nếu gặp lỗi trong lúc trình bày
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Website hiện nhưng API SERVICE_NOT_READY | Kiểm tra quorum, primary, dependency và đúng các node còn sống; không lấy web /health=200 làm kết luận nghiệp vụ đã sẵn sàng |
+| Sau Stop, container tự chạy lại | Quan sát trạng thái thực trong Portainer; thao tác Stop để giữ lỗi, đừng chỉ kill một tiến trình có restart policy |
+| Thanh toán mất phản hồi | Xem lại cùng booking ID trước khi thử lại; có thể giao dịch đã commit |
+| Hold hết hạn | Xác nhận đơn cũ đã kết thúc rồi tạo đơn mới; không sửa TTL/database để làm bài nhìn thành công |
+| Email chưa đến | Đối chiếu booking ID, Outbox → Kafka → Notification → SMTP; SENT của Notification mới là SMTP chấp nhận, kiểm tra thêm Spam |
+| Primary chuyển nhưng web chưa phục hồi | Kiểm tra SQL proxy, gateway, entry và request mới; vai trò DB đổi chưa chứng minh toàn luồng đã sẵn sàng |
+| A tắt, Portainer/Grafana không vào được | Quan sát từ B/C bằng URL chung và /cluster; hai công cụ quản trị trên A hiện không HA |
+| Sau khi bật lại chỉ thấy Up/starting | Chờ /ready, streaming, Redis link và ISR3 trước lượt kế tiếp |
+
+## 9. Ba câu trả lời để chốt phần phân tán
+
+- **Dữ liệu nào ở nhiều nơi?** Cả năm DB được sao chép bằng WAL trên ba PostgreSQL trong một cụm HA; Kafka sao chép sự kiện; Redis có replica. Mỗi service vẫn sở hữu database riêng.
+- **Có máy center bắt buộc không?** A đang đặt công cụ quản trị/giám sát, nhưng giao dịch có các instance và đường vào trên B/C. Việc Portainer/Grafana mất khi A tắt là giới hạn của tầng quản trị, cần trình bày riêng.
+- **Có phải tắt service nào Kafka cũng xử lý thay không?** Gateway chuyển sang instance còn sống cho lời gọi đồng bộ; Kafka lưu/vận chuyển sự kiện đã được ghi vào pipeline. Kafka không chạy thay Payment và không tự mở trang thanh toán trong trình duyệt.
+
+Kết thúc buổi demo: Start lại mọi thành phần đã dừng, kiểm tra đủ cụm và đối chiếu các đơn thử. Hủy/hoàn tiền qua luồng giao diện nếu cần; giữ audit, không xóa dữ liệu để che kết quả chưa đạt.
+
+Tài liệu đối chiếu: [MULTIHOST_PLAN](docs/MULTIHOST_PLAN.md), [đánh giá hoàn thiện](docs/COMPLETION_REVIEW.md), [hiệu năng](docs/PERFORMANCE.md), [URL chung](infra/multihost/ENTRY_URL.md), [bản lưu demo và nghiệm thu cũ](docs/DEMO_HISTORY_20261130.md).

@@ -1,0 +1,396 @@
+{
+  "postgresRunningMembers": 3,
+  "readyInstances": 15,
+  "expectedInstances": 15,
+  "checkedAt": "2026-11-30T10:24:21.550904+00:00",
+  "profile": "multihost",
+  "node": "a",
+  "ready": true,
+  "messaging": {
+    "kafkaReady": true,
+    "sentinelQuorum": true
+  },
+  "checks": {
+    "a/etcd": {
+      "http": 200,
+      "body": {
+        "health": "true",
+        "reason": ""
+      }
+    },
+    "a/patroni": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 07:39:27.119441+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 387842048,
+          "replayed_location": 390174648,
+          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
+          "paused": false
+        },
+        "timeline": 27,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1796034255,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-a"
+        }
+      }
+    },
+    "a/primary": {
+      "http": 503,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 07:39:27.119441+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 387842048,
+          "replayed_location": 390174648,
+          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
+          "paused": false
+        },
+        "timeline": 27,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1796034255,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-a"
+        }
+      }
+    },
+    "a/web": {
+      "http": 200,
+      "body": null
+    },
+    "b/etcd": {
+      "http": 200,
+      "body": {
+        "health": "true",
+        "reason": ""
+      }
+    },
+    "b/patroni": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 10:19:44.626723+00:00",
+        "role": "primary",
+        "server_version": 160016,
+        "xlog": {
+          "location": 390254752
+        },
+        "timeline": 29,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-c",
+            "client_addr": "172.20.0.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          },
+          {
+            "usename": "replicator",
+            "application_name": "pg-a",
+            "client_addr": "172.20.0.1",
+            "state": "streaming",
+            "sync_state": "async",
+            "sync_priority": 0
+          },
+          {
+            "usename": "replicator",
+            "application_name": "",
+            "client_addr": "172.20.0.1",
+            "state": "startup",
+            "sync_state": "async",
+            "sync_priority": 0
+          }
+        ],
+        "dcs_last_seen": 1796034258,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-b"
+        }
+      }
+    },
+    "b/primary": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 10:19:44.626723+00:00",
+        "role": "primary",
+        "server_version": 160016,
+        "xlog": {
+          "location": 390254752
+        },
+        "timeline": 29,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-c",
+            "client_addr": "172.20.0.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          },
+          {
+            "usename": "replicator",
+            "application_name": "pg-a",
+            "client_addr": "172.20.0.1",
+            "state": "streaming",
+            "sync_state": "async",
+            "sync_priority": 0
+          },
+          {
+            "usename": "replicator",
+            "application_name": "",
+            "client_addr": "172.20.0.1",
+            "state": "startup",
+            "sync_state": "async",
+            "sync_priority": 0
+          }
+        ],
+        "dcs_last_seen": 1796034258,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-b"
+        }
+      }
+    },
+    "b/web": {
+      "http": 200,
+      "body": null
+    },
+    "c/etcd": {
+      "http": 200,
+      "body": {
+        "health": "true",
+        "reason": ""
+      }
+    },
+    "c/patroni": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 09:44:26.972694+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 389808128,
+          "replayed_location": 390174648,
+          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
+          "paused": false
+        },
+        "timeline": 27,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1796034258,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-c"
+        }
+      }
+    },
+    "c/primary": {
+      "http": 503,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-30 09:44:26.972694+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 389808128,
+          "replayed_location": 390174648,
+          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
+          "paused": false
+        },
+        "timeline": 27,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1796034258,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-c"
+        }
+      }
+    },
+    "c/web": {
+      "http": 200,
+      "body": null
+    },
+    "a/catalog": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "catalog",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "a/seat": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "seat-management",
+        "dependencies": {
+          "postgres": "ready",
+          "redis": "ready"
+        }
+      }
+    },
+    "a/booking": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "booking-order",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    },
+    "a/payment": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "payment",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "a/notification": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "notification",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    },
+    "b/catalog": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "catalog",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "b/seat": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "seat-management",
+        "dependencies": {
+          "postgres": "ready",
+          "redis": "ready"
+        }
+      }
+    },
+    "b/booking": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "booking-order",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    },
+    "b/payment": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "payment",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "b/notification": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "notification",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    },
+    "c/catalog": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "catalog",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "c/seat": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "seat-management",
+        "dependencies": {
+          "postgres": "ready",
+          "redis": "ready"
+        }
+      }
+    },
+    "c/booking": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "booking-order",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    },
+    "c/payment": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "payment",
+        "dependencies": {
+          "postgres": "ready"
+        }
+      }
+    },
+    "c/notification": {
+      "http": 200,
+      "body": {
+        "status": "ready",
+        "service": "notification",
+        "dependencies": {
+          "postgres": "ready",
+          "kafka": "ready"
+        }
+      }
+    }
+  },
+  "forcedPromotionOrDataReset": false
+}

@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-11-29T17:27:05.240Z",
+  "origin": "https://cinemax.tail411db8.ts.net",
+  "certificateValidation": true,
+  "browserLogin": true,
+  "phases": [
+    {
+      "label": "initial",
+      "gateway": "81f8421dadeb",
+      "seconds": 0.696,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    },
+    {
+      "label": "only-a",
+      "gateway": "81f8421dadeb",
+      "seconds": 0.955,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "fixtureUserId": "ca031901-060f-4ab4-a8a7-f57da4aed750",
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T17:29:22.380Z"
+}

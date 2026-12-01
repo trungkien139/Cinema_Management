@@ -1,0 +1,11 @@
+flowchart TB
+ A["Trước lỗi<br/>3 host · 15 API · ghi mã đơn đã ACK"] --> F["Một host ngừng app / data / entry"]
+ F --> Q["Hai host còn sống<br/>etcd và KRaft còn quorum 2/3"]
+ Q --> P["Patroni chọn primary đủ điều kiện<br/>HAProxy cập nhật đường SQL"]
+ Q --> R["Sentinel quản lý Redis master<br/>Kafka phục vụ khi ISR còn đủ 2"]
+ Q --> E["Tailscale Services / gateway còn sống<br/>Client giữ URL chung"]
+ P --> B["Đọc lại đơn trước lỗi<br/>Tạo và thanh toán đơn mới khi host vẫn dừng"]
+ R --> B
+ E --> B
+ B --> J["Host trở lại<br/>WAL replay / rewind / clone<br/>Redis nối master · Kafka bắt kịp ISR3"]
+ J --> V["Nghiệm thu lại toàn cụm<br/>15 API · 1 primary · 2 standby streaming"]

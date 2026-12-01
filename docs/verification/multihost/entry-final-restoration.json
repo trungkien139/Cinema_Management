@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-11-29T17:35:50.507238+00:00",
+  "passed": true,
+  "hosts": [
+    {
+      "node": "a",
+      "mainRunning": 12,
+      "mainExpected": 12,
+      "entryState": "running",
+      "entryRestartPolicy": "unless-stopped",
+      "canonicalPaymentOrigin": "https://cinemax.tail411db8.ts.net"
+    },
+    {
+      "node": "b",
+      "mainRunning": 12,
+      "mainExpected": 12,
+      "entryState": "running",
+      "entryRestartPolicy": "unless-stopped",
+      "canonicalPaymentOrigin": "https://cinemax.tail411db8.ts.net"
+    },
+    {
+      "node": "c",
+      "mainRunning": 12,
+      "mainExpected": 12,
+      "entryState": "running",
+      "entryRestartPolicy": "unless-stopped",
+      "canonicalPaymentOrigin": "https://cinemax.tail411db8.ts.net"
+    }
+  ],
+  "totalMainAndEntryRunning": 39
+}

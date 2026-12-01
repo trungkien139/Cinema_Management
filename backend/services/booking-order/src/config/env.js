@@ -19,8 +19,6 @@ module.exports = {
   jwtRefreshExpiresDays: Number(process.env.JWT_REFRESH_EXPIRES_DAYS || 7),
   adminRegistrationSecret: process.env.ADMIN_REG_SECRET || "",
   kafkaBrokers: (process.env.KAFKA_BROKERS || "127.0.0.1:9092").split(",").map((b) => b.trim()).filter(Boolean),
-  smtpUser: process.env.SMTP_USER || "",
-  smtpPass: process.env.SMTP_PASS || "",
-  smtpFrom: process.env.SMTP_FROM || process.env.SMTP_USER || "",
+  ...require('../../../../shared/smtp').smtpEnvironment(),
   seatHoldMinutes: Number(process.env.SEAT_HOLD_MINUTES || 1),
 };

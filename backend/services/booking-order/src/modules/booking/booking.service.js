@@ -512,7 +512,7 @@ async function getAdminStats() {
   const { rows } = await pool.query(`SELECT COUNT(*)::int AS "totalBookings",
     COUNT(*) FILTER (WHERE booking_status = 'BOOKED' AND payment_status = 'PAID')::int AS "paidBookings",
     COALESCE(SUM(total_amount) FILTER (WHERE booking_status = 'BOOKED' AND payment_status = 'PAID'), 0)::float AS revenue
-    FROM bookings`);
+    FROM bookings WHERE COALESCE(request_key,'') NOT LIKE 'admin-sample-%'`);
   return rows[0];
 }
 
@@ -589,6 +589,7 @@ async function cancelBookingUnlocked({ env, bookingId, userId }) {
 }
 
 async function createBooking(args) {
+  if(typeof args.requestKey==='string'&&args.requestKey.startsWith('admin-sample-')&&!args.operationalSample)throw serviceError('RESERVED_IDEMPOTENCY_PREFIX',400);
   if (
     !Array.isArray(args.seatIds) ||
     !args.seatIds.length ||

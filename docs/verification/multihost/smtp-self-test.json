@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-29T23:31:17.104Z",
+  "sentFrom": "cinema-lan-a/notification",
+  "recipient": "SMTP_USER",
+  "authenticationVerified": true,
+  "serverAccepted": true,
+  "inboxDeliveryConfirmed": false,
+  "paymentProvider": "mock"
+}

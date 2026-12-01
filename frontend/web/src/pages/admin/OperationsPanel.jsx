@@ -1,3 +1,4 @@
+import {sampleTickets} from "./adminSamples";
 import { useEffect, useState } from "react";
 import { bookingApi, catalogApi } from "../../services/apiClientFixed";
 const emptyRoom = {
@@ -23,6 +24,9 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
     [editingRoom, setEditingRoom] = useState("");
   const [showForm, setShowForm] = useState(emptyShow),
     [editingShow, setEditingShow] = useState("");
+  const [tickets,setTickets]=useState([]),[preview,setPreview]=useState(false),[ticketError,setTicketError]=useState('');
+  async function loadTickets(){try{setTickets((await bookingApi.get('/admin/check-in/tickets')).data.items);setTicketError('');}catch{setTicketError('Chưa tải được danh sách vé. Kiểm tra kết nối hoặc xem dữ liệu mẫu.');}}
+  useEffect(()=>{if(activeSection==='checkin')loadTickets();},[activeSection]);
   const [ticket, setTicket] = useState(""),
     [scan, setScan] = useState(null),
     [report, setReport] = useState(null);
@@ -55,7 +59,8 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
       await load();
       await onChanged?.();
     } catch (e) {
-      setError(e.response?.data?.error || e.message || "Thao tác thất bại");
+      const code=e.response?.data?.error;
+      setError({SERVICE_NOT_READY:'Cụm dữ liệu chưa sẵn sàng. Bật Docker/Tailscale trên B/C trước khi tạo vé mẫu.',SAMPLES_REQUIRE_MOCK_PAYMENT:'Chỉ tạo vé mẫu khi thanh toán mock đang bật.',SAMPLE_REQUIRES_FUTURE_SHOW_AND_AVAILABLE_SEAT:'Cần có suất chiếu tương lai và ghế trống để tạo vé mẫu.',SAMPLES_REQUIRE_OWNED_GMAIL_SMTP:'Cần cấu hình Gmail SMTP của dự án để nhận thông báo mẫu.'}[code]||code||e.message||'Thao tác thất bại');
     } finally {
       setBusy(false);
     }
@@ -66,6 +71,7 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
         {label}
         <input
           aria-label={label}
+          placeholder={{name:'Ví dụ: Phòng 01',cinemaName:'Ví dụ: CineMax Hà Đông',seats:'Ví dụ: A1,A2,A3,B1,B2,B3',label:'Ví dụ: 19:30 · Phụ đề',seatPrice:'Ví dụ: 120000'}[name]||'Chọn '+label.toLowerCase()}
           type={type}
           required
           value={form[name]}
@@ -262,7 +268,12 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
       {!shows.length ? <p className="admin-empty">Chưa có suất chiếu.</p> : null}
       </div>
       <div hidden={activeSection !== "checkin"}>
-      <h2>Kiểm vé</h2>
+      <div className="admin-section-heading"><div><h2>Kiểm vé</h2><p>Tra cứu vé đã thanh toán và xác nhận khách vào rạp.</p></div><div className="admin-row-actions"><button type="button" onClick={()=>{setPreview(false);loadTickets();}}>Tải vé thực tế</button><button type="button" onClick={()=>setPreview(v=>!v)}>{preview?'Đóng mẫu':'Xem 3 vé mẫu'}</button><button type="button" disabled={busy} onClick={()=>perform(async()=>{await bookingApi.post('/admin/samples');setPreview(false);await loadTickets();})}>Tạo 3 vé mẫu trong hệ thống</button></div></div>
+      <p className="admin-field-hint">Vé mẫu tạo bằng luồng giữ ghế/thanh toán mock, không tính vào doanh thu; cần database và các service sẵn sàng.</p>
+      {ticketError&&!preview?<p className="admin-notice" role="status">{ticketError}</p>:null}
+      {preview?<p className="admin-sample-banner" role="status">Đang xem dữ liệu minh họa giao diện. Ba vé này chưa được ghi vào database và không thể dùng để kiểm vé.</p>:null}
+      <div className="admin-table-wrap"><table><thead><tr><th>Mã đặt vé</th><th>Khách hàng</th><th>Phim / ghế</th><th>Giờ chiếu</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{(preview?sampleTickets():tickets).map(t=><tr key={t.bookingId}><td>{t.bookingId}{t.isSample?<small className="admin-sample-tag">Dữ liệu mẫu</small>:null}</td><td>{t.customerName||'Chưa cập nhật'}</td><td><strong>{t.movieTitle}</strong><br/>{t.seatIds.join(', ')}</td><td>{t.startsAt?new Date(t.startsAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'Chưa cập nhật'}</td><td><span className="admin-status">{t.checkedInAt?'Đã kiểm vé':'Đã thanh toán · Chưa kiểm vé'}</span></td><td><button type="button" disabled={t.isPreview||Boolean(t.checkedInAt)} onClick={()=>setTicket(t.bookingId)}>Chọn vé</button></td></tr>)}</tbody></table></div>
+      {!preview&&!ticketError&&!tickets.length?<p className="admin-empty">Chưa có vé đã thanh toán. Có thể tạo 3 vé mẫu khi cụm hoạt động.</p>:null}
       <p>
         Dán nội dung QR hoặc mã đặt vé. Mở kiểm vé từ 60 phút trước giờ chiếu
         tới khi suất kết thúc.
@@ -279,11 +290,13 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
             setScan(
               (await bookingApi.post("/admin/check-in", { bookingId })).data,
             );
+            await loadTickets();
           });
         }}
       >
         <input
           aria-label="Mã vé hoặc QR"
+          placeholder='Dán mã đặt vé hoặc QR, ví dụ: {"bookingId":"..."}'
           required
           value={ticket}
           onChange={(e) => setTicket(e.target.value)}

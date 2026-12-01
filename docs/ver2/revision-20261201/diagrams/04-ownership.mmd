@@ -1,0 +1,23 @@
+flowchart TB
+ subgraph API["QUYỀN SỞ HỮU NGHIỆP VỤ · MỖI SERVICE CÓ 3 INSTANCE A/B/C"]
+ direction LR
+ C["Catalog"] 
+ S["Seat"]
+ B["Booking / Auth"]
+ P["Payment"]
+ N["Notification"]
+ end
+ C -->|"role cinema_catalog"| CD[("cinema_catalog<br/>Phim · phòng · suất<br/>quote/feed · sales_operations")]
+ S -->|"role cinema_seat"| SD[("cinema_seat<br/>Ghế · hold<br/>sales_barrier")]
+ B -->|"role cinema_booking"| BD[("cinema_booking<br/>Tài khoản · booking<br/>outbox · recovery · projection")]
+ P -->|"role cinema_payment"| PD[("cinema_payment<br/>Payment · refund<br/>payment_attempts")]
+ N -->|"role cinema_notification"| ND[("cinema_notification<br/>Inbox · delivery<br/>aggregate version · lỗi")]
+ C <-.->|"Owner API · HTTP JSON"| B
+ B <-.->|"Hold / confirm / release"| S
+ B <-.->|"Payment / callback"| P
+ B -.->|"Outbox → Kafka → inbox"| N
+ CD --- G["Cả năm DB nằm trong một cụm PostgreSQL HA ba node<br/>WAL sao chép toàn cụm; ranh giới quyền vẫn tách theo DB"]
+ SD --- G
+ BD --- G
+ PD --- G
+ ND --- G

@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-11-30T08:26:21.177774+00:00",
+  "node": "a",
+  "image": "cinema-backend:performance-20261130-a-arm64",
+  "services": [
+    {
+      "service": "catalog",
+      "readyHTTP": 200,
+      "imageId": "sha256:46561d8df62041ce30964da212724772ce82bf5155a03ba94da4182cffbb5aca",
+      "nonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "seat",
+      "readyHTTP": 200,
+      "imageId": "sha256:46561d8df62041ce30964da212724772ce82bf5155a03ba94da4182cffbb5aca",
+      "nonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "booking",
+      "readyHTTP": 200,
+      "imageId": "sha256:46561d8df62041ce30964da212724772ce82bf5155a03ba94da4182cffbb5aca",
+      "nonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "payment",
+      "readyHTTP": 200,
+      "imageId": "sha256:46561d8df62041ce30964da212724772ce82bf5155a03ba94da4182cffbb5aca",
+      "nonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "notification",
+      "readyHTTP": 200,
+      "imageId": "sha256:46561d8df62041ce30964da212724772ce82bf5155a03ba94da4182cffbb5aca",
+      "nonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    }
+  ],
+  "externalNodes": "not_modified_in_this_run",
+  "bankProductionActivated": false,
+  "persistedImage": true,
+  "previousContainersRemoved": true,
+  "completedAt": "2026-11-30T08:26:48.968438+00:00"
+}

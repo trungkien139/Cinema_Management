@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-11-30T07:23:00.487Z",
+  "mockPayment": true,
+  "samplesRetained": true,
+  "passed": false,
+  "analyticsBefore": {
+    "bookings": 29,
+    "paidBookings": 4,
+    "customers": 4,
+    "soldSeats": 4,
+    "revenue": 510000,
+    "refunded": 2610000,
+    "cancelled": 24
+  },
+  "temporaryAdminDisabled": true,
+  "completedAt": "2026-11-30T07:24:32.967Z"
+}

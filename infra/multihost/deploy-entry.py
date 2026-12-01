@@ -12,9 +12,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import time
 import urllib.parse
-from portainer_control import Portainer
+import urllib.request
+from portainer_control import Portainer, PortainerAuthenticationError
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -62,8 +64,12 @@ def definition(node, network):
 
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['prepare','activate','status'])
+    parser.add_argument('action',choices=['prepare','activate','status','login'])
     parser.add_argument('--auth-key-file',type=Path)
+    parser.add_argument('--portainer-user',help='Override PORTAINER_USER (default: admin)')
+    parser.add_argument('--portainer-url',help='Portainer API URL, e.g. https://localhost:9443/api')
+    parser.add_argument('--prompt-password',action='store_true',
+                        help='Prompt again, ignoring an existing PORTAINER_PASSWORD')
     args = parser.parse_args()
     auth = None
     if args.action=='activate':
@@ -73,9 +79,18 @@ def run():
         auth = args.auth_key_file.read_text().strip()
         if not auth.startswith('tskey-auth-') or any(c.isspace() for c in auth):
             parser.error('Expected an AUTH key; not an API/OAuth key')
-    if not os.environ.get('PORTAINER_PASSWORD'):
+    if args.portainer_user is not None: os.environ['PORTAINER_USER']=args.portainer_user
+    if args.portainer_url is not None: os.environ['PORTAINER_URL']=args.portainer_url
+    source='interactive prompt' if args.prompt_password or not os.environ.get('PORTAINER_PASSWORD') else 'PORTAINER_PASSWORD environment variable'
+    print('Portainer: '+os.environ.get('PORTAINER_URL','https://localhost:9443/api')+
+          '; user='+os.environ.get('PORTAINER_USER','admin')+'; password source='+source,flush=True)
+    if args.prompt_password or not os.environ.get('PORTAINER_PASSWORD'):
         os.environ['PORTAINER_PASSWORD']=getpass.getpass('Portainer password: ')
-    client = Portainer(); endpoints=client.request('GET','/endpoints')
+    client = Portainer()
+    if args.action=='login':
+        print('Portainer authentication succeeded. No Docker/Agent operations performed.')
+        return 0
+    endpoints=client.request('GET','/endpoints')
     report={'startedAt':datetime.now(timezone.utc).isoformat(),'action':args.action,
             'intendedUrl':URL,'activated':False,'urlVerified':False,'nodes':[]}
     output=ROOT/'docs/verification/multihost'/('entry-'+args.action+'.json')
@@ -156,7 +171,7 @@ def run():
                         client.docker(endpoint,'POST','/containers/'+cid+'/stop?t=10')
                         raise RuntimeError('Required service-host identity tag missing on '+node)
                     row['serviceHostStatus']=ts.get('Self',{}).get('CapMap',{}).get('service-host')
-                row['requiresOwnerApproval']=True
+                row['serviceAdvertisementPresent']=bool(row.get('serviceHostStatus'))
             row['passed']=True
         except Exception as error:
             # Never print container env, authentication output or submitted key.
@@ -168,10 +183,24 @@ def run():
         print(node.upper()+': '+row['state']+'; '+('backend checked' if args.action=='prepare' else 'status recorded'),flush=True)
     report['completedAt']=datetime.now(timezone.utc).isoformat()
     report['passed']=all(r['passed'] for r in report['nodes'])
-    report['activated']=args.action=='activate' and all(r.get('tailscaleState')=='Running' for r in report['nodes'])
-    report['pending']='Owner must define svc:cinemax, enable HTTPS, grant access and approve the three tagged hosts; then verify URL/failover.'
+    report['activated']=all(r.get('tailscaleState')=='Running' for r in report['nodes'])
+    if report['activated']:
+        try:
+            with urllib.request.urlopen(URL+'/health',timeout=15) as response:
+                report['urlVerified']=response.status==200
+                report['gateway']=response.headers.get('X-Gateway')
+        except Exception as error:report['urlErrorType']=type(error).__name__
+    report['pending']=('HTTPS reachable; see entry-flow/entry-browser/entry-failover evidence for acceptance scope.'
+        if report['urlVerified'] else 'Check owner service definition, HTTPS/access policy and host approval, then verify URL/failover.')
     output.write_text(json.dumps(report,indent=2)+'\n')
     return 0 if report['passed'] else 1
 
 
-if __name__=='__main__':raise SystemExit(run())
+if __name__=='__main__':
+    try: raise SystemExit(run())
+    except PortainerAuthenticationError as error:
+        print(str(error),file=sys.stderr)
+        raise SystemExit(2) from None
+    except RuntimeError as error:
+        print(str(error),file=sys.stderr)
+        raise SystemExit(1) from None

@@ -1,0 +1,399 @@
+{
+  "checkedAt": "2026-11-30T08:05:30.936557+00:00",
+  "applicationsAccepted": true,
+  "readyApps": 15,
+  "smtpAuthenticated": 6,
+  "emailSentByThisCheck": false,
+  "postgresAllReplicasRunningAndSamplesMatch": true,
+  "nodes": [
+    {
+      "node": "a",
+      "apps": [
+        {
+          "service": "catalog",
+          "readyHTTP": 200,
+          "nativeArchitecture": "arm64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_catalog",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "seat",
+          "readyHTTP": 200,
+          "nativeArchitecture": "arm64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_seat",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "booking",
+          "readyHTTP": 200,
+          "nativeArchitecture": "arm64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_booking",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        },
+        {
+          "service": "payment",
+          "readyHTTP": 200,
+          "nativeArchitecture": "arm64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_payment",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "notification",
+          "readyHTTP": 200,
+          "nativeArchitecture": "arm64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_notification",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        }
+      ],
+      "frontendMatches": true,
+      "postgres": {
+        "role": "replica",
+        "state": "running",
+        "timeline": 25,
+        "xlog": {
+          "received_location": 387867800,
+          "replayed_location": 387867800,
+          "replayed_timestamp": "2026-11-30 08:05:15.382515+00:00",
+          "paused": false
+        }
+      },
+      "replicatedSamples": [
+        [
+          "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+          "BOOKED",
+          "PAID"
+        ]
+      ],
+      "domainData": {
+        "catalog": [
+          [
+            21
+          ]
+        ],
+        "seat": [
+          [
+            "CONFIRMED",
+            3
+          ]
+        ],
+        "payment": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "PAID"
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "PAID"
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "PAID"
+          ]
+        ],
+        "notification": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "SENT",
+            1
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "SENT",
+            1
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "SENT",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "node": "b",
+      "apps": [
+        {
+          "service": "catalog",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_catalog",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "seat",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_seat",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "booking",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_booking",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        },
+        {
+          "service": "payment",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_payment",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "notification",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_notification",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        }
+      ],
+      "frontendMatches": true,
+      "postgres": {
+        "role": "replica",
+        "state": "running",
+        "timeline": 25,
+        "xlog": {
+          "received_location": 387869208,
+          "replayed_location": 387869208,
+          "replayed_timestamp": "2026-11-30 08:05:28.639919+00:00",
+          "paused": false
+        }
+      },
+      "replicatedSamples": [
+        [
+          "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+          "BOOKED",
+          "PAID"
+        ]
+      ],
+      "domainData": {
+        "catalog": [
+          [
+            21
+          ]
+        ],
+        "seat": [
+          [
+            "CONFIRMED",
+            3
+          ]
+        ],
+        "payment": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "PAID"
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "PAID"
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "PAID"
+          ]
+        ],
+        "notification": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "SENT",
+            1
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "SENT",
+            1
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "SENT",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "node": "c",
+      "apps": [
+        {
+          "service": "catalog",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_catalog",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "seat",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_seat",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "booking",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_booking",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        },
+        {
+          "service": "payment",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_payment",
+          "paymentProvider": "mock"
+        },
+        {
+          "service": "notification",
+          "readyHTTP": 200,
+          "nativeArchitecture": "amd64",
+          "sourceHashesMatched": 83,
+          "database": "cinema_notification",
+          "paymentProvider": "mock",
+          "smtp": {
+            "authenticated": true,
+            "displayNameCineMax": true
+          }
+        }
+      ],
+      "frontendMatches": true,
+      "postgres": {
+        "role": "primary",
+        "state": "running",
+        "timeline": 25,
+        "xlog": {
+          "location": 387868856
+        }
+      },
+      "replicatedSamples": [
+        [
+          "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+          "BOOKED",
+          "PAID"
+        ],
+        [
+          "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+          "BOOKED",
+          "PAID"
+        ]
+      ],
+      "domainData": {
+        "catalog": [
+          [
+            21
+          ]
+        ],
+        "seat": [
+          [
+            "CONFIRMED",
+            3
+          ]
+        ],
+        "payment": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "PAID"
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "PAID"
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "PAID"
+          ]
+        ],
+        "notification": [
+          [
+            "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+            "SENT",
+            1
+          ],
+          [
+            "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+            "SENT",
+            1
+          ],
+          [
+            "e92435d3-27ce-a9e4-c0d9-19a80ec11a58",
+            "SENT",
+            1
+          ]
+        ]
+      },
+      "replication": [
+        [
+          "pg-a",
+          "streaming",
+          "async",
+          "0"
+        ],
+        [
+          "pg-b",
+          "streaming",
+          "sync",
+          "0"
+        ]
+      ]
+    }
+  ]
+}

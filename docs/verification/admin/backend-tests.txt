@@ -1,0 +1,72 @@
+
+> cinema-backend@1.0.0 test
+> node --test test/*.test.js services/payment/test/*.test.js
+
+VNPay IPN processing failed: VNPAY_SIGNATURE_INVALID
+✔ browser return cannot commit payment, invalid IPN cannot query DB, and retry preserves pay creation date (98.733084ms)
+✔ production settings reject the private shared URL, unverified callbacks and mock payments (8.985625ms)
+✔ VNPay signatures verify the complete sorted request and reject tampering (2.048375ms)
+✔ refund request signs the VNPay pipe-delimited API fields, including optional empty values (0.178875ms)
+✔ refund response verifies its own signed field order and rejects changed amount or malformed hashes (0.1615ms)
+✔ canonical signature data excludes the provider signature fields (0.068916ms)
+✔ VNPay URL uses its signed, sorted parameters and Ho Chi Minh time (37.141375ms)
+✔ analytics rejects invalid, reversed, and unbounded date ranges (46.467084ms)
+✔ public booking requests cannot hide revenue with reserved sample request keys (186.189125ms)
+﹣ analytics uses Vietnam booking dates, distinct customers, valid paid tickets, sample exclusion and zero days (0.05625ms) # SKIP
+✔ booking email includes customer, dated showtime, seats, total, ID, poster and explicit payment state (67.351333ms)
+✔ email escapes untrusted fields, rejects unsafe/private image URLs and preserves legacy notification text (3.748958ms)
+﹣ outbox snapshot survives inbox dedup, renders HTML outside DB locks, and keeps plain legacy delivery (0.063208ms) # SKIP
+﹣ merged account, booking, payment and seat flows (0.881125ms) # SKIP
+﹣ original web catalog recovery preserves existing data, metadata and history and is idempotent (0.879625ms) # SKIP
+✔ connection acquisition moves to the surviving proxy (1.121417ms)
+✔ an ambiguous SQL outcome is never replayed on the other proxy (0.3985ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79292","time":"2026-11-30T00:27:14.135Z","event":"internal.http","durationMs":185,"outcome":200}
+✔ multihost deadline permits a slower response without replaying the request (213.871166ms)
+✔ internal request has a total deadline and returns a controlled transport error (111.812958ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79292","time":"2026-11-30T00:27:14.278Z","event":"internal.http","durationMs":3,"outcome":200}
+✔ an explicitly idempotent request retries a lost response with the same key (31.059458ms)
+✔ a non-idempotent request never retries an ambiguous transport result (2.92575ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79292","time":"2026-11-30T00:27:14.289Z","event":"internal.http","durationMs":3,"outcome":200}
+✔ a refused listed gateway fails over to the next listed gateway (7.533042ms)
+✔ an unlisted endpoint is never failed over (1.880583ms)
+✔ a listed gateway that drops the request after delivery is not replayed elsewhere (3.460792ms)
+✔ business conflicts are preserved and are not retried (2.531083ms)
+﹣ Kafka delivers an acknowledged notification to the consumer group (0.438459ms) # SKIP
+✔ SIGTERM drains active HTTP and worker work before closing resources (588.651542ms)
+✔ a failed stop hook still closes remaining resources and exits with an error (232.460709ms)
+﹣ many independent operations cannot exhaust the business-query pool while holding locks (7.222541ms) # SKIP
+﹣ migration serializes concurrent jobs and rolls back the entire SQL file on failure (1.031333ms) # SKIP
+✔ metrics remains bounded with a hung database and does not queue probes or invent zero backlog (422.5815ms)
+✔ structured fields redact secrets and nested personal data (0.372375ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79298","time":"2026-11-30T00:27:14.536Z","event":"internal.http","correlationId":"trace-fixture-1","durationMs":13,"outcome":200}
+✔ correlation propagates through the internal HTTP client (16.364959ms)
+﹣ versioned inbox ignores duplicates/old events and workers do not hold DB row locks across network calls (0.087709ms) # SKIP
+✔ readiness keeps Booking available when Kafka degrades but rejects a missing Seat dependency (30.914375ms)
+﹣ ownership migrates one domain at a time, denies foreign tables and rolls back without losing rows (0.387333ms) # SKIP
+✔ SMTP preflight allows configured SMTP with mock payments and still blocks missing merchant when VNPay is selected (249.19425ms)
+﹣ schema links enforce new writes, preserve legacy orphans and rerun without duplicating foreign keys (0.361083ms) # SKIP
+﹣ two Payment processes start concurrently with DML-only credentials and shut down cleanly (0.436917ms) # SKIP
+✔ SMTP supports provider-independent STARTTLS and implicit TLS without disabling certificate verification (0.4785ms)
+✔ SMTP validates credentials/ports and preserves old Gmail-only settings (0.242917ms)
+✔ email adapter sends through SMTP and requires an accepted recipient (105.352625ms)
+﹣ all five real services survive DB outage at boot and after readiness, then recover without process restart (0.41875ms) # SKIP
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.240Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.261Z","event":"startup.waiting","attempt":2,"outcome":"ECONNREFUSED","retryAfterMs":20}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.289Z","event":"startup.ready","attempts":3}
+{"service":"waiting","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.290Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10000}
+{"service":"bad-config","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.297Z","event":"startup.failed","attempt":1,"outcome":"28P01"}
+✔ database startup retries serially, starts workers once and aborts backoff on shutdown (61.191542ms)
+✔ invalid credentials remain visible as a startup failure without a retry or worker loop (21.639459ms)
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.516Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10}
+✔ concurrent readiness timeouts cannot enqueue more DB probes; recovery permits a fresh probe (46.587375ms)
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.527Z","event":"startup.waiting","attempt":2,"outcome":"ECONNREFUSED","retryAfterMs":20}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-79336","time":"2026-11-30T00:27:14.554Z","event":"startup.ready","attempts":3}
+✔ HTTP stays live but rejects business traffic during startup and automatically recovers (305.774959ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 12
+ℹ todo 0
+ℹ duration_ms 1114.385625

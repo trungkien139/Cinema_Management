@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-11-29T17:27:04.931361+00:00",
+  "scope": "Hard loss of entry containers only; app/data hosts remain online",
+  "url": "https://cinemax.tail411db8.ts.net",
+  "phases": [
+    {
+      "ok": true,
+      "label": "initial",
+      "gateway": "81f8421dadeb",
+      "seconds": 0.696,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    },
+    {
+      "ok": true,
+      "label": "only-a",
+      "gateway": "81f8421dadeb",
+      "seconds": 0.955,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "restored": true,
+  "restoreErrors": [],
+  "browserFinalizationErrorType": "RuntimeError",
+  "completedAt": "2026-11-29T17:30:24.778587+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "fixtureData": true,
+  "liveDatabaseSeeded": false,
+  "checks": [
+    "analytics revenue/charts/movie table rendered",
+    "CSV export downloaded",
+    "3 preview tickets explicitly labelled and scan actions disabled",
+    "3 preview transactions explicitly labelled",
+    "390px mobile layout fits viewport"
+  ],
+  "passed": true
+}

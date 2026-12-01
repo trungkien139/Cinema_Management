@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-11-30T07:33:18.576975+00:00",
+  "node": "a",
+  "sourcePrimary": "c",
+  "reason": "rewind copying large WAL set over relayed network; B already synchronous",
+  "archiveName": "replica-a-before-reinit-ad12e1d5f0.tgz",
+  "backupVerified": true,
+  "archiveBytes": 50286279,
+  "reinitializeHTTP": 200,
+  "completedAt": "2026-11-30T07:33:47.309403+00:00"
+}

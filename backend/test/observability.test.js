@@ -1,6 +1,17 @@
 const test=require('node:test');const assert=require('node:assert/strict');const crypto=require('node:crypto');
 const {sanitize,runContext}=require('../shared/observability');
 const {postInternal,closeHttpClients}=require('../shared/http-client');
+test('metrics remains bounded with a hung database and does not queue probes or invent zero backlog',async t=>{
+ const express=require('express');const {mount}=require('../shared/observability');let queries=0;
+ const app=express();mount(app,'booking-order',{db:{query:()=>{queries++;return new Promise(()=>{});}}});
+ const server=app.listen(0,'127.0.0.1');await require('node:events').once(server,'listening');
+ t.after(()=>new Promise(r=>{server.closeAllConnections();server.close(r);}));
+ const url=`http://127.0.0.1:${server.address().port}/metrics`;
+ const responses=await Promise.all(Array.from({length:8},()=>fetch(url,{signal:AbortSignal.timeout(2000)}).then(r=>r.text())));
+ assert.equal(queries,1);
+ for(const body of responses){assert.match(body,/cinema_async_stats_available\{service="booking-order"\} 0/);assert.doesNotMatch(body,/cinema_async_pending|cinema_recovery_pending/);}
+ await fetch(url,{signal:AbortSignal.timeout(1000)});assert.equal(queries,1);
+});
 test('structured fields redact secrets and nested personal data',()=>{
  const text=JSON.stringify(sanitize({password:'sensitive-pw',token:'sensitive-jwt',user:{email:'private@example.test'},bookingId:'booking-1'}));
  assert.ok(!text.includes('sensitive-'));assert.ok(!text.includes('private@'));assert.ok(text.includes('booking-1'));
