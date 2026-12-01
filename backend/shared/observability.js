@@ -43,15 +43,16 @@ function mount(app,service,{db,redis,env={},kafkaStatus,startup}={}){
  const timeoutMs=Number(process.env.READINESS_TIMEOUT_MS)||1000;
  const postgres=createProbe(()=>require('./database').checkDatabase(db),{timeoutMs});
  const redisProbe=redis?createProbe(()=>redis.ping(),{timeoutMs}):null;
+ let lastDependencies={};
  async function check(){
   const dependencies={};let ready=true;
-  if(startup&&!startup.ready)return{ready:false,dependencies:{postgres:'waiting_for_initialization'},startup:{status:startup.status,attempts:startup.attempts,errorCode:startup.errorCode}};
+  if(startup&&!startup.ready){lastDependencies={postgres:'waiting_for_initialization'};return{ready:false,dependencies:lastDependencies,startup:{status:startup.status,attempts:startup.attempts,errorCode:startup.errorCode}};}
   const [result,redisResult]=await Promise.all([postgres(),redisProbe?redisProbe():null]);
   dependencies.postgres=result.ok?'ready':'unavailable';if(!result.ok)ready=false;
   if(redisResult){dependencies.redis=redisResult.ok?'ready':'unavailable';if(!redisResult.ok&&service==='seat-management')ready=false;}
   if(kafkaStatus)dependencies.kafka=kafkaStatus()?'ready':'degraded_async_delivery';
-  if(service==='payment'&&env.paymentProvider==='vnpay'&&(!env.vnPayTmnCode||!env.vnPayHashSecret)){dependencies.provider='not_configured';ready=false;}
-  return{ready,dependencies};
+  if(service==='payment'&&env.paymentProvider==='vnpay'&&require('./payment-provider-config').vnpayConfigurationIssues(env).length){dependencies.provider='not_configured';ready=false;}
+  lastDependencies=dependencies;return{ready,dependencies};
  }
  app.get('/live',(_req,res)=>res.json({status:'alive',service}));
  app.get('/ready',async(_req,res)=>{const result=await check();res.status(result.ready?200:503).json({status:result.ready?'ready':'not_ready',service,dependencies:result.dependencies,...(result.startup?{startup:result.startup}:{})});});
@@ -59,11 +60,21 @@ function mount(app,service,{db,redis,env={},kafkaStatus,startup}={}){
   const result=await check();if(result.ready)return next();
   res.setHeader('Retry-After','5');res.status(503).json({error:'SERVICE_NOT_READY',service,dependencies:result.dependencies,...(result.startup?{startup:result.startup}:{})});
  });
+ const table=service==='booking-order'?'outbox':service==='notification'?'notifications':null;
+ let stats=null;
+ const statsProbe=table?createProbe(async()=>{
+  const value=(await db.query(`SELECT COUNT(*)::int AS pending,COALESCE(MAX(EXTRACT(EPOCH FROM(NOW()-created_at))),0)::float AS age FROM ${table} WHERE status='PENDING'`)).rows[0];
+  if(service==='booking-order')value.recovery=(await db.query("SELECT COUNT(*)::int AS count FROM recovery_jobs WHERE status<>'DONE'")).rows[0].count;
+  stats=value;
+ },{timeoutMs:250,cacheMs:15000}):null;
  app.get('/metrics',async(_req,res)=>{
   let text=exposition();
-  const table=service==='booking-order'?'outbox':service==='notification'?'notifications':null;
-  if(table){try{const r=(await db.query(`SELECT COUNT(*)::int AS pending,COALESCE(MAX(EXTRACT(EPOCH FROM(NOW()-created_at))),0)::float AS age FROM ${table} WHERE status='PENDING'`)).rows[0];text+=`cinema_async_pending{service="${service}"} ${r.pending}\ncinema_async_oldest_seconds{service="${service}"} ${r.age}\n`;}catch{}}
-  if(service==='booking-order'){try{const r=(await db.query("SELECT COUNT(*)::int AS count FROM recovery_jobs WHERE status<>'DONE'")).rows[0];text+=`cinema_recovery_pending ${r.count}\n`;}catch{}}
+  for(const [dependency,status] of Object.entries(lastDependencies))text+=`cinema_dependency_ready${labelString({service,dependency})} ${Number(status==='ready')}\n`;
+  if(statsProbe){const result=await statsProbe();text+=`cinema_async_stats_available${labelString({service})} ${Number(result.ok)}\n`;
+   if(result.ok&&stats){text+=`cinema_async_pending{service="${service}"} ${stats.pending}\ncinema_async_oldest_seconds{service="${service}"} ${stats.age}\n`;
+    if(service==='booking-order')text+=`cinema_recovery_pending ${stats.recovery}\n`;
+   }
+  }
   res.type('text/plain; version=0.0.4').send(text);
  });
 }

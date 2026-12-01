@@ -1,3 +1,7 @@
+> Sơ đồ hạ tầng cập nhật theo ảnh tham khảo: [infrastructure-20261201/README.md](infrastructure-20261201/README.md). Bản Word hiện hành đã được chỉnh tiếp từ báo cáo người dùng, cần giữ những thay đổi này khi tái tạo.
+
+> Bản cập nhật hiện hành ngày 01/12/2026: xem [revision-20261201/README.md](revision-20261201/README.md). Nội dung bên dưới mô tả lần xây dựng Ver2 trước; không chạy builder cũ để ghi đè báo cáo hiện tại.
+
 # Hồ sơ tài liệu Ver2
 
 Hai tài liệu đầu ra ở thư mục gốc dự án:

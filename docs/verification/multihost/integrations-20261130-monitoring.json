@@ -1,0 +1,764 @@
+{
+  "checkedAt": "2026-11-30T07:38:07.477434+00:00",
+  "monitorNode": "a",
+  "grafanaRuntime": "macos-launchagent",
+  "monitoringHA": false,
+  "externalAlertDeliveryConfigured": false,
+  "checks": {
+    "grafanaHealth": {
+      "ok": true,
+      "data": {
+        "database": "ok",
+        "version": "13.3.2",
+        "commit": "bd754986872f554d30a147ebd605a7fe15881a28"
+      }
+    },
+    "dashboard": {
+      "ok": true,
+      "data": {
+        "uid": "cinemax-multihost",
+        "title": "CineMax \u00b7 Multi-host health",
+        "panels": 12
+      }
+    },
+    "datasource": {
+      "ok": true,
+      "data": {
+        "details": {
+          "application": "Prometheus",
+          "features": {
+            "rulerApiEnabled": false
+          }
+        },
+        "message": "Successfully queried the Prometheus API.",
+        "status": "OK"
+      }
+    },
+    "targets": {
+      "ok": true,
+      "data": [
+        {
+          "labels": {
+            "instance": "alertmanager:9093",
+            "job": "alertmanager"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:46.849264595Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:14004",
+            "job": "cinema-app",
+            "node": "a",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.528419547Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:14003",
+            "job": "cinema-app",
+            "node": "c",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:37.335459507Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:14003",
+            "job": "cinema-app",
+            "node": "a",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.767126211Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:14003",
+            "job": "cinema-app",
+            "node": "b",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.862037211Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:14005",
+            "job": "cinema-app",
+            "node": "b",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:46.850383762Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:14005",
+            "job": "cinema-app",
+            "node": "a",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.126893547Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:14006",
+            "job": "cinema-app",
+            "node": "a",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:50.921769833Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:14006",
+            "job": "cinema-app",
+            "node": "c",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.856610711Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:14005",
+            "job": "cinema-app",
+            "node": "c",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.767209336Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:14006",
+            "job": "cinema-app",
+            "node": "b",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:05.886562132Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:14001",
+            "job": "cinema-app",
+            "node": "b",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:06.731626424Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:14004",
+            "job": "cinema-app",
+            "node": "c",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.276571422Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:14001",
+            "job": "cinema-app",
+            "node": "c",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.86225142Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:14004",
+            "job": "cinema-app",
+            "node": "b",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.26157288Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:14001",
+            "job": "cinema-app",
+            "node": "a",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:01.634716421Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:2379/health",
+            "job": "cinema-etcd",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.153385589Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:2379/health",
+            "job": "cinema-etcd",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:42.944411552Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:2379/health",
+            "job": "cinema-etcd",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:45.582810261Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:5174/health",
+            "job": "cinema-host",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.245175298Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:5174/health",
+            "job": "cinema-host",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.861995545Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:5174/health",
+            "job": "cinema-host",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:39.296073508Z"
+        },
+        {
+          "labels": {
+            "instance": "infrastructure:9818",
+            "job": "cinema-infrastructure"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:37.436506341Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14001/live",
+            "job": "cinema-live",
+            "node": "a",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:05.068604298Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14005/live",
+            "job": "cinema-live",
+            "node": "b",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.85916367Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14004/live",
+            "job": "cinema-live",
+            "node": "c",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.189960089Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14005/live",
+            "job": "cinema-live",
+            "node": "c",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:48.173813804Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14006/live",
+            "job": "cinema-live",
+            "node": "a",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.569770255Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14003/live",
+            "job": "cinema-live",
+            "node": "b",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.689322089Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14004/live",
+            "job": "cinema-live",
+            "node": "a",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:42.044116843Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14003/live",
+            "job": "cinema-live",
+            "node": "c",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.627076547Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14005/live",
+            "job": "cinema-live",
+            "node": "a",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:05.389589756Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14003/live",
+            "job": "cinema-live",
+            "node": "a",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.327022131Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14004/live",
+            "job": "cinema-live",
+            "node": "b",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.276672547Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14006/live",
+            "job": "cinema-live",
+            "node": "b",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:41.079266134Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14001/live",
+            "job": "cinema-live",
+            "node": "c",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.254606256Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14001/live",
+            "job": "cinema-live",
+            "node": "b",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.085443505Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14006/live",
+            "job": "cinema-live",
+            "node": "c",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.085323005Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:18080/primary",
+            "job": "cinema-pg-primary",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:48.173264638Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:18080/primary",
+            "job": "cinema-pg-primary",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:01.89590188Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:18080/primary",
+            "job": "cinema-pg-primary",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:46.843619179Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14006/ready",
+            "job": "cinema-ready",
+            "node": "c",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.013004047Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14004/ready",
+            "job": "cinema-ready",
+            "node": "a",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:41.173681093Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14006/ready",
+            "job": "cinema-ready",
+            "node": "b",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.864794795Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14005/ready",
+            "job": "cinema-ready",
+            "node": "b",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:34.049216131Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14001/ready",
+            "job": "cinema-ready",
+            "node": "c",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:03.062679005Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14005/ready",
+            "job": "cinema-ready",
+            "node": "c",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.861607253Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14006/ready",
+            "job": "cinema-ready",
+            "node": "a",
+            "service": "catalog"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:50.075140222Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14001/ready",
+            "job": "cinema-ready",
+            "node": "b",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.780051128Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14003/ready",
+            "job": "cinema-ready",
+            "node": "c",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.783863253Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14005/ready",
+            "job": "cinema-ready",
+            "node": "a",
+            "service": "notification"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:36.553457049Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.93.150.22:14004/ready",
+            "job": "cinema-ready",
+            "node": "c",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.052680797Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14004/ready",
+            "job": "cinema-ready",
+            "node": "b",
+            "service": "payment"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:49.26176143Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.89.119.61:14003/ready",
+            "job": "cinema-ready",
+            "node": "b",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.780120378Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14001/ready",
+            "job": "cinema-ready",
+            "node": "a",
+            "service": "seat"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.044956589Z"
+        },
+        {
+          "labels": {
+            "instance": "http://100.90.1.98:14003/ready",
+            "job": "cinema-ready",
+            "node": "a",
+            "service": "booking"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:46.105483012Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:29092",
+            "job": "cinema-tcp-kafka",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:46.85039772Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:29092",
+            "job": "cinema-tcp-kafka",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:01.359556838Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:29092",
+            "job": "cinema-tcp-kafka",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.277064422Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:16379",
+            "job": "cinema-tcp-redis",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:04.211438423Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:16379",
+            "job": "cinema-tcp-redis",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.273145213Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:16379",
+            "job": "cinema-tcp-redis",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:01.669853005Z"
+        },
+        {
+          "labels": {
+            "instance": "100.90.1.98:26379",
+            "job": "cinema-tcp-sentinel",
+            "node": "a"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.860611628Z"
+        },
+        {
+          "labels": {
+            "instance": "100.89.119.61:26379",
+            "job": "cinema-tcp-sentinel",
+            "node": "b"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:38:02.273162672Z"
+        },
+        {
+          "labels": {
+            "instance": "100.93.150.22:26379",
+            "job": "cinema-tcp-sentinel",
+            "node": "c"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:55.118274127Z"
+        },
+        {
+          "labels": {
+            "instance": "https://100.123.128.10/health",
+            "job": "cinema-web",
+            "service": "shared-web"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:57.864100795Z"
+        },
+        {
+          "labels": {
+            "instance": "prometheus:9090",
+            "job": "prometheus"
+          },
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2026-11-30T07:37:49.506639347Z"
+        }
+      ]
+    },
+    "prometheusAlerts": {
+      "ok": true,
+      "data": []
+    },
+    "alertmanagerAlerts": {
+      "ok": true,
+      "data": []
+    }
+  },
+  "interfacesAccepted": true
+}

@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-29T23:58:34.604Z",
+  "recipient": "SMTP_USER",
+  "subject": "[KIỂM THỬ] CineMax — ĐÃ THANH TOÁN — Dune: Part Two",
+  "serverAccepted": true,
+  "inboxDeliveryConfirmed": false,
+  "template": "cinemax.booking.v1",
+  "paymentStatus": "PAID",
+  "bookingId": "TEST-SMTP-20261129235828",
+  "fixtureData": true,
+  "actualBookingCreated": false,
+  "actualPaymentCreated": false
+}

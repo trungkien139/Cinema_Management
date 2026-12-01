@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-29T23:42:34.586160+00:00",
+  "node": "a",
+  "image": "cinema-backend:email-20261130-a-arm64",
+  "services": [
+    {
+      "service": "catalog",
+      "live": 200,
+      "imageId": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "environmentPreserved": true,
+      "databaseReadiness": "not_accepted_without_quorum"
+    },
+    {
+      "service": "booking",
+      "live": 200,
+      "imageId": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "environmentPreserved": true,
+      "databaseReadiness": "not_accepted_without_quorum"
+    },
+    {
+      "service": "notification",
+      "live": 200,
+      "imageId": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "environmentPreserved": true,
+      "databaseReadiness": "not_accepted_without_quorum"
+    }
+  ],
+  "bAndC": "pending_offline",
+  "realProvidersActivated": false,
+  "persistedImage": true,
+  "previousContainersRemoved": true,
+  "completedAt": "2026-11-29T23:43:00.344611+00:00"
+}

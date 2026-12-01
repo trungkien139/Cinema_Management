@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-11-29T20:25:40.313794+00:00",
+  "deployedAppsOnA": 5,
+  "pendingNodes": [
+    "b",
+    "c"
+  ],
+  "backendTests": {
+    "total": 40,
+    "passed": 30,
+    "skipped": 10,
+    "failed": 0
+  },
+  "monitoring": {
+    "dockerContainers": 4,
+    "grafana": "macos_launchagent",
+    "interfacesAndDatasourceAccepted": true,
+    "browserLoginAndDashboardAccepted": true,
+    "highAvailability": false,
+    "externalEmailAlerting": false
+  },
+  "smtp": {
+    "transportUnified": true,
+    "localAdapterTestPassed": true,
+    "realCredentialsProvided": false,
+    "realEmailSent": false
+  },
+  "vnpay": {
+    "existingIntegrationPreserved": true,
+    "signatureAndCallbackTestsPassed": true,
+    "productionMerchantProvided": false,
+    "publicCallbackPublished": false,
+    "realChargeOrRefundTested": false,
+    "automaticBankReconciliation": false
+  },
+  "callbackEdgeTests": {
+    "health": 200,
+    "unrelatedPath": 404,
+    "postIPN": 403,
+    "unavailableIPN": {
+      "http": 200,
+      "RspCode": "99"
+    },
+    "unavailableReturn": 302
+  },
+  "currentBusinessReadiness": {
+    "readyInstances": 0,
+    "expectedInstances": 15,
+    "reason": "B/C offline, PostgreSQL/etcd quorum unavailable"
+  },
+  "dataResetOrForcedPromotion": false
+}

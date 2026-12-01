@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-11-30T00:10:24.508Z",
+  "senderDisplayName": "CineMax",
+  "recipient": "SMTP_USER",
+  "subject": "[KIỂM THỬ] CineMax — Xác nhận tên người gửi CineMax",
+  "serverAccepted": true,
+  "inboxDeliveryConfirmed": false,
+  "fixtureData": true,
+  "actualBookingCreated": false,
+  "actualPaymentCreated": false
+}

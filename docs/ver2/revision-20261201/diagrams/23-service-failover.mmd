@@ -1,0 +1,15 @@
+sequenceDiagram
+ participant U as Trình duyệt
+ participant B as Booking A
+ participant G as Gateway A
+ participant P as Payment A
+ participant Q as Payment B/C
+ U->>B: Mở đơn và trang thanh toán
+ Note over P: Dừng instance trước xác nhận
+ U->>B: POST mock-payment cùng bookingId
+ B->>G: Owner API hoàn tất thanh toán
+ G-xP: Không thiết lập được kết nối
+ G->>Q: Chọn upstream còn sống
+ Q-->>B: Kết quả từ trạng thái bền vững
+ B-->>U: Đối chiếu vé cùng bookingId
+ Note over G,Q: POST đã gửi có kết quả mơ hồ không tự phát lại

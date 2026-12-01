@@ -1,0 +1,97 @@
+{
+  "checkedAt": "2026-11-30T07:41:11.318266+00:00",
+  "healthy": 15,
+  "expected": 15,
+  "instances": [
+    {
+      "node": "a",
+      "service": "notification",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "payment",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "booking",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "seat",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "a",
+      "service": "catalog",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "b",
+      "service": "notification",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "b",
+      "service": "payment",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "b",
+      "service": "booking",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "b",
+      "service": "seat",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "b",
+      "service": "catalog",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "running": true,
+      "health": "healthy"
+    }
+  ]
+}

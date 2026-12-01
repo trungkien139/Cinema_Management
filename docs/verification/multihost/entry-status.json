@@ -1,0 +1,73 @@
+{
+  "startedAt": "2026-11-29T17:33:08.769076+00:00",
+  "action": "status",
+  "intendedUrl": "https://cinemax.tail411db8.ts.net",
+  "activated": true,
+  "urlVerified": true,
+  "nodes": [
+    {
+      "node": "a",
+      "project": "cinema-entry-a",
+      "network": "cinema-lan-a_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "serviceAdvertisementPresent": true,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "project": "cinema-entry-b",
+      "network": "cinema-lan-b_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "serviceAdvertisementPresent": true,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "project": "cinema-entry-c",
+      "network": "cinema-lan-c_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "serviceAdvertisementPresent": true,
+      "passed": true
+    }
+  ],
+  "completedAt": "2026-11-29T17:33:49.352654+00:00",
+  "passed": true,
+  "gateway": "25efb2ac3e07",
+  "pending": "HTTPS reachable; see entry-flow/entry-browser/entry-failover evidence for acceptance scope."
+}

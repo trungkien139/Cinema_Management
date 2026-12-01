@@ -1,6 +1,10 @@
 const domains = require("../../../../../shared/domains");
 function createDomainRouter(env, db) {
   return domains.router(env, {
+    overview:async({showtimeIds})=>require('./overview').seatOverview(db,showtimeIds,async ids=>{
+      if(domains.enabled())return(await domains.call('catalog','seat-layouts',{showtimeIds:ids},env)).items;
+      return require('../../../../../shared/inventory').getShowtimeLayouts(db,ids);
+    }),
     "sales-freeze": async ({ operationId }) => {
       if (!require("../../../../../shared/sales-barrier").independent()) throw new Error("INDEPENDENT_DATABASES_REQUIRED");
       return require("../../../../../shared/sales-barrier").freeze(db, operationId);

@@ -1,4 +1,5 @@
 const crypto=require('node:crypto');
+const {packNotification,unpackNotification,renderBookingEmail}=require('../../../../../shared/booking-email');
 const {log,runContext}=require('../../../../../shared/observability');
 const { transaction } = require("../../../../../shared/transaction");
 async function recordNotification(db, payload) {
@@ -26,11 +27,11 @@ async function recordNotification(db, payload) {
       payload.bookingId,
       payload.to,
       payload.title,
-      payload.content,
+      packNotification(payload),
     ],
   );
 }
-async function deliverNotifications(pool, transport, from) {
+async function deliverNotifications(pool, transport, from, options={}) {
   const owner=crypto.randomUUID();
   const rows=await transaction(pool,async client=>{
     const rows=(await client.query(`SELECT * FROM notifications WHERE status='PENDING' AND next_attempt_at<=NOW()
@@ -40,7 +41,21 @@ async function deliverNotifications(pool, transport, from) {
   });
   for(const row of rows){try{
     if(!transport)throw new Error('SMTP_NOT_CONFIGURED');
-    const receipt=await transport.sendMail({from,to:row.recipient,subject:row.subject,text:row.content,messageId:`<${row.event_id.replace(/[^a-z0-9-]/gi,'-')}@cinema.local>`});
+    const stored=unpackNotification(row.content);
+    let mail={text:stored.text};
+    if(stored.details){
+      const details={...stored.details};
+      if(!details.poster&&details.showtimeId){
+        const showtime=await (options.getShowtime||require('../../../../../shared/inventory').getShowtime)(pool,details.showtimeId,{sellable:false});
+        details.poster=showtime.poster;
+      }
+      mail=renderBookingEmail(details);
+    }
+    // Metadata lookup can outlive the batch lease. Recheck ownership before
+    // sending so a reclaimed row cannot be mailed by two workers.
+    const lease=await pool.query("UPDATE notifications SET delivery_lease_until=NOW()+INTERVAL '120 seconds' WHERE event_id=$1 AND delivery_owner=$2 AND status='PENDING' RETURNING event_id",[row.event_id,owner]);
+    if(!lease.rowCount)continue;
+    const receipt=await transport.sendMail({from,to:row.recipient,subject:row.subject,...mail,disableFileAccess:true,disableUrlAccess:true,messageId:`<${row.event_id.replace(/[^a-z0-9-]/gi,'-')}@cinema.local>`});
     if(!receipt.accepted?.length)throw new Error('SMTP_RECIPIENT_REJECTED');
     await pool.query("UPDATE notifications SET status='SENT',sent_at=NOW(),last_error=NULL,delivery_owner=NULL,delivery_lease_until=NULL WHERE event_id=$1 AND delivery_owner=$2",[row.event_id,owner]);
   }catch(error){await pool.query(`UPDATE notifications SET attempts=attempts+1,last_error=$2,status=CASE WHEN attempts>=9 THEN 'DEAD' ELSE 'PENDING' END,
@@ -48,16 +63,6 @@ async function deliverNotifications(pool, transport, from) {
   return rows.length;
 }
 function createTransport(env) {
-  if (!env.smtpHost || !env.smtpFrom) return null;
-  return require("nodemailer").createTransport({
-    host: env.smtpHost,
-    port: env.smtpPort,
-    secure: env.smtpPort === 465,
-    connectionTimeout: 5000,
-    socketTimeout: 10000,
-    ...(env.smtpUser
-      ? { auth: { user: env.smtpUser, pass: env.smtpPass } }
-      : {}),
-  });
+  return require('../../../../../shared/smtp').createSmtpTransport(env);
 }
 module.exports = { recordNotification, deliverNotifications, createTransport };

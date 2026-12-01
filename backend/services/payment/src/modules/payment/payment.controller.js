@@ -8,7 +8,8 @@ const {
   buildPaymentUrl,
   formatVnPayDate,
   hasValidSignature,
-  signParams,
+  signRefundRequest,
+  hasValidRefundResponse,
 } = require("./vnpay");
 
 async function bookingContext(env, bookingId, userId) {
@@ -58,7 +59,7 @@ function createVnPayUrl(payment, booking, clientIp, env) {
     vnp_Locale: "vn",
     vnp_ReturnUrl: env.vnPayReturnUrl,
     vnp_IpAddr: normalizeIp(clientIp),
-    vnp_CreateDate: formatVnPayDate(new Date()),
+    vnp_CreateDate: formatVnPayDate(new Date(payment.created_at)),
     vnp_ExpireDate: formatVnPayDate(new Date(booking.hold_expires_at)),
   };
   return buildPaymentUrl(params, env.vnPayPaymentUrl, env.vnPayHashSecret);
@@ -87,7 +88,7 @@ async function notifyBooking(env, endpoint, payload) {
 }
 
 async function requestVnPayRefund(payment, params, env) {
-  if (!params.vnp_TransactionNo || !params.vnp_PayDate) {
+  if (!params.vnp_TransactionNo || !payment.created_at) {
     throw paymentError("VNPAY_REFUND_DETAILS_MISSING", 409);
   }
   const requestId =
@@ -102,7 +103,8 @@ async function requestVnPayRefund(payment, params, env) {
     vnp_Amount: String(payment.amount * 100),
     vnp_OrderInfo: "Refund expired cinema ticket booking",
     vnp_TransactionNo: params.vnp_TransactionNo,
-    vnp_TransactionDate: params.vnp_PayDate,
+    // Refunds reference the original pay request date, not the bank pay date.
+    vnp_TransactionDate: formatVnPayDate(new Date(payment.created_at)),
     vnp_CreateBy: "cinema",
     vnp_CreateDate: formatVnPayDate(new Date()),
     vnp_IpAddr: "127.0.0.1",
@@ -120,7 +122,7 @@ async function requestVnPayRefund(payment, params, env) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       ...refundParams,
-      vnp_SecureHash: signParams(refundParams, env.vnPayHashSecret),
+      vnp_SecureHash: signRefundRequest(refundParams, env.vnPayHashSecret),
     }),
     signal: AbortSignal.timeout(15000),
   });
@@ -128,12 +130,22 @@ async function requestVnPayRefund(payment, params, env) {
   if (
     !response.ok ||
     !result ||
-    !hasValidSignature(result, env.vnPayHashSecret)
+    !hasValidRefundResponse(result, env.vnPayHashSecret) ||
+    result.vnp_TmnCode !== env.vnPayTmnCode ||
+    result.vnp_TxnRef !== payment.provider_txn_ref ||
+    result.vnp_Amount !== String(payment.amount * 100) ||
+    result.vnp_TransactionType !== '02'
   ) {
     throw paymentError("VNPAY_REFUND_UNVERIFIED", 502);
   }
   if (result.vnp_ResponseCode !== "00") {
     throw paymentError("VNPAY_REFUND_FAILED", 502);
+  }
+  // Accepted refund requests may still be processing at VNPay/the bank.
+  // Preserve REFUND_PENDING for operator reconciliation, never claim money
+  // was returned based only on the API acceptance code.
+  if (result.vnp_TransactionStatus !== '00') {
+    throw paymentError('VNPAY_REFUND_PENDING_REVIEW',409);
   }
 
   await pool.query(
@@ -152,7 +164,7 @@ async function requestVnPayRefund(payment, params, env) {
   return "REFUNDED";
 }
 
-async function processVnPayResult(params, env) {
+async function loadVerifiedVnPayPayment(params, env) {
   if (!hasValidSignature(params, env.vnPayHashSecret)) {
     throw paymentError("VNPAY_SIGNATURE_INVALID", 400, "97");
   }
@@ -163,7 +175,7 @@ async function processVnPayResult(params, env) {
   const paymentResult = await pool.query(
     `SELECT payment_ref, booking_id, user_id, amount, status,
        provider_txn_ref, provider_transaction_no, provider_paid_at,
-       refund_request_id
+       refund_request_id, created_at
      FROM payments WHERE provider = 'VNPAY' AND provider_txn_ref = $1`,
     [params.vnp_TxnRef],
   );
@@ -177,6 +189,11 @@ async function processVnPayResult(params, env) {
   ) {
     throw paymentError("VNPAY_AMOUNT_OR_ORDER_MISMATCH", 409, "04");
   }
+  return payment;
+}
+
+async function processVnPayResult(params, env) {
+  const payment=await loadVerifiedVnPayPayment(params,env);
 
   const isPaid =
     params.vnp_ResponseCode === "00" && params.vnp_TransactionStatus === "00";
@@ -251,7 +268,7 @@ async function processVnPayResult(params, env) {
   const claimed = await pool.query(
     `UPDATE payments SET status = 'PROCESSING', processing_started_at = NOW(),
        provider_transaction_no = $2,
-       provider_paid_at = TO_TIMESTAMP($3, 'YYYYMMDDHH24MISS'),
+       provider_paid_at = TO_TIMESTAMP($3 || '+07:00', 'YYYYMMDDHH24MISSTZH:TZM'),
        provider_payload = $4, updated_at = NOW()
      WHERE payment_ref = $1 AND (
        status IN ('PENDING', 'FAILED')
@@ -612,7 +629,7 @@ function createPaymentRouter(env) {
       }
       if (
         env.paymentProvider === "vnpay" &&
-        (!env.vnPayTmnCode || !env.vnPayHashSecret || !env.vnPayReturnUrl)
+        require('../../../../../shared/payment-provider-config').vnpayConfigurationIssues(env).length
       ) {
         return res.status(503).json({ error: "VNPAY_NOT_CONFIGURED" });
       }
@@ -644,7 +661,7 @@ function createPaymentRouter(env) {
 
       let paymentResult = await pool.query(
         `SELECT payment_ref, booking_id, user_id, amount, status,
-           provider, provider_txn_ref, expires_at
+           provider, provider_txn_ref, expires_at, created_at
          FROM payments WHERE booking_id = $1`,
         [bookingId],
       );
@@ -669,7 +686,7 @@ function createPaymentRouter(env) {
            VALUES ($1, $2, $3, $4, $5, $6, 'PENDING', $7)
            ON CONFLICT (booking_id) DO NOTHING
            RETURNING payment_ref, booking_id, user_id, amount, status,
-             provider, provider_txn_ref, expires_at`,
+             provider, provider_txn_ref, expires_at, created_at`,
           [
             paymentRef,
             bookingId,
@@ -684,7 +701,7 @@ function createPaymentRouter(env) {
         if (!created) {
           paymentResult = await pool.query(
             `SELECT payment_ref, booking_id, user_id, amount, status,
-               provider, provider_txn_ref, expires_at
+               provider, provider_txn_ref, expires_at, created_at
              FROM payments WHERE booking_id = $1`,
             [bookingId],
           );
@@ -776,8 +793,10 @@ function createPaymentRouter(env) {
     const destination = new URL("/", env.frontendUrl);
     destination.searchParams.set("paymentReturn", "1");
     try {
-      const result = await processVnPayResult(req.query, env);
-      destination.searchParams.set("bookingId", result.bookingId);
+      // Browser Return is display/navigation only. The signed server IPN
+      // remains the authoritative path that commits the payment result.
+      const payment = await loadVerifiedVnPayPayment(req.query, env);
+      destination.searchParams.set("bookingId", payment.booking_id);
     } catch (error) {
       console.error(
         "VNPay return processing failed:",

@@ -81,7 +81,9 @@ def run():
                   'dependencyManifestsMatched': True, 'runtimeHashesMatched': True,
                   'verifiedFiles': len(expected), 'patchedFiles': changed, 'transferBytes': buffer.tell(),
                   'sourceHashes': expected}
-        (ROOT / ('docs/verification/multihost/startup-rollout-delta-' + node + '.json')).write_text(json.dumps(report, indent=2) + '\n')
+        receipt = Path(os.environ.get('STARTUP_DELTA_RECEIPT', str(ROOT / ('docs/verification/multihost/startup-rollout-delta-' + node + '.json'))))
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(json.dumps(report, indent=2) + '\n')
         print(json.dumps({k: v for k, v in report.items() if k != 'sourceHashes'}), flush=True)
     finally:
         client.docker(endpoint, 'DELETE', '/containers/' + helper + '?force=true')

@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-11-30T08:04:08.628443+00:00",
+  "node": "a",
+  "image": "cinema-backend:admin-mail-20261130-a-arm64",
+  "services": [
+    {
+      "service": "catalog",
+      "readyHTTP": 200,
+      "imageId": "sha256:83f4faff38e1e294d8bbfa7716f84daca90d2aa3997438fdd8ea2aaada1f88db",
+      "nonSMTPEnvironmentPreserved": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "seat",
+      "readyHTTP": 200,
+      "imageId": "sha256:83f4faff38e1e294d8bbfa7716f84daca90d2aa3997438fdd8ea2aaada1f88db",
+      "nonSMTPEnvironmentPreserved": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "booking",
+      "readyHTTP": 200,
+      "imageId": "sha256:83f4faff38e1e294d8bbfa7716f84daca90d2aa3997438fdd8ea2aaada1f88db",
+      "nonSMTPEnvironmentPreserved": true,
+      "smtpConfigurationApplied": true,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "payment",
+      "readyHTTP": 200,
+      "imageId": "sha256:83f4faff38e1e294d8bbfa7716f84daca90d2aa3997438fdd8ea2aaada1f88db",
+      "nonSMTPEnvironmentPreserved": true,
+      "smtpConfigurationApplied": false,
+      "databaseReadiness": "ready"
+    },
+    {
+      "service": "notification",
+      "readyHTTP": 200,
+      "imageId": "sha256:83f4faff38e1e294d8bbfa7716f84daca90d2aa3997438fdd8ea2aaada1f88db",
+      "nonSMTPEnvironmentPreserved": true,
+      "smtpConfigurationApplied": true,
+      "databaseReadiness": "ready"
+    }
+  ],
+  "externalNodes": "not_modified_in_this_run",
+  "bankProductionActivated": false,
+  "persistedImage": true,
+  "previousContainersRemoved": true,
+  "completedAt": "2026-11-30T08:04:37.057512+00:00"
+}

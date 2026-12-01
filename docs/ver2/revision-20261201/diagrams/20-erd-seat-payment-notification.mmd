@@ -1,0 +1,28 @@
+erDiagram
+ seats { bigint id PK
+ text showtime_id
+ text seat_id
+ text hold_id FK
+ int version }
+ seat_holds { text hold_id PK
+ text showtime_id FK
+ text seat_id FK
+ text status }
+ sales_barrier { int id PK
+ uuid operation_id }
+ payments { text payment_ref PK
+ text booking_id UK
+ text status }
+ payment_attempts { bigint id PK
+ text payment_ref FK }
+ notifications { text event_id PK
+ text booking_id
+ text status }
+ notification_aggregates { text booking_id PK
+ int last_version }
+ notification_errors { text source_key PK
+ text error }
+ seats ||--o{ seat_holds : FK_ghep_suat_ghe
+ seat_holds o|--o| seats : hold_hien_hanh_FK_deferred
+ payments ||--o{ payment_attempts : payment_ref
+ notification_aggregates ||..o{ notifications : version_logic

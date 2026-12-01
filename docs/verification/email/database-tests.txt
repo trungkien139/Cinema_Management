@@ -1,0 +1,22 @@
+✔ booking email includes customer, dated showtime, seats, total, ID, poster and explicit payment state (51.371208ms)
+✔ email escapes untrusted fields, rejects unsafe/private image URLs and preserves legacy notification text (2.688458ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30503","time":"2026-11-29T23:42:27.539Z","event":"notification.received","eventId":"b:BOOKING_PAID","bookingId":"b","correlationId":"039eecd4-44ee-4d2b-a7bb-84a9f4fb707c","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30503","time":"2026-11-29T23:42:27.553Z","event":"notification.received","eventId":"legacy","bookingId":"b","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30503","time":"2026-11-29T23:42:27.557Z","event":"notification.received","eventId":"reclaimed","bookingId":"b","correlationId":"039eecd4-44ee-4d2b-a7bb-84a9f4fb707c","outcome":"persisting"}
+✔ outbox snapshot survives inbox dedup, renders HTML outside DB locks, and keeps plain legacy delivery (340.301208ms)
+✔ metrics remains bounded with a hung database and does not queue probes or invent zero backlog (329.749ms)
+✔ structured fields redact secrets and nested personal data (0.212958ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30504","time":"2026-11-29T23:42:27.630Z","event":"internal.http","correlationId":"trace-fixture-1","durationMs":8,"outcome":200}
+✔ correlation propagates through the internal HTTP client (10.466333ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30504","time":"2026-11-29T23:42:27.793Z","event":"notification.received","eventId":"b:CANCELLED","bookingId":"b","correlationId":"trace-events","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-30504","time":"2026-11-29T23:42:27.825Z","event":"outbox.published","correlationId":"trace-outbox","bookingId":"b","eventId":"b:BOOKING_PAID","outcome":"SENT"}
+✔ versioned inbox ignores duplicates/old events and workers do not hold DB row locks across network calls (240.094583ms)
+✔ readiness keeps Booking available when Kafka degrades but rejects a missing Seat dependency (5.977ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 735.934875

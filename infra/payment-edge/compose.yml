@@ -1,0 +1,9 @@
+# Dedicated callback listener. Loopback only until a public HTTPS ingress exists.
+name: cinema-payment-edge
+services:
+  callback:
+    image: nginx:alpine
+    restart: unless-stopped
+    mem_limit: 32m
+    ports: ['127.0.0.1:18444:8080']
+    volumes: [./nginx.conf:/etc/nginx/conf.d/default.conf:ro]

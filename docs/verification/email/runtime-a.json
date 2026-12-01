@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-11-29T23:43:46.711467+00:00",
+  "smtp": {
+    "smtpAuthenticated": true,
+    "templateLoaded": true
+  },
+  "services": [
+    {
+      "service": "catalog",
+      "liveHTTP": 200,
+      "readyHTTP": 503,
+      "image": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "paymentProvider": "mock",
+      "mockAllowed": "true"
+    },
+    {
+      "service": "booking",
+      "liveHTTP": 200,
+      "readyHTTP": 503,
+      "image": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "paymentProvider": "mock",
+      "mockAllowed": "true"
+    },
+    {
+      "service": "notification",
+      "liveHTTP": 200,
+      "readyHTTP": 503,
+      "image": "sha256:e3ce80c2ec2854f831cf370ecdb6906b227e6ffcc9275e75e7cebbca3ddfc7ba",
+      "paymentProvider": "mock",
+      "mockAllowed": "true"
+    }
+  ],
+  "pendingNodes": [
+    "b",
+    "c"
+  ],
+  "actualCheckoutEmailAccepted": false,
+  "reason": "Database quorum unavailable",
+  "previewData": "explicit_fixture_only"
+}

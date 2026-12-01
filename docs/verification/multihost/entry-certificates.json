@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "nodes": [
+    {
+      "node": "a",
+      "cached": true,
+      "temporaryExportsRemoved": true
+    },
+    {
+      "node": "b",
+      "cached": true,
+      "temporaryExportsRemoved": true
+    },
+    {
+      "node": "c",
+      "cached": true,
+      "temporaryExportsRemoved": true
+    }
+  ]
+}

@@ -1,14 +1,76 @@
 # CineMax multihost — trạng thái vận hành và kế hoạch tiếp theo
 
-**Cập nhật: 29/11/2026, múi giờ Việt Nam — topology cấu hình: 15 instance ứng dụng.** Đây là tài liệu hiện hành cho cụm **một Mac và hai Windows, kết nối qua Tailscale**. Phân biệt nghiệm thu lúc cả ba máy online với trạng thái kết nối cuối phiên ở checkpoint bên dưới.
+**Cập nhật: 30/11/2026, múi giờ Việt Nam — topology cấu hình: 15 instance ứng dụng.** Đây là tài liệu hiện hành cho cụm **một Mac và hai Windows, kết nối qua Tailscale**. Phân biệt nghiệm thu lúc cả ba máy online với trạng thái kết nối cuối phiên ở checkpoint bên dưới.
 
-- **Checkpoint trước khi B/C offline: mỗi máy A/B/C chạy đủ năm service, tổng 15 instance**, vẫn dùng năm database riêng; [bằng chứng replica và gateway](verification/multihost/fifteen-instances.json). Đợt chuyển database trước đó có 10 instance; xem [nghiệm thu chuyển đổi](verification/multihost/independent-cutover.json), [10 instance ở thời điểm cutover](verification/multihost/independent-instances.json), [SQL trên ba máy](verification/multihost/independent-sql.json) và [luồng nghiệp vụ](verification/multihost/independent-flow.json).
+**Đánh giá mới nhất khoảng 17:25 ngày 30/11/2026:** [COMPLETION_REVIEW.md](COMPLETION_REVIEW.md). Kiểm tra read-only lần cuối 15/15 API ready, B primary, A/C streaming; mẫu replication không xác nhận lag 0. Trước đó có mẫu 11/15 rồi tự hồi phục, chưa xác định nguyên nhân. Không đổi cấu hình trong đợt đánh giá. Các vai trò C primary/timeline25 và mô tả B/C offline ở checkpoint cũ chỉ dùng đối chiếu lịch sử.
+
+- **Checkpoint triển khai trước đó sau khi B/C online trở lại: mỗi máy A/B/C chạy đủ năm service, tổng 15 instance**, vẫn dùng năm database riêng; [bằng chứng replica và gateway](verification/multihost/fifteen-instances.json). Đợt chuyển database trước đó có 10 instance; xem [nghiệm thu chuyển đổi](verification/multihost/independent-cutover.json), [10 instance ở thời điểm cutover](verification/multihost/independent-instances.json), [SQL trên ba máy](verification/multihost/independent-sql.json) và [luồng nghiệp vụ](verification/multihost/independent-flow.json).
 - [2026-11-29-status.json](verification/multihost/2026-11-29-status.json) là snapshot **trước cutover**, còn mô hình một DB/năm schema; chỉ dùng làm đối chiếu lịch sử.
 - Hồ sơ triển khai A: [28/11/2026](verification/multihost/2026-11-28-node-a.md).
 - Cấu hình và script: [infra/multihost](../infra/multihost/README.md).
 - Kế hoạch LAN và các quyết định trước đây được giữ tại [bản lưu lịch sử](MULTIHOST_PLAN_LAN_ARCHIVE.md). Không lấy IP `192.168.50.*`, IP C cũ `100.91.49.103` hoặc nhận định “A không chạy PostgreSQL” trong bản đó làm cấu hình hiện hành.
 
-## Nghiệm thu HA theo host — 29/11/2026
+## Checkpoint triển khai B/C — 30/11/2026, 14:40 giờ Việt Nam
+
+Checkpoint này thay thế nhận định B/C offline trong các mục lịch sử bên dưới.
+
+- **A/B/C đã triển khai đủ 15/15 app ready**, mỗi máy có Catalog, Seat, Booking, Payment, Notification. Image native ARM64 trên Mac A, AMD64 trên Windows B/C; đối chiếu 83 file shared/service và package manifest, giữ nguyên database URL/JWT. Frontend build và source/boot script đã cập nhật trên B/C.
+- **Năm database riêng theo service** vẫn là `cinema_catalog`, `cinema_seat`, `cinema_booking`, `cinema_payment`, `cinema_notification`, được nhân bản vật lý cùng cụm PostgreSQL. Không tạo database tổng, không gộp quyền sở hữu dữ liệu, không reset schema/dữ liệu.
+- Booking và Notification trên cả ba máy xác thực SMTP thành công (**6/6**), From hiển thị **CineMax**; dùng chung mẫu HTML/text có thông tin khách, phim/poster, suất, ghế, tổng tiền, mã đơn và trạng thái thanh toán nổi bật. Giữ **mock payment**, chưa kích hoạt merchant VNPay.
+- Đã tạo và giữ lại **3 đơn BOOKED/PAID**, phim Parasite, qua luồng Booking → Seat → Payment mock → outbox/Kafka → Notification. SQL Notification xác nhận gửi SMTP (`SENT`); chưa có xác nhận người nhận mở Inbox. Ba đơn hiện trên phần Kiểm vé/Giao dịch gần đây ở cả ba web, được đánh dấu dữ liệu mẫu và loại khỏi doanh thu mặc định. Request lặp và hai yêu cầu đồng thời qua B/C trả cùng ba ID, không sinh thêm đơn/payment. Tách khóa orchestration theo từng vé để không giữ một kết nối khóa SQL nhàn rỗi xuyên suốt cả ba workflow.
+- PostgreSQL C primary timeline 25; B đã khắc phục lỗi timeline và trở lại streaming/sync; A đã dựng lại thành công từ C, streaming/async. Cả hai standby bắt kịp WAL (lag 0 tại lần đo); đủ một primary và hai standby. Đọc trực tiếp trên từng PostgreSQL xác nhận cả năm DB có cùng dữ liệu kiểm chứng: 20 phim, ba đơn BOOKED/PAID, ba hold CONFIRMED, ba payment PAID và ba thông báo SENT. A được chuyển từ `pg_rewind` chậm sang base backup sau khi lưu bản sao, vì đường Tailscale đang relay. Không ép promote hay đổi quorum. Primary được bầu theo Patroni/etcd, không cố định C trong thiết kế.
+- Trước khi dựng lại replica: đã dump năm DB từ primary tại `database/backups/multihost-active-1796023101539` trên A, lưu bản sao volume replica dừng trên B và A trong thư mục secret tương ứng; archive đã kiểm tra đọc được. Năm dump là snapshot riêng từng DB, chưa phải backup atomic xuyên năm DB hoặc một bài restore đã nghiệm thu.
+- Admin analytics/CSV, tỷ trọng khách theo phim, danh sách vé và lịch sử payment đã thực chạy qua A/B/C. Vé mẫu chưa nằm trong khung kiểm vé ở lúc thử; không giả thời điểm hoặc trạng thái scan. Dashboard giám sát trên A hoạt động, vẫn là điểm đơn và chưa cấu hình gửi cảnh báo ra ngoài. Không chạy lại bài tắt cả host trong đợt rollout này.
+
+Bằng chứng: `docs/verification/complete-rollout/acceptance.json`, `admin-flow.json`, `image-v2-{a,b,c}.json`, `rollout-v2-{a,b,c}.json`, `replica-{a,b}-reinit.json`. `admin-flow-attempt1.json` giữ lại lần đầu trả HTTP 503 sau khi các mẫu đã commit; đối chiếu lại bằng request key và trạng thái PAID trước khi thử lại, không đặt thêm mẫu để che lỗi.
+
+Khởi động: `./start-dev.sh`; xem trạng thái bằng `./start-dev.sh --status`. Script hiện in cả **role/state PostgreSQL**, số instance PostgreSQL đang chạy và cảnh báo dự phòng suy giảm, vì 15 API ready không tự chứng minh hai standby đã đồng bộ. Trên Windows dùng Docker Desktop/Tailscale cùng `infra/multihost/start.ps1`; `start-dev.sh` là entry point shell trên Mac/Git Bash có các dependency tương ứng.
+
+### Khôi phục đăng nhập quản trị — 30/11/2026
+
+Kiểm tra phát hiện database Booking hiện hành không có bản ghi đăng nhập `admin`; API trên A/B/C trả 401. Đã tạo lại tài khoản ADMIN đang hoạt động theo yêu cầu đã được chủ dự án cung cấp trước đó, không sửa tài khoản khách hoặc dữ liệu đơn/payment. Đăng nhập trên cả A/B/C đã trả 200 với quyền ADMIN. Chưa xác định được thời điểm/nguyên nhân bản ghi cũ không còn; không suy diễn rằng mật khẩu đã bị đổi. Bằng chứng không chứa mật khẩu/token: `docs/verification/complete-rollout/admin-account-recovery.json`.
+
+### Sửa email cho tài khoản đăng nhập `admin` — 30/11/2026
+
+Đơn `b6fe0cab-8e08-24da-d08f-0863067993b8` (Dune: Part Two) đã BOOKED/PAID nhưng không có email: tài khoản username `admin` dùng trường email chứa chuỗi `admin`. Outbox SENT chỉ chứng minh Kafka đã nhận; consumer ghi `INVALID_NOTIFICATION_EVENT`, chưa có bản ghi delivery. Đây là thiếu sót khi khôi phục tài khoản quản trị.
+
+Bổ sung `SMTP_ADMIN_RECIPIENT` trong secret SMTP để chỉ định hộp thư nhận cho đúng tài khoản email=`admin`, role=ADMIN; nếu chưa đặt thì dùng SMTP_USER. Giữ đăng nhập admin và mật khẩu hiện hành. Email khách hàng và admin có email hợp lệ vẫn gửi về địa chỉ của chính họ; không chuyển email khách sang hộp thư vận hành. Snapshot email dùng cùng địa chỉ với envelope. Các địa chỉ cấu hình không hợp lệ không được dùng làm fallback.
+
+Đã lưu riêng payload gốc và xếp lại đúng event BOOKING_PAID qua outbox/Kafka (giữ event ID/version); không gọi lại payment, không tạo thêm đơn/vé, không xóa lỗi consumer cũ khỏi audit. Theo dõi `docs/verification/admin-mail-fix/recovery.json`, `delivery.json` và biên bản rollout/image từng máy. Trạng thái SENT của Notification nghĩa là SMTP chấp nhận; người nhận kiểm tra Inbox/Spam.
+
+Nghiệm thu bản sửa: đã rollout image native mới và cấu hình hộp thư admin trên cả A/B/C; 15/15 API ready, 6/6 instance Booking/Notification xác thực SMTP, năm database trên ba PostgreSQL khớp dữ liệu kiểm chứng. Runtime probe của ba Booking xác nhận địa chỉ envelope/snapshot khớp SMTP_ADMIN_RECIPIENT, email khách vẫn giữ nguyên. Đơn nêu trên có một payment PAID và một notification SENT; SMTP chấp nhận lúc **15:01:17 ngày 30/11/2026**. Bộ test tập trung: 6 đạt, 2 ca cần DB kiểm thử riêng được skip; bằng chứng nghiệp vụ thực chạy ở `docs/verification/admin-mail-fix/`.
+
+### Tối ưu request thực tế — 30/11/2026
+
+Đã tối ưu A/B/C: gateway ưu tiên service cùng Docker, owner API/SQL dùng đường cục bộ trước và giữ dự phòng ba máy; pool giữ kết nối rảnh 30 giây; gzip/cache asset có hash. Admin dùng API tổng hợp ghế có bảo vệ ADMIN, thay 122 GET bằng một request cho dữ liệu hiện tại, không xóa chi tiết ghế hoặc đọc chéo DB. Không đổi khóa/kiểm tra giá/giữ ghế/thanh toán, quorum hoặc synchronous replication.
+
+Đo URL chung (trung vị sáu lượt đọc/route): phim 948→328 ms, suất 720→327 ms, sơ đồ ghế 930→104 ms, analytics 476→114 ms. Health 116→254 ms cho thấy mạng vẫn dao động; chưa suy rộng thành SLA hoặc mức tăng tốc checkout. Browser live xác nhận một request tổng hợp, không còn GET ghế mỗi suất; khoảng 2,1 giây để sẵn dữ liệu admin trong lần đo. 15/15 API ready, 6/6 SMTP auth và dữ liệu kiểm chứng năm DB trên ba PostgreSQL khớp. Chi tiết phạm vi, nguồn đo và giới hạn: `docs/PERFORMANCE.md`; bằng chứng `docs/verification/performance/`.
+
+## Checkpoint lịch sử — 30/11/2026, 02:43 giờ Việt Nam
+
+**Phần triển khai cốt lõi đã hoàn thành; chưa hoàn thành toàn bộ nghiệm thu/vận hành thực tế.** Các checkpoint nghiệm thu online bên dưới vẫn là bằng chứng lịch sử đúng tại thời điểm đo, không phải trạng thái live liên tục.
+
+Lần kiểm tra mới: B (`100.89.119.61`) và C (`100.93.150.22`) đều được Tailscale báo offline; Agent không liên lạc được. Năm service A `/ready=503` do PostgreSQL unavailable; etcd A `RAFT NO LEADER`, PostgreSQL A là replica. Tổng readiness 0/15 tại snapshot. URL HTTPS `/health` vẫn 200 qua gateway A: chỉ chứng minh tầng web còn sống, không chứng minh đặt vé/thanh toán hoạt động. Mất hai trong ba node vượt khả năng quorum của cụm; cần khôi phục Docker/Tailscale B/C và chờ quorum/replication trở lại trước demo. Không reset dữ liệu hoặc ép promote để bỏ qua quorum.
+
+Đã triển khai/nghiệm thu khi online: 15 instance trên ba máy; năm database logic/role riêng trong một cụm PostgreSQL HA; Redis/Sentinel, Kafka RF3, ba HAProxy/Nginx; URL HTTPS/TailVIP; luồng booking/payment/refund/notification; tranh ghế 20 client; thử mất stack chính và thử entry được ghi riêng.
+
+Còn chưa nghiệm thu đầy đủ: mất OS/điện toàn máy qua URL chung từ client độc lập; network partition/pause và fencing/watchdog; restore/PITR phối hợp năm database; RTO/RPO toàn host với ACK liên tục/in-flight transaction. Merchant thật, SMTP ngoài, giám sát/cảnh báo tập trung và mTLS liên service chưa được nghiệm thu cho vận hành production. Năm database hiện là năm DB logic trong một cụm PG, không phải năm cụm PG vật lý độc lập.
+
+[Bản đối chiếu](verification/multihost/plan-audit-20261130.json), [readiness snapshot](verification/multihost/startup-rollout-status.json), [nghiệm thu URL lần online trước](verification/multihost/entry-summary.json).
+
+## URL chung đã triển khai và nghiệm thu entry — 30/11/2026
+
+**Truy cập chính: `https://cinemax.tail411db8.ts.net`**, từ thiết bị còn kết nối tailnet. C đã online lại; ba entry A/B/C dùng tag `tag:cinemax-entry`, cùng quảng bá `svc:cinemax`. Tên chung phân giải tới TailVIP `100.123.128.10` và IPv6 tương ứng; HTTPS đã xác minh chứng chỉ hợp lệ. Ba IP :5174 giữ làm đường chẩn đoán/dự phòng. Không đổi danh tính Tailscale cá nhân của máy.
+
+Đã lưu `FRONTEND_URL` chung vào `.env` cả ba host và thay lần lượt ba Payment để URL checkout/return dùng tên chung; cùng image và database. Chỉ Payment đọc biến này trong backend hiện hành. Các service khác nhận biến persisted ở lần deploy bình thường tiếp theo, không cần restart chỉ vì biến chưa dùng. Năm database nghiệp vụ và khóa JWT giữ nguyên.
+
+Nghiệp vụ qua HTTPS đạt: Catalog barrier, giữ ghế, replay qua ba Booking, một payment, PAID, hủy/hoàn tiền, trả ghế và hai Notification. Browser đăng nhập một lần, sau đó lần lượt chỉ cho entry A, B, C phục vụ; cùng URL, cùng access token, `/me=200`, 20 phim và WebSocket WSS có frame. Đã khôi phục ba entry/restart policy, fixture đã disable. Có timeout GET tạm thời; bước browser sau đổi entry mất 19,861 / 18,135 / 20,223 giây. Đây không phải RTO toàn host hay cam kết zero downtime.
+
+Lượt browser đầu không đạt vì đo tuyến qua header HTML đã cache và harness chờ kết thúc tiến trình; đã sửa phép đo qua `/health` không cache và dọn tiến trình/fixture. Giữ [lượt đầu](verification/multihost/entry-failover-attempt1.json), không thay bằng kết quả pass. Lượt sau đạt đủ ba entry; phép thử chỉ fault container entry, không cắt điện máy hoặc dừng stack dữ liệu. Hạn chế physical host/partition/fencing vẫn còn.
+
+Bằng chứng: [tổng hợp hiện hành](verification/multihost/entry-summary.json), [trạng thái entry](verification/multihost/entry-status.json), [canonical URL](verification/multihost/entry-web-origin.json), [nghiệp vụ](verification/multihost/entry-flow.json), [browser](verification/multihost/entry-browser.json), [thử entry](verification/multihost/entry-failover.json). [Runbook](../infra/multihost/ENTRY_URL.md), [demo](../DEMO.md). Runtime có 36 container chính và ba entry, tách thành project `cinema-lan-*` và `cinema-entry-*`; không tính Portainer/Agent.
+
+## Lịch sử nghiệm thu HA theo host — 29/11/2026
 
 Đã thử SIGKILL đồng thời toàn bộ **12 container CineMax trên từng A/B/C**, mỗi lần một host; Portainer/Agent, Tailscale, máy vật lý và các dự án khác vẫn hoạt động. Đã khôi phục đủ cụm trước lượt kế tiếp. Có năm lượt tổng cộng, A/B/C đều có một lượt đạt đầy đủ nghiệp vụ khi host lỗi còn dừng; hai lượt đầu từng gặp HTTP409 khi hủy và HTTP500 khi đọc ghế, trạng thái cuối được recovery/đọc lại xác nhận đúng. Không diễn giải kết quả này thành failover không có lỗi HTTP.
 
@@ -16,9 +78,9 @@ PostgreSQL tự chuyển A→C khi A mất, C→A khi C mất; Redis đã chuy�
 
 Số đo nhóm service ready của các lượt full pass: A 158,6 giây; B 6,7 giây; C 10,3 giây. Vai trò bị mất khác nhau nên không so sánh như cùng một tải/điều kiện; lượt mất C khi C là primary ghi 66,7 giây nhưng cuối flow có một GET500. ACK booking mới còn bao gồm chuẩn bị fixture và kiểm tra hạ tầng. Xem đầy đủ [DEMO.md](../DEMO.md) và [tổng hợp mọi lượt](verification/multihost/ha-hosts-summary.json).
 
-Trạng thái bàn giao: 15 service ready, 36 container chạy, policy restart gốc đã khôi phục; PostgreSQL A primary/timeline11, B/C streaming và lag replay0; Redis A primary, hai replica online; Kafka ISR3. [Hạ tầng](verification/multihost/ha-final-infrastructure.json), [restoration](verification/multihost/ha-final-restoration.json), [fixture](verification/multihost/ha-final-fixtures.json).
+Trạng thái tại checkpoint 29/11: 15 service ready, 36 container chạy, policy restart gốc đã khôi phục; PostgreSQL A primary/timeline11, B/C streaming và lag replay0; Redis A primary, hai replica online; Kafka ISR3. [Hạ tầng](verification/multihost/ha-final-infrastructure.json), [restoration](verification/multihost/ha-final-restoration.json), [fixture](verification/multihost/ha-final-fixtures.json).
 
-Cần nghiệm thu thêm: mất điện/kernel/physical host thực, partition/fencing/watchdog, ingress/VIP bên ngoài tự chuyển URL, RPO toàn cục với ACK liên tục/in-flight COMMIT và restore phối hợp năm DB. Backup trước đợt thử là online snapshot riêng từng DB, chưa phải snapshot nguyên tử xuyên cả năm.
+Tại mốc thử host 29/11 còn thiếu ingress chung; nay đã bổ sung theo checkpoint 30/11 phía trên. Cần nghiệm thu thêm: mất điện/kernel/physical host thực, partition/fencing/watchdog, RPO toàn cục với ACK liên tục/in-flight COMMIT và restore phối hợp năm DB. Backup trước đợt thử là online snapshot riêng từng DB, chưa phải snapshot nguyên tử xuyên cả năm.
 
 ## Hoàn tất rollout và nghiệm thu ứng dụng — 29/11/2026
 
@@ -67,7 +129,7 @@ Bảng mô tả checkpoint nghiệm thu khi cả ba máy online. Vai trò leader
 | Máy vật lý          | A: Mac ARM; B/C: Windows; Docker Desktop chạy Linux containers trên từng máy                                                   |
 | Kết nối              | IP Tailscale; không yêu cầu ba máy cùng Wi-Fi; chưa dùng Kubernetes                                                         |
 | Ứng dụng             | Năm service trên từng A/B/C, ba replica mỗi service; tổng 15 endpoint `/ready`                                              |
-| Web edge               | HAProxy và Nginx có endpoint hoạt động trên cả A/B/C; ba URL web đều trả HTTP 200                                        |
+| Web edge | HTTPS TailVIP `cinemax.tail411db8.ts.net` qua ba Tailscale entry → HAProxy/Nginx; ba IP :5174 dự phòng |
 | PostgreSQL/Patroni     | Ba node, tổng cộng một primary và hai standby; A primary, B sync standby, C standby streaming                                  |
 | Dữ liệu PostgreSQL   | **Năm database nghiệp vụ riêng**, mỗi service có database/role riêng; `cinema_management` được giữ làm archive |
 | PostgreSQL replication | B/C streaming, lag báo bằng 0 tại snapshot; ba proxy SQL đều kết nối được tới primary hiện hành                       |
@@ -127,7 +189,7 @@ flowchart TB
 - Service trên A hiện ưu tiên proxy SQL A và internal API A, sau đó C/B. Danh sách fallback nằm trong `.env`, không hardcode lại ở frontend.
 - HAProxy SQL kiểm tra Patroni `/primary`; standby không nhận traffic ghi qua proxy. Patroni REST, PostgreSQL và etcd là các giao thức/cổng khác nhau.
 - PostgreSQL truyền WAL để đồng bộ các bản dữ liệu. etcd dùng Raft để thống nhất thông tin điều phối; etcd không giữ dữ liệu phim, vé hay thanh toán thay PostgreSQL.
-- HTTP trong tailnet chưa có nghĩa là ứng dụng đã cấu hình HTTPS/mTLS. Tailscale là lớp kết nối giữa các máy.
+- URL web chung đã có HTTPS tại Tailscale Serve. Sau điểm kết thúc TLS, hop Docker tới HAProxy/Nginx và RPC liên service vẫn HTTP; chưa nghiệm thu mTLS giữa service.
 
 ### Cổng đang dùng
 
@@ -159,7 +221,7 @@ Các cổng này dùng trong tailnet; không thay việc kiểm tra firewall tr�
 | Notification | `cinema_notification` | `notification`   | `cinema_notification` |
 
 - Đây là năm database PostgreSQL thật, không phải đổi tên schema. Mỗi database vẫn có schema miền để giữ các truy vấn và trigger hiện có. Role chỉ được CONNECT database của miền mình; cả **20 cặp kết nối chéo** đã bị từ chối trong kiểm tra thực.
-- A/B/C cùng lưu cả năm database bằng WAL replication trong **một cụm PostgreSQL HA**. Chưa phải năm cụm PostgreSQL vật lý độc lập. A là primary tại checkpoint SQL mới; B/C là standby, cùng system identifier `7713249656756183072`.
+- A/B/C cùng lưu cả năm database bằng WAL replication trong **một cụm PostgreSQL HA**. Chưa phải năm cụm PostgreSQL vật lý độc lập. A từng là primary tại checkpoint SQL lịch sử; vai trò hiện hành phải đọc lại, cùng system identifier `7713249656756183072`.
 - Đã nhập **23 bảng dữ liệu nguồn, 695 hàng tại snapshot cuối**; hash dữ liệu các bảng khớp trước khi mở ghi. Catalog giữ các hàm trigger public; sequence/default/FK nội miền đi cùng pg_dump/pg_restore. Đã chạy thử trigger trước mở ghi và nghiệp vụ sau mở ghi.
 - Đã bổ sung journal `catalog.sales_operations`, hàng rào `seat.sales_barrier` và marker `deployment_admin.import_state` tại các database đích. Giao dịch Catalog/Seat qua hai DB dùng owner API và trạng thái bền vững; không dựa vào advisory lock dùng chung xuyên database.
 - Bốn tài khoản có sẵn được đối chiếu: ID, password hash và role giữ nguyên. Smoke dùng tài khoản fixture đăng ký qua API, kiểm tra đăng nhập rồi vô hiệu hóa/revoke token sau khi hoàn tất; không đặt lại mật khẩu người dùng.
@@ -185,7 +247,7 @@ Backups/dump/role/config thật nằm trong `database/backups/` và `infra/multi
 
 - Ba instance mỗi service chạy song song, một instance trên từng A/B/C; các replica ứng dụng không có bầu chọn primary/standby như PostgreSQL.
 - Nginx có nhiều upstream; backend HTTP client có retry/failover cho các trường hợp được cho phép. Request đang xử lý vẫn có thể lỗi, nhất là POST đã gửi hoặc mất kết nối sau commit.
-- Ba web endpoint cùng hoạt động, nhưng **chưa có VIP hay một URL tự chuyển host**. Khi máy giữ URL bị tắt, browser cần chuyển sang endpoint còn sống.
+- URL chung đã dùng TailVIP với entry A/B/C; browser giữ cùng origin khi đổi entry. Ba URL IP không tự đổi host. Đã thử mất entry, chưa thử kết hợp mất toàn host qua URL mới.
 - Khóa nghiệp vụ, idempotency và recovery bảo vệ giao dịch khi thử lại; không dựa vào việc khôi phục bộ nhớ của container đã chết.
 
 ### Redis/Sentinel
@@ -202,13 +264,13 @@ Booking ghi outbox cùng transaction nghiệp vụ; publisher gửi lại, Notif
 
 | Hạng mục                                 | Đã biết                                                                                                             | Cần làm tiếp                                                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| HAProxy B/C biết pg-a                     | Đã rollout trên cả A/B/C và kiểm tra cấu hình trong container                                                  | Đã quan sát A primary và ba proxy chọn primary; còn cần nghiệm thu nghiệp vụ khi mạng ổn định       |
+| HAProxy B/C biết pg-a | Đã triển khai và nghiệm thu proxy/SQL khi A primary; nghiệp vụ đa máy đạt | Tái kiểm tra sau khi cụm online; phần cơ bản này không còn là mục chưa triển khai |
 | A lên primary qua mọi đường truy cập | Đã đọc SQL qua cả ba proxy khi A là primary; cùng system identifier                                                               | Switchover có kiểm soát và thử ba cổng SQL cùng nghiệp vụ                   |
-| Chịu lỗi host/rejoin                     | Ba thành viên PG và quorum đang online                                                                             | Tắt từng host, đo thời gian, lưu ACK journal, đối chiếu dữ liệu và rejoin |
+| Chịu lỗi host/rejoin | Đã SIGKILL 12 container trên từng host và nghiệm thu rejoin/mẫu ACK | Chưa cắt OS/điện thật hoặc đo toàn host qua URL chung; hiện B/C offline nên cần phục hồi quorum trước |
 | Network partition/fencing                  | Docker Desktop chưa có watchdog/fencing đã nghiệm thu                                                             | Thử riêng model partition/pause; không lấy fail-stop host thay cho partition     |
 | Năm database độc lập                   | Đã chuyển 10 instance ban đầu và mở rộng lên 15; hash 23 bảng nguồn khớp; 20 kết nối chéo bị từ chối | Backup/restore năm DB hiện hành và rehearsal phục hồi phối hợp               |
-| Một URL web tự phục hồi                | Chưa có VIP/endpoint bên ngoài                                                                                     | Chọn giải pháp ingress/LB ngoài host lỗi và kiểm chứng browser               |
-| Build/config B/C                           | Đã kiểm tra mã hỗ trợ split (chuẩn hóa CRLF), cập nhật config/DB URL và xác minh runtime qua Agent         | Còn cần inventory OS/WSL và chuẩn hóa bản phát hành/hash frontend            |
+| Một URL web tự phục hồi | Đã có HTTPS TailVIP, thử từng entry phục vụ độc lập, giữ phiên/WSS | Thử tiếp mất toàn host với client ngoài host lỗi; chưa có RTO toàn host cho URL mới |
+| Build/config B/C | Đã xác minh source/dependency native images và hash JS/CSS frontend trên A/B/C | Còn chuẩn hóa phát hành tự động/inventory OS–WSL; không còn thiếu đối chiếu frontend cơ bản |
 | RTO/RPO và khôi phục backup             | Đã có số đo mất stack/host và mẫu ACK; chưa nghiệm thu RPO toàn cục/restore                                                                            | Rehearsal, restore trên môi trường cô lập, giữ bằng chứng                   |
 
 ## 7. Việc cần làm trên A/B/C tiếp theo
@@ -262,7 +324,7 @@ Dùng client nằm ngoài host bị tắt để lưu thời điểm lỗi và AC
 
 ## 9. Vận hành và nguyên tắc kế thừa
 
-- Các URL web hiện dùng: `http://100.90.1.98:5174`, `http://100.89.119.61:5174`, `http://100.93.150.22:5174`.
+- URL chính: `https://cinemax.tail411db8.ts.net`. IP dự phòng: `http://100.90.1.98:5174`, `http://100.89.119.61:5174`, `http://100.93.150.22:5174`.
 - Xem đúng project `cinema-lan-a/b/c` trong Portainer. Lọc tên container để tránh thao tác vào stack local cũ hoặc dự án khác.
 - `start.sh stop` / `start.ps1 stop` giữ volume nhưng dừng toàn project trên máy đó; chỉ dùng khi chủ động thử host/service interruption.
 - Không dùng `docker compose down -v`, không xóa khóa initialize/leader trong etcd, không copy data directory ARM/AMD64 để “đồng bộ”. Thêm standby qua clone/WAL của Patroni.
@@ -270,13 +332,9 @@ Dùng client nằm ngoài host bị tắt để lưu thời điểm lỗi và AC
 - Mỗi lần sửa topology, IP, replication policy hoặc thực hiện thử lỗi phải cập nhật tài liệu và hồ sơ `docs/verification/multihost/`. Ghi rõ phần đã chạy, phần chỉ có cấu hình nguồn và phần chưa đo.
 - Endpoint healthy trong một snapshot không thay thế thử lỗi, kiểm thử nghiệp vụ, kiểm chứng quyền hay restore. Các tài liệu báo cáo/slide phải ghi đúng mô hình runtime hoặc nêu rõ là kiến trúc mục tiêu.
 
-## 10. URL chung — đã chuẩn bị, chờ chủ tailnet
+## 10. Vận hành URL chung
 
-Theo yêu cầu mới, đã chuẩn bị ba container Tailscale Services trong project riêng `cinema-entry-a/b/c`; image/config/state volume có trên từng máy, backend HAProxy nội bộ đã kiểm tra. **Cả ba container đang Created, chưa đăng nhập và chưa có URL chung hoạt động.** Chủ dự án cần chủ tailnet hỗ trợ tạo service/khóa có tag; quyền Docker hiện có không cấp quyền quản trị Tailscale. Không đổi danh tính Tailscale cá nhân hoặc database.
-
-Địa chỉ dự kiến: `https://cinemax.tail411db8.ts.net`. Sau khi tạo `svc:cinemax`, cấp quyền/HTTPS và duyệt các host, TailVIP cung cấp điểm vào ổn định; entry watcher rút quảng bá khi local edge lỗi. Frontend/API/WebSocket dùng cùng origin; kiểm tra JS/CSS của ba web khớp hash. Chưa chạy TLS/login/host-failover qua TailVIP, chưa chốt RTO. Mốc “chưa có URL tự chuyển” phía trên vẫn đúng với runtime.
-
-[Bàn giao và các bước dành cho chủ tailnet](../infra/multihost/ENTRY_URL.md), [prepare thực tế](verification/multihost/entry-prepare.json), [frontend](verification/multihost/entry-preflight.json). Project chính vẫn 12 container/máy; có thêm một entry Created/máy trong project riêng. Sau kích hoạt phải đưa entry vào phạm vi demo mất máy; phép SIGKILL 12 container cũ không đồng nghĩa entry cũng bị dừng.
+Đã kích hoạt, xem checkpoint đầu tài liệu và [ENTRY_URL.md](../infra/multihost/ENTRY_URL.md). Project chính vẫn 12 container/máy, thêm một entry Running/máy trong project riêng. `deploy-entry.py status` xác minh login/node và HTTPS; `test-shared-entry.py --allow-entry-fault` chủ động dừng entry, không dùng thay lệnh xem trạng thái. Test cũ SIGKILL 12 container chính không tự dừng project entry.
 
 ## 11. Sửa hiện tượng proxy loại nhầm primary — 29/11/2026
 
@@ -295,3 +353,60 @@ Register Server → Connection: Host A `100.90.1.98` (hoặc B/C), Port `6432`. 
 Yêu cầu đã chốt: **mỗi máy chạy đủ Catalog, Seat, Booking/Auth, Payment, Notification**. Đã thêm Seat/Booking/Payment trên A, Notification trên B, Catalog trên C. Không thêm database hoặc chạy lại migration: ba replica cùng service dùng đúng database miền, dữ liệu được PostgreSQL HA sao chép trên ba máy. Ba Nginx có ba upstream cho từng service; script `apps` của Bash/PowerShell khởi động đủ năm service và gateway trên mọi node.
 
 Công cụ `infra/multihost/rollout-all-services.py` chỉ bổ sung instance còn thiếu, dùng image có sẵn đúng kiến trúc tại host đích, kiểm tra readiness trước khi quảng bá backend mới và reload Nginx nhẹ nhàng. Source không đổi quy tắc idempotency, lease/outbox/inbox hay khóa ghế. Việc có ba replica ứng dụng không tạo một primary/hai standby ở tầng Node.js: cả ba ứng dụng cùng phục vụ.
+
+
+## Cập nhật 30/11/2026: SMTP, VNPay và giám sát tập trung
+
+- Đã đối chiếu: SMTP thông báo/khôi phục mật khẩu và VNPay initiate/IPN/Return/refund đã có từ trước. Bản cập nhật giữ các luồng này, dùng chung cấu hình SMTP có TLS, bổ sung kiểm tra production, sửa chữ ký refund theo trường của VNPay, giữ thời điểm tạo giao dịch khi retry và để Return chỉ điều hướng; IPN cập nhật kết quả. Refund chưa xác nhận được phải chờ đối soát, không tự đánh dấu thành công.
+- Trên A, `cinema-monitoring` chạy bốn container Prometheus, Alertmanager, Blackbox và exporter Redis/Sentinel/Kafka; Grafana chạy native macOS bằng LaunchAgent để tránh quá tải Docker VM 4 GB. Dashboard theo dõi 15 app instance và A/B/C; tách tiến trình sống, readiness và khả năng ghi dữ liệu. Cổng chỉ bind loopback: Grafana `http://localhost:13000/d/cinemax-multihost`, Prometheus `http://localhost:19090/alerts`, Alertmanager `http://localhost:19093`. Tài khoản Grafana `cinema-monitor`, mật khẩu riêng tại `infra/monitoring/.env`.
+- Alertmanager hiện nhận cảnh báo để xem trên giao diện; **chưa có email/webhook cảnh báo ra ngoài**. Bộ giám sát này chưa HA và mất cùng máy A.
+- Chưa có SMTP credentials, VNPay merchant production và HTTPS callback công khai. Chưa nghiệm thu gửi thư/thu tiền/hoàn tiền thật; không đổi cờ thanh toán sang production. URL Tailscale chung là private, không dùng thay public IPN. Listener giới hạn callback tại `127.0.0.1:18444` chưa được publish Internet.
+- B/C offline ở thời điểm thực hiện; cụm database không đủ quorum, nên A có thể `/live=200` nhưng `/ready=503`. Không reset database, không ép promote. Việc cập nhật image cho A ghi riêng trong receipt `docs/verification/multihost/integrations-20261130-rollout-a.json`; B/C cần rollout native image khi online rồi mới nghiệm thu nghiệp vụ toàn cụm.
+- Hướng dẫn kích hoạt và những bước còn thiếu: [PROVIDERS.md](../infra/multihost/PROVIDERS.md); vận hành/cảnh báo: [monitoring README](../infra/monitoring/README.md).
+
+Kết quả rollout đợt này: năm service trên A đã chạy image `cinema-backend:integrations-20261130-a-arm64`, giữ nguyên environment/database URL; `/live` đã đạt cho cả năm. B/C chưa được thay image khi offline. Kiểm thử backend: 40 ca, 30 đạt, 10 ca tích hợp cần DB/Kafka được skip; không coi các ca skip là nghiệm thu ngân hàng hoặc nghiệp vụ toàn cụm. Dashboard đã kiểm tra qua API, datasource và luồng cảnh báo Prometheus → Alertmanager; xem receipt `integrations-20261130-monitoring.json`.
+
+
+## SMTP với mock payment — cập nhật 30/11/2026
+
+Quyết định hiện hành của chủ dự án: giữ `PAYMENT_PROVIDER=mock`, `ALLOW_MOCK_PAYMENTS=true`; tạm hoãn merchant VNPay và URL thanh toán công khai. Không đổi logic giữ ghế, thanh toán mock hoặc dữ liệu database.
+
+- Booking và Notification trên A đã nhận secret SMTP qua môi trường chạy, xác thực thành công từ từng container; image, database URL, JWT và các biến ngoài SMTP giữ nguyên. File `secrets/smtp.env` đã được Compose đọc cho các lần khởi động sau.
+- `check-providers.js --verify-smtp` theo nhà cung cấp đang chọn; mock không bị báo thiếu merchant. Dùng `--provider vnpay` khi muốn kiểm tra điều kiện production sau này.
+- Secret chỉ nằm trong file riêng được Git ignore, không ghi mật khẩu trong tài liệu kế thừa.
+- Biên bản: `docs/verification/multihost/smtp-rollout-a.json`, `smtp-preflight.json`, `smtp-self-test.json`. Kết quả gửi kiểm thử phân biệt SMTP chấp nhận và người nhận xác nhận Inbox; không dùng kết quả SMTP để khẳng định checkout nghiệp vụ đã đạt.
+- B/C chưa truy cập được trong lần này, cần áp dụng cấu hình tương ứng khi online. Cụm PostgreSQL/etcd vẫn thiếu quorum; chưa nghiệm thu checkout mock → outbox/Kafka → email hoặc khôi phục mật khẩu qua API. Không reset cụm hoặc ép promote.
+- Kiểm thử backend: 41 ca, 31 đạt, 10 ca phụ thuộc DB/Kafka được skip, không có ca thất bại.
+
+
+### Email đặt vé đầy đủ — cập nhật 30/11/2026
+
+Đã thêm mẫu email HTML + text: họ tên, điện thoại, email, phim, ngày giờ chiếu, số lượng/danh sách ghế, tổng tiền, mã đặt vé và trạng thái thanh toán nổi bật. Booking đưa snapshot thông tin vào outbox; Notification render và lấy poster HTTPS từ API Catalog, không đọc chéo database. Không thêm schema, giữ tương thích thông báo text cũ và giữ các trigger xác nhận/hủy hiện hành. Giữ mock payment. Chi tiết và bằng chứng tại `infra/multihost/PROVIDERS.md`, `docs/verification/email/`.
+
+Đã kiểm tra mẫu PAID/UNPAID trên desktop và màn hình 390px, ảnh phim tải được. Kiểm thử tập trung trên PostgreSQL riêng đạt 8/8, gồm pipeline snapshot/inbox/delivery, dedup, tương thích text và worker mất lease không gửi. Bộ kiểm thử thông thường: 44 ca, 33 đạt, 11 ca phụ thuộc hạ tầng được skip; hai ca DB liên quan mẫu email được chạy riêng trong nhóm kiểm thử tập trung nói trên.
+
+Rollout lần này áp dụng trên A, giữ nguyên cấu hình SMTP/database và mock payment. B/C chưa truy cập được; chưa nghiệm thu checkout toàn cụm khi thiếu quorum. Demo mẫu bằng hai file `booking-paid.html`, `booking-unpaid.html`; sau khi cụm hoạt động lại, đặt/thanh toán mock và đối chiếu email với thông tin đơn thực tế. Mẫu preview dùng dữ liệu kiểm thử, không được trình bày như vé thật.
+
+
+## Khởi động một lệnh và chẩn đoán SERVICE_NOT_READY — 30/11/2026
+
+Entry point: `./start-dev.sh`. Script tự chọn multihost khi có `infra/multihost/.env`, ưu tiên hơn marker `infra/live/.active.json` từ triển khai trước. Lỗi cũ là launcher có thể vào nhầm stack live trong khi cấu hình/dữ liệu hiện hành ở multihost. Có thể chọn profile tường minh bằng `--stack multihost|live|local`; không tự fallback sang profile khác khi cụm lỗi, tránh người dùng tưởng mất dữ liệu do đổi database.
+
+Helper `infra/multihost/start-all.py` mở Docker Desktop trên Mac nếu daemon chưa sẵn sàng, kiểm tra Tailscale/IP, bật các container dữ liệu đã tồn tại và năm app/gateway, shared entry và giám sát đã cài. Giữ nguyên image, môi trường SMTP, các secret, volume và năm database; không tự migrate/build lại backend/bootstrap/force-promote. Thiếu container dữ liệu thì dừng để xử lý provisioning thay vì vô tình tạo cụm rỗng. Nếu frontend dist chưa có, build frontend; multihost dùng Nginx tại cổng 5174 và URL Tailscale hiện hành, không giành cổng 5173 của IDE.
+
+Kiểm tra bằng `./start-dev.sh --status`. Web /health=200 chưa đủ: cần quorum etcd, đúng một Patroni primary, cả năm API trên máy chạy /ready=200, Kafka có leader/ISR tối thiểu 2 và Sentinel xác nhận quorum trước khi báo thành công. Đếm và in readiness toàn bộ 15 app; một host còn thiếu có thể vẫn phục vụ từ hai host còn lại, nhưng phải ghi rõ chưa đủ 15/15.
+
+Nếu có `PORTAINER_PASSWORD` trong process environment, script dùng các Agent đã đăng ký để bật container hiện có trên B/C khi hai máy/Agent truy cập được. Không lưu password vào script/biên bản, không cài lại Agent hay bật máy vật lý từ xa. Nếu không có credential, Docker Desktop trên B/C cần tự khởi động các container theo cấu hình/restart policy hoặc người vận hành bật chúng.
+
+Chẩn đoán thực tế lần này: B/C chưa truy cập được, A là PostgreSQL replica; etcd A trả 503, không quan sát được primary ghi, 0/15 API ready. Kafka trên A cũng thiếu controller quorum, không phải lỗi chỉ ở trang thanh toán. Chủ dự án xác nhận chưa thể bật B/C; vì vậy chưa nghiệm thu thành công luồng khởi động khi đủ cụm. Không reset volume hoặc ép promote A để vượt tình trạng này. Sau khi B/C bật lại Docker/Tailscale, chạy lại đúng lệnh trên; ứng dụng tự retry kết nối database.
+
+Bằng chứng hiện trạng: `docs/verification/multihost/start-dev-status.json`. Kiểm thử launcher: 4 ca kiểm tra điều kiện quorum/primary/readiness, chỉ start container đã dừng đúng project, và không bootstrap nếu thiếu container dữ liệu. Đã chạy thực tế entry point trên A, phân loại đúng lỗi phụ thuộc B/C và trả exit code 2 thay vì báo khởi động thành công giả.
+
+
+## Admin: thống kê doanh thu và mẫu vận hành — 30/11/2026
+
+Đã bổ sung doanh thu/ghế bán/khách mua duy nhất/tỷ lệ thanh toán-hủy/hoàn tiền theo ngày, biểu đồ doanh thu, xếp hạng phim, bảng tỷ trọng khách và xuất CSV. Mẫu vận hành được loại trừ khỏi doanh thu mặc định. Bổ sung danh sách vé đã thanh toán và giao dịch gần đây; giữ các quy tắc kiểm vé, đối soát/refund hiện có. Ô nhập liệu có placeholder.
+
+Hai chế độ phân biệt rõ: xem 3 vé/giao dịch mẫu chỉ là preview; tạo 3 vé mẫu trong hệ thống gọi luồng giữ ghế + thanh toán mock qua các service và có idempotency. Hiện B/C chưa truy cập được, API tạo mẫu bị middleware SERVICE_NOT_READY chặn trước khi ghi; chưa có 3 bản ghi mới trong database chính. Không coi browser fixture là dữ liệu production. Source/FE và Booking/Payment/Notification đã rollout trên A; B/C chờ online.
+
+Chi tiết định nghĩa chỉ số, thao tác tạo mẫu và giới hạn: `docs/ADMIN_ANALYTICS.md`. Bằng chứng: `docs/verification/admin/` (các ảnh/CSV kiểm thử dùng fixture có đánh dấu).

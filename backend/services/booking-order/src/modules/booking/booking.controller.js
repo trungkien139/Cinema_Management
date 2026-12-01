@@ -54,7 +54,7 @@ function createBookingRouter(env) {
 
   router.use(requireAuth(env));
 
-  router.use("/admin", requireAdmin(env), require("./operations.controller").createOperationsRouter());
+  router.use("/admin", requireAdmin(env), require("./operations.controller").createOperationsRouter(env));
   router.use("/admin/review", requireAdmin(env), require("./review.controller").createReviewRouter(env));
 
   router.post("/create", async (req, res) => {

@@ -1,0 +1,9 @@
+{
+  "node": "b",
+  "pgId": "771438cc5a7f5efd54c10be2d08ab500ba25ef3eb933702abcc1bdf8d761bca8",
+  "archiveName": "pg-b-before-reinit-20261130-2538c0a9.tar.gz",
+  "completed": true,
+  "location": "B: infra/multihost/secrets/pg-b-before-reinit-20261130-2538c0a9.tar.gz",
+  "consistentStoppedReplica": true,
+  "archiveListingVerified": true
+}

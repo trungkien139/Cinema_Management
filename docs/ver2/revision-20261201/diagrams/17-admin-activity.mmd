@@ -1,0 +1,12 @@
+flowchart TB
+ A["Đăng nhập ADMIN<br/>JWT + kiểm tra phiên/quyền tại backend"] --> X{"Chọn nghiệp vụ"}
+ X --> C["Sửa phim / phòng / suất<br/>Catalog sales journal"]
+ C --> S["Seat sales barrier<br/>Bảo vệ lịch/giá khi có hold hoặc booking"]
+ X --> R["Tổng quan doanh thu<br/>Bộ lọc ngày · phim · dữ liệu mẫu"]
+ R --> SQL["Tổng hợp từ cinema_booking<br/>BOOKED + PAID · khách duy nhất"]
+ SQL --> V["Biểu đồ · xếp hạng phim · CSV"]
+ X --> B["Tình trạng ghế theo lô<br/>Tối đa 200 showtimeId / request"]
+ B --> OWN["Booking → Seat → Catalog<br/>Layout và trạng thái thuộc đúng owner"]
+ X --> K["Kiểm vé<br/>BOOKED/PAID · đúng giờ · chưa dùng"]
+ K --> AUD["Khóa + transaction<br/>Ghi ticket_scans"]
+ X --> P["Đối soát<br/>Payment history · recovery · outbox · email"]

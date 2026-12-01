@@ -1,0 +1,146 @@
+{
+  "startedAt": "2026-11-30T07:36:13.688Z",
+  "mockPayment": true,
+  "samplesRetained": true,
+  "passed": true,
+  "steps": [
+    {
+      "route": "/api/auth/register",
+      "status": 201
+    },
+    {
+      "route": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/samples",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/samples",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/samples",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/samples",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics?includeSamples=true",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/check-in/tickets",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/review",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/check-in/tickets",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/review",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/check-in/tickets",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/review",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/analytics",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/check-in/tickets",
+      "status": 200
+    },
+    {
+      "route": "/api/bookings/admin/review",
+      "status": 200
+    }
+  ],
+  "analyticsBefore": {
+    "bookings": 29,
+    "paidBookings": 4,
+    "customers": 4,
+    "soldSeats": 4,
+    "revenue": 510000,
+    "refunded": 2610000,
+    "cancelled": 24
+  },
+  "sampleBookings": [
+    "0deb9996-f36a-2c4e-c8cc-8f856e8b534b",
+    "9a6721b9-f2e9-66cf-f28e-8009c80cfe5c",
+    "e92435d3-27ce-a9e4-c0d9-19a80ec11a58"
+  ],
+  "samplesExcludedFromRevenue": true,
+  "sampleCreationIdempotent": true,
+  "concurrentReplayAcrossHosts": true,
+  "revenueUnchangedBySamples": true,
+  "analyticsIncludingSamples": {
+    "bookings": 32,
+    "paidBookings": 7,
+    "customers": 5,
+    "soldSeats": 7,
+    "revenue": 1050000,
+    "refunded": 2610000,
+    "cancelled": 24
+  },
+  "ticketsListed": 3,
+  "checkIn": {
+    "accepted": false,
+    "reason": "No retained sample inside the existing check-in window; rule preserved"
+  },
+  "recentPaymentsListed": 3,
+  "crossHost": [
+    {
+      "node": "A",
+      "analyticsHTTP": 200,
+      "ticketsHTTP": 200,
+      "reviewHTTP": 200,
+      "sampleTicketsVisible": 3
+    },
+    {
+      "node": "B",
+      "analyticsHTTP": 200,
+      "ticketsHTTP": 200,
+      "reviewHTTP": 200,
+      "sampleTicketsVisible": 3
+    },
+    {
+      "node": "C",
+      "analyticsHTTP": 200,
+      "ticketsHTTP": 200,
+      "reviewHTTP": 200,
+      "sampleTicketsVisible": 3
+    }
+  ],
+  "temporaryAdminDisabled": true,
+  "completedAt": "2026-11-30T07:36:33.962Z"
+}

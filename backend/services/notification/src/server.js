@@ -34,7 +34,7 @@ async function start() {
             await db.query(
               "SELECT * FROM notifications ORDER BY created_at DESC LIMIT 100",
             )
-          ).rows,
+          ).rows.map(require('../../../shared/booking-email').publicNotification),
         }),
         retry: async ({ notificationId }) => {
           await db.query(

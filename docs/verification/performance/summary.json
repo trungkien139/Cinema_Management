@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-11-30T08:37:10.501759+00:00",
+  "readyInstances": 15,
+  "smtpAuthenticated": 6,
+  "sourceFilesVerifiedPerNativeImage": 84,
+  "postgresReplicasAndDomainSamplesMatched": true,
+  "adminSeatRequests": {
+    "before": 122,
+    "after": 1,
+    "showtimes": 122,
+    "browserLiveMs": 2069
+  },
+  "localCatalogFailoverAndRestoreVerified": true,
+  "financialWritesDuringVerification": false,
+  "fullHostFailureDrillRepeated": false,
+  "loadTestOrSLA": false,
+  "sharedURLMeasuredReadReductionPercent": {
+    "movies": 65.4,
+    "showtimes": 54.6,
+    "seatMap": 88.8,
+    "analytics": 76.1
+  },
+  "tailnetStillUsesRelay": true
+}

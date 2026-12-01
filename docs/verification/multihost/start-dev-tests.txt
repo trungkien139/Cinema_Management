@@ -1,0 +1,10 @@
+test_missing_stateful_container_never_bootstraps_new_cluster (test_start_all.StartupTests.test_missing_stateful_container_never_bootstraps_new_cluster) ... ok
+test_start_only_stopped_containers_in_selected_project (test_start_all.StartupTests.test_start_only_stopped_containers_in_selected_project) ...   Đã bật cinema-lan-a/pg
+ok
+test_two_members_one_primary_allow_surviving_host (test_start_all.StartupTests.test_two_members_one_primary_allow_surviving_host) ... ok
+test_web_200_cannot_mask_no_database_quorum (test_start_all.StartupTests.test_web_200_cannot_mask_no_database_quorum) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.019s
+
+OK

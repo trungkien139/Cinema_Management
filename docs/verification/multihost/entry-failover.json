@@ -1,0 +1,104 @@
+{
+  "startedAt": "2026-11-29T17:30:52.433853+00:00",
+  "scope": "Hard loss of entry containers only; app/data hosts remain online",
+  "url": "https://cinemax.tail411db8.ts.net",
+  "phases": [
+    {
+      "ok": true,
+      "label": "initial",
+      "gateway": "c8be4665e49c",
+      "seconds": 1.528,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    },
+    {
+      "ok": true,
+      "label": "only-a",
+      "gateway": "81f8421dadeb",
+      "seconds": 19.861,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        },
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "ok": true,
+      "label": "only-b",
+      "gateway": "c8be4665e49c",
+      "seconds": 18.135,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "ok": true,
+      "label": "only-c",
+      "gateway": "25efb2ac3e07",
+      "seconds": 20.223,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        },
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "ok": true,
+      "label": "restored",
+      "gateway": "25efb2ac3e07",
+      "seconds": 1.637,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "restored": true,
+  "restoreErrors": [],
+  "completedAt": "2026-11-29T17:33:20.364120+00:00"
+}

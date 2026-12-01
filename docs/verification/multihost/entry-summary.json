@@ -1,24 +1,87 @@
 {
-  "checkedAt": "2026-11-29T16:23:28.733878+00:00",
-  "state": "prepared-awaiting-tailnet-owner",
-  "intendedUrl": "https://cinemax.tail411db8.ts.net",
-  "preparedNodes": [
+  "checkedAt": "2026-11-29T17:37:53.797391+00:00",
+  "state": "active-and-entry-failover-verified",
+  "url": "https://cinemax.tail411db8.ts.net",
+  "tailVIP": "100.123.128.10",
+  "activatedNodes": [
     "a",
     "b",
     "c"
   ],
-  "entryContainersStarted": 0,
-  "urlVerified": false,
-  "sourceMatchesPreparedConfiguration": true,
-  "readyInstancesAtLastInventory": 15,
-  "inventoryCheckedAt": "2026-11-29T16:18:29.951275+00:00",
-  "businessDataChanged": false,
-  "existingTailscaleIdentitiesChanged": false,
-  "supervisorTestsPassed": true,
-  "pending": [
-    "Define svc:cinemax and HTTPS/access policy in owner console",
-    "Supply private reusable preauthorized AUTH key tagged tag:cinemax-entry",
-    "Activate all three nodes and approve service hosts",
-    "Verify TLS, login/session, checkout and same-URL failover; coordinate absolute payment return URLs before cutover"
-  ]
+  "urlVerified": true,
+  "httpsCertificateValidation": true,
+  "strictNodeBusinessVerification": "NODE_TLS_REJECT_UNAUTHORIZED=1",
+  "readyInstances": 15,
+  "expectedInstances": 15,
+  "runningMainAndEntryContainers": 39,
+  "canonicalPaymentOriginAppliedOnAllNodes": true,
+  "businessFlowPassed": true,
+  "businessFixtureDisabled": true,
+  "browserLoginAndSameSessionPassed": true,
+  "browserFixtureDisabled": true,
+  "entryFaultTestPassed": true,
+  "entryPoliciesAndNodesRestored": true,
+  "browserChecks": [
+    {
+      "label": "initial",
+      "gateway": "c8be4665e49c",
+      "seconds": 1.528,
+      "sameOrigin": true,
+      "sameToken": true,
+      "websocketReceivedFrames": true
+    },
+    {
+      "label": "only-a",
+      "gateway": "81f8421dadeb",
+      "seconds": 19.861,
+      "sameOrigin": true,
+      "sameToken": true,
+      "websocketReceivedFrames": true
+    },
+    {
+      "label": "only-b",
+      "gateway": "c8be4665e49c",
+      "seconds": 18.135,
+      "sameOrigin": true,
+      "sameToken": true,
+      "websocketReceivedFrames": true
+    },
+    {
+      "label": "only-c",
+      "gateway": "25efb2ac3e07",
+      "seconds": 20.223,
+      "sameOrigin": true,
+      "sameToken": true,
+      "websocketReceivedFrames": true
+    },
+    {
+      "label": "restored",
+      "gateway": "25efb2ac3e07",
+      "seconds": 1.637,
+      "sameOrigin": true,
+      "sameToken": true,
+      "websocketReceivedFrames": true
+    }
+  ],
+  "activeFixtureAccounts": 0,
+  "postgresPrimary": "b",
+  "postgresTimeline": 13,
+  "toolUnitTests": {
+    "passed": 12,
+    "skipped": 1,
+    "failed": 0
+  },
+  "previousFailedAttemptPreserved": "entry-failover-attempt1.json",
+  "previousHarnessIssue": "Routing inferred from cached index.html headers; verifier stdin also needed explicit shutdown. Fixed fresh /health measurement and subprocess finalization.",
+  "databaseReinitialized": false,
+  "existingUserCredentialsChanged": false,
+  "limitations": [
+    "Entry-container faults only; application/data hosts remained running during the new browser test",
+    "Temporary read timeouts occurred; successful browser steps after routing changes took about 18\u201320 seconds",
+    "Browser verification reloads the same URL and preserves its session; not a promise of uninterrupted in-flight requests",
+    "No new physical-host power-off, partition/fencing, global RPO, real merchant or external SMTP acceptance",
+    "URL is private to the tailnet; a client without network/Tailscale connectivity cannot access it"
+  ],
+  "pending": [],
+  "passed": true
 }

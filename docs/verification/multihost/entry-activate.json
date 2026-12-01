@@ -1,0 +1,72 @@
+{
+  "startedAt": "2026-11-29T17:19:08.137031+00:00",
+  "action": "activate",
+  "intendedUrl": "https://cinemax.tail411db8.ts.net",
+  "activated": true,
+  "urlVerified": false,
+  "nodes": [
+    {
+      "node": "a",
+      "project": "cinema-entry-a",
+      "network": "cinema-lan-a_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "requiresOwnerApproval": true,
+      "passed": true
+    },
+    {
+      "node": "b",
+      "project": "cinema-entry-b",
+      "network": "cinema-lan-b_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "requiresOwnerApproval": true,
+      "passed": true
+    },
+    {
+      "node": "c",
+      "project": "cinema-entry-c",
+      "network": "cinema-lan-c_default",
+      "state": "running",
+      "tailscaleState": "Running",
+      "tags": [
+        "tag:cinemax-entry"
+      ],
+      "serviceHostStatus": [
+        {
+          "svc:cinemax": [
+            "100.123.128.10",
+            "fd7a:115c:a1e0::2c3a:800b"
+          ]
+        }
+      ],
+      "requiresOwnerApproval": true,
+      "passed": true
+    }
+  ],
+  "completedAt": "2026-11-29T17:19:13.235609+00:00",
+  "passed": true,
+  "pending": "Owner must define svc:cinemax, enable HTTPS, grant access and approve the three tagged hosts; then verify URL/failover."
+}
