@@ -1,8 +1,0 @@
-flowchart TB
- W["Một web khách hàng và quản trị"] -->|"HTTP / JSON, Socket.IO"| B["Một container backend
-5 process dùng supervisor"]
- B -->|"SQL / TCP 5432"| P[("PostgreSQL
-schema public")]
- B -->|"RESP / Pub/Sub"| R[(Redis)]
- B -->|"Kafka protocol"| K[("Kafka một broker")]
- B -. "Lỗi một process có thể dừng cả nhóm" .-> B

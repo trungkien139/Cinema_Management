@@ -1,8 +1,0 @@
-flowchart TB
- U["Khách hàng<br/>Quản trị viên"] -->|"HTTPS/WSS 443"| E["Tailscale Services<br/>3 entry A/B/C<br/>HAProxy + Nginx"]
- E -->|"HTTP JSON / WS"| A["5 service × 3 replica<br/>Catalog · Seat<br/>Booking/Auth<br/>Payment · Notification"]
- A -->|"SQL qua 6432"| P["PostgreSQL / Patroni<br/>1 primary + 2 standby<br/>5 database / role"]
- P <-->|"Lease 2379"| D["etcd A/B/C<br/>Quorum 2/3"]
- A <-->|"RESP / PubSub"| R["Redis 1 + 2 replica<br/>3 Sentinel"]
- A <-->|"Outbox / inbox"| K["Kafka 3 broker<br/>RF3 · min ISR2"]
- A -->|"SMTP STARTTLS 587"| M["Email xác nhận<br/>Tên gửi CineMax"]

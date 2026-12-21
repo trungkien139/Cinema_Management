@@ -1,6 +1,0 @@
-flowchart LR
- C["Catalog A/B\nRole cinema_catalog"] -->|"SQL / DML"| CD[("cinema_catalog\nPhim, phòng, suất, feed, sales journal")]
- S["Seat B/C\nRole cinema_seat"] -->|"SQL / DML"| SD[("cinema_seat\nGhế, hold, sales barrier")]
- B["Booking/Auth B/C\nRole cinema_booking"] -->|"SQL / DML"| BD[("cinema_booking\nUser, đơn, outbox, projection")]
- P["Payment B/C\nRole cinema_payment"] -->|"SQL / DML"| PD[("cinema_payment\nPayment, refund, audit")]
- N["Notification A/C\nRole cinema_notification"] -->|"SQL / DML"| ND[("cinema_notification\nInbox, aggregate, delivery")]

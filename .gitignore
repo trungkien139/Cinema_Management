@@ -35,3 +35,12 @@ docs/ver2/.runtime/
 
 # Local README contains credentials; keep it out of git.
 README.md
+
+# Final report, defense slides and definitions are kept locally only.
+BaoCaoTongKet*
+CineMax_BaoVe_*
+DINHNGHIA.*
+ERD_Tongquat.png
+docs/report/
+docs/slides/
+docs/ver2/

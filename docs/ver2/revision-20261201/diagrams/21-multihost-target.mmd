@@ -1,9 +1,0 @@
-flowchart TB
- U["Trình duyệt trong tailnet<br/>HTTPS/WSS · URL chung"] --> T["Tailscale Services<br/>Ba entry A/B/C"]
- T --> A["MÁY A · macOS ARM64<br/>100.90.1.98<br/>HAProxy · Nginx · entry<br/>Catalog · Seat · Booking/Auth<br/>Payment · Notification<br/>PG/Patroni · etcd<br/>Redis/Sentinel · Kafka"]
- T --> B["MÁY B · Windows<br/>100.89.119.61<br/>HAProxy · Nginx · entry<br/>Catalog · Seat · Booking/Auth<br/>Payment · Notification<br/>PG/Patroni · etcd<br/>Redis/Sentinel · Kafka"]
- T --> C["MÁY C · Windows<br/>100.93.150.22<br/>HAProxy · Nginx · entry<br/>Catalog · Seat · Booking/Auth<br/>Payment · Notification<br/>PG/Patroni · etcd<br/>Redis/Sentinel · Kafka"]
- A --> R["Mạng riêng Tailscale<br/>WAL · Raft · Redis replication · Kafka replication<br/>Mỗi máy giữ bản sao dữ liệu theo vai trò cụm"]
- B --> R
- C --> R
- A -.-> M["Quản trị/giám sát đặt trên A<br/>Portainer · Prometheus · Alertmanager<br/>Blackbox/exporter · Grafana native"]

@@ -1,9 +1,0 @@
-flowchart LR
- C[Khách hàng] -->|"Tra cứu, đặt và hủy vé"| S["CineMax
-Một web duy nhất"]
- A[Quản trị viên] -->|"Danh mục, kiểm vé, đối soát"| S
- S -->|"HTTPS, chữ ký VNPay"| V["Cổng thanh toán
-Tích hợp chưa nghiệm thu merchant"]
- S -->|SMTP| E[Hệ thống email]
- S -->|"Vé / QR và trạng thái"| C
- S -->|"Báo cáo vận hành"| A
