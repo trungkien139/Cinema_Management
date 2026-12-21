@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01",
+  "paymentA": "stopped by user; not restarted",
+  "paymentB": "stopped as reported by user",
+  "paymentC": "owner read-only state API returns HTTP200 via C:18082, x-instance-id=payment-c",
+  "failure": "C:14004 times out from Mac A and Booking A container; gateway A returns 502/504",
+  "windowsFirewallRule": "User reports successfully adding inbound TCP app-port allow rule; direct port still times out afterward",
+  "nextRequiredEvidence": [
+    "Docker published port on C",
+    "Windows listening address for 14004",
+    "Loopback readiness from Windows C"
+  ],
+  "paymentWriteTestPerformed": false
+}

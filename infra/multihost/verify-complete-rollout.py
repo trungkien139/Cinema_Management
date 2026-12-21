@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import urllib.request
 from portainer_control import Portainer
+from published_ports import published_port
 
 ROOT = Path(__file__).resolve().parents[2]
 NODES = {'a': (3, '100.90.1.98'), 'b': (5, '100.89.119.61'), 'c': (4, '100.93.150.22')}
@@ -19,6 +20,7 @@ PORTS = {'catalog': 14006, 'seat': 14001, 'booking': 14003, 'payment': 14004, 'n
 
 def run():
     client = Portainer()
+    port_config = dict(line.split("=",1) for line in (ROOT/"infra/multihost/.env").read_text().splitlines() if "=" in line and not line.lstrip().startswith("#"))
     configured=os.environ.get('COMPLETE_ACCEPTANCE_IMAGE_RECEIPT')
     if configured:
         manifest=json.loads((ROOT/configured).read_text())
@@ -44,7 +46,7 @@ def run():
             assert values['DATABASE_URL'].split('?', 1)[0].endswith('/cinema_' + service)
             assert values['PAYMENT_PROVIDER'] == 'mock' and values['ALLOW_MOCK_PAYMENTS'] == 'true'
             assert json.loads(client.exec(endpoint, actual['Id'], ['node', '-e', hash_js])) == expected
-            with urllib.request.urlopen(f'http://{ip}:{port}/ready', timeout=10) as response:
+            with urllib.request.urlopen(f'http://{ip}:{published_port(port_config,node,service)}/ready', timeout=10) as response:
                 assert response.status == 200
             app = {'service': service, 'readyHTTP': 200, 'nativeArchitecture': image['Architecture'], 'sourceHashesMatched': len(expected), 'database': 'cinema_' + service, 'paymentProvider': 'mock'}
             if service in ('booking', 'notification'):

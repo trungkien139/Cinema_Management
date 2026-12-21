@@ -1,0 +1,2301 @@
+{
+  "capturedOn": "2026-12-02",
+  "source": "PostgreSQL system catalogs; read-only; no application rows",
+  "tables": [
+    {
+      "oid": 25889,
+      "schema": "catalog",
+      "name": "catalog_events",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "event_id",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": "nextval('catalog.catalog_events_event_id_seq'::regclass)"
+        },
+        {
+          "attnum": 2,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "payload",
+          "cltype": "jsonb",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_events_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (event_id)"
+        }
+      ]
+    },
+    {
+      "oid": 25896,
+      "schema": "catalog",
+      "name": "catalog_imports",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "source_key",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "movie_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "source_data",
+          "cltype": "jsonb",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "imported_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_imports_movie_id_fkey",
+          "contype": "f",
+          "conkey": [
+            2
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 25915,
+          "definition": "FOREIGN KEY (movie_id) REFERENCES catalog.movies(movie_id)"
+        },
+        {
+          "name": "catalog_imports_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (source_key)"
+        }
+      ]
+    },
+    {
+      "oid": 25902,
+      "schema": "catalog",
+      "name": "catalog_revision",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "version",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": "0"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catalog_revision_id_check",
+          "contype": "c",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((id = 1))"
+        },
+        {
+          "name": "catalog_revision_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "oid": 25907,
+      "schema": "catalog",
+      "name": "events",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "event_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "title",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "count",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "banner",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "active",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "true"
+        },
+        {
+          "attnum": 6,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 7,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "events_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (event_id)"
+        }
+      ]
+    },
+    {
+      "oid": 25915,
+      "schema": "catalog",
+      "name": "movies",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "movie_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "title",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "genre",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "rating",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "poster",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "showtime_key",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "active",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "true"
+        },
+        {
+          "attnum": 8,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 9,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 10,
+          "name": "backdrop_url",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 11,
+          "name": "trailer_url",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 12,
+          "name": "duration",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 13,
+          "name": "release_date",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 14,
+          "name": "display_order",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "1000"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "movies_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (movie_id)"
+        },
+        {
+          "name": "movies_showtime_key_key",
+          "contype": "u",
+          "conkey": [
+            6
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "UNIQUE (showtime_key)"
+        }
+      ]
+    },
+    {
+      "oid": 25928,
+      "schema": "catalog",
+      "name": "room_seats",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "room_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "seat_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "seat_type",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'STANDARD'::text"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "room_seats_pkey",
+          "contype": "p",
+          "conkey": [
+            1,
+            2
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (room_id, seat_id)"
+        },
+        {
+          "name": "room_seats_room_id_fkey",
+          "contype": "f",
+          "conkey": [
+            1
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 25934,
+          "definition": "FOREIGN KEY (room_id) REFERENCES catalog.rooms(room_id)"
+        }
+      ]
+    },
+    {
+      "oid": 25934,
+      "schema": "catalog",
+      "name": "rooms",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "room_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "cinema_name",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "name",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "active",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "rooms_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (room_id)"
+        }
+      ]
+    },
+    {
+      "oid": 26011,
+      "schema": "catalog",
+      "name": "sales_operations",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "operation_id",
+          "cltype": "uuid",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 4,
+          "name": "finished_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "sales_operations_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (operation_id)"
+        },
+        {
+          "name": "sales_operations_status_check",
+          "contype": "c",
+          "conkey": [
+            2
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'COMMITTED'::text, 'ABORTED'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 25940,
+      "schema": "catalog",
+      "name": "showtimes",
+      "database": "cinema_catalog",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "movie_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "movie_title",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "showtime_key",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "label",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "starts_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "seat_price",
+          "cltype": "numeric(12,2)",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 8,
+          "name": "active",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "true"
+        },
+        {
+          "attnum": 9,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 10,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 11,
+          "name": "room_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'room-main'::text"
+        },
+        {
+          "attnum": 12,
+          "name": "ends_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 13,
+          "name": "quote_version",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": "1"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "showtimes_movie_id_fkey",
+          "contype": "f",
+          "conkey": [
+            2
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 25915,
+          "definition": "FOREIGN KEY (movie_id) REFERENCES catalog.movies(movie_id)"
+        },
+        {
+          "name": "showtimes_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (showtime_id)"
+        },
+        {
+          "name": "showtimes_room_id_fkey",
+          "contype": "f",
+          "conkey": [
+            11
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 25934,
+          "definition": "FOREIGN KEY (room_id) REFERENCES catalog.rooms(room_id)"
+        }
+      ]
+    },
+    {
+      "oid": 26075,
+      "schema": "seat",
+      "name": "sales_barrier",
+      "database": "cinema_seat",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "operation_id",
+          "cltype": "uuid",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "sales_barrier_id_check",
+          "contype": "c",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((id = 1))"
+        },
+        {
+          "name": "sales_barrier_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "oid": 26022,
+      "schema": "seat",
+      "name": "seat_holds",
+      "database": "cinema_seat",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "hold_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "seat_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "user_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'ACTIVE'::text"
+        },
+        {
+          "attnum": 6,
+          "name": "expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 8,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 9,
+          "name": "request_key",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "seat_holds_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (hold_id)"
+        },
+        {
+          "name": "seat_holds_seat_fkey",
+          "contype": "f",
+          "conkey": [
+            2,
+            3
+          ],
+          "confkey": [
+            2,
+            3
+          ],
+          "target_oid": 26031,
+          "definition": "FOREIGN KEY (showtime_id, seat_id) REFERENCES seat.seats(showtime_id, seat_id)"
+        },
+        {
+          "name": "seat_holds_status_check",
+          "contype": "c",
+          "conkey": [
+            5
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'CONFIRMED'::text, 'EXPIRED'::text, 'RELEASED'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26031,
+      "schema": "seat",
+      "name": "seats",
+      "database": "cinema_seat",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "seat_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'AVAILABLE'::text"
+        },
+        {
+          "attnum": 5,
+          "name": "hold_id",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "held_by",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "hold_expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 8,
+          "name": "version",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 9,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 10,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "seats_hold_id_fkey",
+          "contype": "f",
+          "conkey": [
+            5
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26022,
+          "definition": "FOREIGN KEY (hold_id) REFERENCES seat.seat_holds(hold_id) DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "name": "seats_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "seats_showtime_id_seat_id_key",
+          "contype": "u",
+          "conkey": [
+            2,
+            3
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "UNIQUE (showtime_id, seat_id)"
+        },
+        {
+          "name": "seats_status_check",
+          "contype": "c",
+          "conkey": [
+            4
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['AVAILABLE'::text, 'HELD'::text, 'BOOKED'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26084,
+      "schema": "booking",
+      "name": "bookings",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "user_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "movie_title",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "showtime_label",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "show_date",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "show_month",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 8,
+          "name": "show_year",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 9,
+          "name": "seat_ids",
+          "cltype": "text[]",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 10,
+          "name": "seat_price",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 11,
+          "name": "total_amount",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 12,
+          "name": "hold_ids",
+          "cltype": "text[]",
+          "not_null": true,
+          "default_value": "'{}'::text[]"
+        },
+        {
+          "attnum": 13,
+          "name": "hold_expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 14,
+          "name": "booking_status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'PENDING_PAYMENT'::text"
+        },
+        {
+          "attnum": 15,
+          "name": "payment_status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'UNPAID'::text"
+        },
+        {
+          "attnum": 16,
+          "name": "payment_ref",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 17,
+          "name": "refund_ref",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 18,
+          "name": "refunded_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 19,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 20,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 21,
+          "name": "request_key",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 22,
+          "name": "request_hash",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 23,
+          "name": "checked_in_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 24,
+          "name": "checked_in_by",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 25,
+          "name": "event_version",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 26,
+          "name": "show_starts_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 27,
+          "name": "show_ends_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 28,
+          "name": "snapshot_movie_id",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 29,
+          "name": "snapshot_room_id",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 30,
+          "name": "snapshot_room_name",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 31,
+          "name": "snapshot_cinema_name",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 32,
+          "name": "price_version",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 33,
+          "name": "payment_sync_pending",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "false"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "bookings_booking_status_check",
+          "contype": "c",
+          "conkey": [
+            14
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((booking_status = ANY (ARRAY['PENDING_PAYMENT'::text, 'PAYING'::text, 'BOOKED'::text, 'FAILED'::text, 'PAYMENT_REVIEW'::text, 'CANCELLING'::text, 'CANCELLED'::text])))"
+        },
+        {
+          "name": "bookings_checked_in_by_fkey",
+          "contype": "f",
+          "conkey": [
+            24
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26151,
+          "definition": "FOREIGN KEY (checked_in_by) REFERENCES booking.users(id)"
+        },
+        {
+          "name": "bookings_payment_status_check",
+          "contype": "c",
+          "conkey": [
+            15
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((payment_status = ANY (ARRAY['UNPAID'::text, 'PAID'::text, 'REFUNDED'::text])))"
+        },
+        {
+          "name": "bookings_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (booking_id)"
+        },
+        {
+          "name": "bookings_seat_price_check",
+          "contype": "c",
+          "conkey": [
+            10
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((seat_price > 0))"
+        },
+        {
+          "name": "bookings_total_amount_check",
+          "contype": "c",
+          "conkey": [
+            11
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((total_amount > 0))"
+        },
+        {
+          "name": "bookings_user_id_fkey",
+          "contype": "f",
+          "conkey": [
+            2
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26151,
+          "definition": "FOREIGN KEY (user_id) REFERENCES booking.users(id)"
+        }
+      ]
+    },
+    {
+      "oid": 26100,
+      "schema": "booking",
+      "name": "outbox",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "event_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "event_type",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "payload",
+          "cltype": "jsonb",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'PENDING'::text"
+        },
+        {
+          "attnum": 6,
+          "name": "attempts",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 7,
+          "name": "next_attempt_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 8,
+          "name": "last_error",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 9,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 10,
+          "name": "sent_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 11,
+          "name": "lease_owner",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 12,
+          "name": "lease_until",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "outbox_booking_id_fkey",
+          "contype": "f",
+          "conkey": [
+            2
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26084,
+          "definition": "FOREIGN KEY (booking_id) REFERENCES booking.bookings(booking_id)"
+        },
+        {
+          "name": "outbox_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (event_id)"
+        },
+        {
+          "name": "outbox_status_check",
+          "contype": "c",
+          "conkey": [
+            5
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'DEAD'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26110,
+      "schema": "booking",
+      "name": "projection_offsets",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "name",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "last_version",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 3,
+          "name": "synced_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "projection_offsets_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (name)"
+        }
+      ]
+    },
+    {
+      "oid": 26117,
+      "schema": "booking",
+      "name": "recovery_jobs",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "attempts",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 3,
+          "name": "next_attempt_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 4,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'PENDING'::text"
+        },
+        {
+          "attnum": 5,
+          "name": "last_error",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 7,
+          "name": "lease_owner",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 8,
+          "name": "lease_until",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 9,
+          "name": "lease_runs",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "recovery_jobs_booking_id_fkey",
+          "contype": "f",
+          "conkey": [
+            1
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26084,
+          "definition": "FOREIGN KEY (booking_id) REFERENCES booking.bookings(booking_id)"
+        },
+        {
+          "name": "recovery_jobs_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (booking_id)"
+        },
+        {
+          "name": "recovery_jobs_status_check",
+          "contype": "c",
+          "conkey": [
+            4
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'DONE'::text, 'REVIEW'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26128,
+      "schema": "booking",
+      "name": "refresh_tokens",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "attnum": 2,
+          "name": "token_hash",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "user_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "revoked",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "false"
+        },
+        {
+          "attnum": 6,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 7,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 8,
+          "name": "token_version",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "refresh_tokens_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "refresh_tokens_token_hash_key",
+          "contype": "u",
+          "conkey": [
+            2
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "UNIQUE (token_hash)"
+        },
+        {
+          "name": "refresh_tokens_user_id_fkey",
+          "contype": "f",
+          "conkey": [
+            3
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26151,
+          "definition": "FOREIGN KEY (user_id) REFERENCES booking.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "oid": 26138,
+      "schema": "booking",
+      "name": "reporting_sessions",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "showtime_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "event_version",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "payload",
+          "cltype": "jsonb",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "deleted",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "false"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "reporting_sessions_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (showtime_id)"
+        }
+      ]
+    },
+    {
+      "oid": 26144,
+      "schema": "booking",
+      "name": "ticket_scans",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "scanned_by",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "result",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "ticket_scans_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "ticket_scans_scanned_by_fkey",
+          "contype": "f",
+          "conkey": [
+            3
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26151,
+          "definition": "FOREIGN KEY (scanned_by) REFERENCES booking.users(id)"
+        }
+      ]
+    },
+    {
+      "oid": 26151,
+      "schema": "booking",
+      "name": "users",
+      "database": "cinema_booking",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "full_name",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "email",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "phone",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 5,
+          "name": "avatar_url",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 6,
+          "name": "active",
+          "cltype": "boolean",
+          "not_null": true,
+          "default_value": "true"
+        },
+        {
+          "attnum": 7,
+          "name": "password_reset_token_hash",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "''::text"
+        },
+        {
+          "attnum": 8,
+          "name": "password_reset_expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 9,
+          "name": "password_hash",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 10,
+          "name": "role",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'CUSTOMER'::text"
+        },
+        {
+          "attnum": 11,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 12,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 13,
+          "name": "token_version",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "users_email_key",
+          "contype": "u",
+          "conkey": [
+            3
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "UNIQUE (email)"
+        },
+        {
+          "name": "users_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "users_role_check",
+          "contype": "c",
+          "conkey": [
+            10
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((role = ANY (ARRAY['CUSTOMER'::text, 'ADMIN'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26235,
+      "schema": "payment",
+      "name": "payment_attempts",
+      "database": "cinema_payment",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "id",
+          "cltype": "bigint",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "payment_ref",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "outcome",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "details",
+          "cltype": "jsonb",
+          "not_null": true,
+          "default_value": "'{}'::jsonb"
+        },
+        {
+          "attnum": 5,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "payment_attempts_payment_ref_fkey",
+          "contype": "f",
+          "conkey": [
+            2
+          ],
+          "confkey": [
+            1
+          ],
+          "target_oid": 26243,
+          "definition": "FOREIGN KEY (payment_ref) REFERENCES payment.payments(payment_ref)"
+        },
+        {
+          "name": "payment_attempts_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "oid": 26243,
+      "schema": "payment",
+      "name": "payments",
+      "database": "cinema_payment",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "payment_ref",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "user_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "amount",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "provider",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'VNPAY'::text"
+        },
+        {
+          "attnum": 6,
+          "name": "provider_txn_ref",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 7,
+          "name": "provider_transaction_no",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 8,
+          "name": "provider_paid_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 9,
+          "name": "processing_started_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 10,
+          "name": "refund_request_id",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 11,
+          "name": "refunded_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 12,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 13,
+          "name": "expires_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 14,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 15,
+          "name": "updated_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 16,
+          "name": "requested_outcome",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 17,
+          "name": "provider_payload",
+          "cltype": "jsonb",
+          "not_null": false,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "payments_amount_check",
+          "contype": "c",
+          "conkey": [
+            4
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((amount > 0))"
+        },
+        {
+          "name": "payments_booking_id_key",
+          "contype": "u",
+          "conkey": [
+            2
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "UNIQUE (booking_id)"
+        },
+        {
+          "name": "payments_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (payment_ref)"
+        },
+        {
+          "name": "payments_status_check",
+          "contype": "c",
+          "conkey": [
+            12
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'PAID'::text, 'FAILED'::text, 'REFUND_PENDING'::text, 'REFUNDED'::text, 'REVIEW'::text])))"
+        }
+      ]
+    },
+    {
+      "oid": 26278,
+      "schema": "notification",
+      "name": "notification_aggregates",
+      "database": "cinema_notification",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "last_version",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "notification_aggregates_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (booking_id)"
+        }
+      ]
+    },
+    {
+      "oid": 26283,
+      "schema": "notification",
+      "name": "notification_errors",
+      "database": "cinema_notification",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "source_key",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "payload",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "error",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "notification_errors_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (source_key)"
+        }
+      ]
+    },
+    {
+      "oid": 26289,
+      "schema": "notification",
+      "name": "notifications",
+      "database": "cinema_notification",
+      "columns": [
+        {
+          "attnum": 1,
+          "name": "event_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 2,
+          "name": "booking_id",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 3,
+          "name": "recipient",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 4,
+          "name": "subject",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 5,
+          "name": "content",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": null
+        },
+        {
+          "attnum": 6,
+          "name": "status",
+          "cltype": "text",
+          "not_null": true,
+          "default_value": "'PENDING'::text"
+        },
+        {
+          "attnum": 7,
+          "name": "attempts",
+          "cltype": "integer",
+          "not_null": true,
+          "default_value": "0"
+        },
+        {
+          "attnum": 8,
+          "name": "next_attempt_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 9,
+          "name": "last_error",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 10,
+          "name": "created_at",
+          "cltype": "timestamp with time zone",
+          "not_null": true,
+          "default_value": "now()"
+        },
+        {
+          "attnum": 11,
+          "name": "sent_at",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 12,
+          "name": "delivery_owner",
+          "cltype": "text",
+          "not_null": false,
+          "default_value": null
+        },
+        {
+          "attnum": 13,
+          "name": "delivery_lease_until",
+          "cltype": "timestamp with time zone",
+          "not_null": false,
+          "default_value": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "notifications_pkey",
+          "contype": "p",
+          "conkey": [
+            1
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "PRIMARY KEY (event_id)"
+        },
+        {
+          "name": "notifications_status_check",
+          "contype": "c",
+          "conkey": [
+            6
+          ],
+          "confkey": null,
+          "target_oid": 0,
+          "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'DEAD'::text])))"
+        }
+      ]
+    }
+  ]
+}

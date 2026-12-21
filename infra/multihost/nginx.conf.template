@@ -28,12 +28,13 @@ upstream bookings {
   server ${IP_C}:14003 backup max_fails=1 fail_timeout=5s;
   keepalive 16;
 }
+# Windows C publishes Payment on 24004; app/container port remains 4004.
 upstream payments {
   zone payments 64k;
   server payment:4004 resolve max_fails=1 fail_timeout=5s;
   server ${IP_A}:14004 backup max_fails=1 fail_timeout=5s;
   server ${IP_B}:14004 backup max_fails=1 fail_timeout=5s;
-  server ${IP_C}:14004 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:24004 backup max_fails=1 fail_timeout=5s;
   keepalive 16;
 }
 upstream notifications {

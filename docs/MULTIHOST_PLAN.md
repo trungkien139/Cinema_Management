@@ -1,3 +1,9 @@
+## Cập nhật 02/12/2026 — cổng Payment trên Windows C
+
+Windows C từ chối bind TCP 14004 ngay cả với .NET. Đã tạo lại riêng Payment C, giữ nguyên image/Env/database/volume/network và chuyển publish sang `24004:4004`; `.env` C có `PAYMENT_HOST_PORT=24004`. A lưu `PAYMENT_PORT_C=24004`; readiness/metrics và cấu hình giám sát đã dùng cổng mới. Nginx A/B/C đã đổi peer C sang 24004; B đã xác nhận syntax check và reload thành công. Đường gọi qua cả ba gateway đã đạt HTTP200 từ payment-c. C giữ thêm tuyến tương thích cho địa chỉ/công cụ cũ bằng Tailscale Serve trên Windows C: `14004 → 127.0.0.1:24004`; đây là tương thích địa chỉ, không tăng số replica.
+
+Probe trực tiếp C, qua gateway A/B/C và địa chỉ cũ đều HTTP200 từ `payment-c`. Luồng mock qua URL chung đã đạt BOOKED/PAID và đúng một payment; fixture đã hủy/hoàn, khóa tài khoản. Xem `docs/verification/demo-manual/kb23-flow-20261202.json` và KB2.3 trong DEMO.md. Payment A/B được giữ dừng để người dùng tiếp tục demo; kết quả này không đại diện snapshot 15/15 ready. B đã hoàn tất bước `-GatewayOnly`. Forward 14004 hiện vẫn giữ; nếu gỡ về sau phải cập nhật cả các công cụ kiểm tra địa chỉ cũ. Không thay đổi cụm database hay quorum.
+
 # CineMax multihost — trạng thái vận hành và kế hoạch tiếp theo
 
 **Cập nhật: 30/11/2026, múi giờ Việt Nam — topology cấu hình: 15 instance ứng dụng.** Đây là tài liệu hiện hành cho cụm **một Mac và hai Windows, kết nối qua Tailscale**. Phân biệt nghiệm thu lúc cả ba máy online với trạng thái kết nối cuối phiên ở checkpoint bên dưới.

@@ -1,6 +1,7 @@
 import {sampleTickets} from "./adminSamples";
 import { useEffect, useState } from "react";
 import { bookingApi, catalogApi } from "../../services/apiClientFixed";
+import { overlappingShowtimes, showtimeRange } from "./showtimeSchedule";
 const emptyRoom = {
   name: "",
   cinemaName: "CineMax",
@@ -24,6 +25,7 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
     [editingRoom, setEditingRoom] = useState("");
   const [showForm, setShowForm] = useState(emptyShow),
     [editingShow, setEditingShow] = useState("");
+  const scheduleConflicts = overlappingShowtimes(shows, showForm, editingShow);
   const [tickets,setTickets]=useState([]),[preview,setPreview]=useState(false),[ticketError,setTicketError]=useState('');
   async function loadTickets(){try{setTickets((await bookingApi.get('/admin/check-in/tickets')).data.items);setTicketError('');}catch{setTicketError('Chưa tải được danh sách vé. Kiểm tra kết nối hoặc xem dữ liệu mẫu.');}}
   useEffect(()=>{if(activeSection==='checkin')loadTickets();},[activeSection]);
@@ -60,7 +62,8 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
       await onChanged?.();
     } catch (e) {
       const code=e.response?.data?.error;
-      setError({SERVICE_NOT_READY:'Cụm dữ liệu chưa sẵn sàng. Bật Docker/Tailscale trên B/C trước khi tạo vé mẫu.',SAMPLES_REQUIRE_MOCK_PAYMENT:'Chỉ tạo vé mẫu khi thanh toán mock đang bật.',SAMPLE_REQUIRES_FUTURE_SHOW_AND_AVAILABLE_SEAT:'Cần có suất chiếu tương lai và ghế trống để tạo vé mẫu.',SAMPLES_REQUIRE_OWNED_GMAIL_SMTP:'Cần cấu hình Gmail SMTP của dự án để nhận thông báo mẫu.'}[code]||code||e.message||'Thao tác thất bại');
+      setError({ROOM_SCHEDULE_OVERLAP:'Phòng đã có suất chiếu trong khoảng thời gian này. Chọn phòng khác hoặc đổi giờ bắt đầu/kết thúc. Suất mới có thể bắt đầu ngay khi suất trước kết thúc.',INVALID_SHOWTIME_RANGE:'Giờ kết thúc phải sau giờ bắt đầu; một suất chiếu không được dài quá 8 giờ.',SHOWTIME_IN_PAST:'Giờ bắt đầu suất mới phải ở tương lai.',SHOWTIME_HAS_BOOKINGS:'Suất này đã có đặt vé hoặc giữ ghế, không thể thay đổi phòng, phim, thời gian hoặc giá vé.',ROOM_OR_MOVIE_NOT_AVAILABLE:'Phòng hoặc phim không còn hoạt động. Vui lòng chọn lại.',SERVICE_NOT_READY:'Cụm dữ liệu chưa sẵn sàng. Bật Docker/Tailscale trên B/C trước khi tạo vé mẫu.',SAMPLES_REQUIRE_MOCK_PAYMENT:'Chỉ tạo vé mẫu khi thanh toán mock đang bật.',SAMPLE_REQUIRES_FUTURE_SHOW_AND_AVAILABLE_SEAT:'Cần có suất chiếu tương lai và ghế trống để tạo vé mẫu.',SAMPLES_REQUIRE_OWNED_GMAIL_SMTP:'Cần cấu hình Gmail SMTP của dự án để nhận thông báo mẫu.'}[code]||code||e.message||'Thao tác thất bại');
+      if (code === 'ROOM_SCHEDULE_OVERLAP') await load();
     } finally {
       setBusy(false);
     }
@@ -228,6 +231,15 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
         {field(showForm, setShowForm, "startsAt", "Bắt đầu", "datetime-local")}
         {field(showForm, setShowForm, "endsAt", "Kết thúc", "datetime-local")}
         {field(showForm, setShowForm, "seatPrice", "Giá vé", "number")}
+        {scheduleConflicts.length ? (
+          <div className="admin-notice error-text" role="alert">
+            <strong>Khoảng giờ đã trùng lịch của phòng đã chọn:</strong>
+            <ul>{scheduleConflicts.map((show) => (
+              <li key={show.showtimeId}>{show.movieTitle} · {show.roomName} · {showtimeRange(show)}</li>
+            ))}</ul>
+            Chọn phòng khác hoặc đặt giờ bắt đầu từ sau giờ kết thúc suất trước.
+          </div>
+        ) : null}
         <button disabled={busy} type="submit">
           {editingShow ? "Lưu suất" : "Tạo suất"}
         </button>
@@ -246,7 +258,7 @@ export function OperationsPanel({ movies, onChanged, activeSection = "rooms", se
       <h3 className="admin-list-heading">Danh sách suất chiếu</h3>
       {shows.map((s) => (
         <div className="admin-operation-row" key={s.showtimeId}>
-          {s.movieTitle} · {s.roomName ? `${s.roomName} · ` : ""}{new Date(s.startsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} ·{" "}
+          {s.movieTitle} · {s.roomName ? `${s.roomName} · ` : ""}{showtimeRange(s)} ·{" "}
           {s.label}
           <button
             onClick={() => {

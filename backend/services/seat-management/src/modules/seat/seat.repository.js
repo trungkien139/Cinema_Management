@@ -56,17 +56,44 @@ async function updateSeatWithVersion({
   return mapSeat(rows[0]);
 }
 
+// The room layout of a showtime (seat ids/types) almost never changes, but fetching
+// it costs an internal HTTP call to Catalog on every seat-map read. Cache it briefly
+// in-process. Seat status is never cached: it is always read fresh below, and every
+// hold/confirm path validates against Catalog itself rather than this cache.
+const LAYOUT_TTL_MS = Number(process.env.SEAT_LAYOUT_TTL_MS ?? 15000);
+const LAYOUT_MAX = 500;
+const layouts = new Map(); // showtimeId -> { expiresAt, seats }
+const layoutLoads = new Map(); // showtimeId -> Promise
+
+async function showtimeLayout(showtimeId) {
+  if (LAYOUT_TTL_MS <= 0) {
+    return (await require("../../../../../shared/inventory").getShowtime(pool, showtimeId)).seats;
+  }
+  const hit = layouts.get(showtimeId);
+  if (hit && hit.expiresAt > Date.now()) return hit.seats;
+  if (!layoutLoads.has(showtimeId)) {
+    layoutLoads.set(
+      showtimeId,
+      require("../../../../../shared/inventory")
+        .getShowtime(pool, showtimeId)
+        .then((session) => {
+          if (layouts.size >= LAYOUT_MAX) layouts.delete(layouts.keys().next().value);
+          layouts.set(showtimeId, { expiresAt: Date.now() + LAYOUT_TTL_MS, seats: session.seats });
+          return session.seats;
+        })
+        .finally(() => layoutLoads.delete(showtimeId)),
+    );
+  }
+  return layoutLoads.get(showtimeId);
+}
+
 async function listSeats(showtimeId) {
   if (require("../../../../../shared/domains").enabled()) {
-    const session =
-      await require("../../../../../shared/inventory").getShowtime(
-        pool,
-        showtimeId,
-      );
+    const layoutSeats = await showtimeLayout(showtimeId);
     const current = (
       await pool.query("SELECT * FROM seats WHERE showtime_id=$1", [showtimeId])
     ).rows;
-    return session.seats.map((seat) =>
+    return layoutSeats.map((seat) =>
       mapSeat(
         current.find((s) => s.seat_id === seat.seat_id) || {
           showtime_id: showtimeId,

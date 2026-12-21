@@ -38,6 +38,8 @@ async function preflight(targets, transport, report, timeoutMs = 12000) {
 async function race(users, body, report, timeoutMs = 60000) {
   // All requests are dispatched together, exactly once with their original stable keys.
   // Do not retry writes: an absent response may still have committed a booking.
+
+  // đồng thời gửi 20 requests 
   const results = await Promise.all(users.map(async (user, index) => {
     const start = Date.now();
     try {
@@ -50,6 +52,7 @@ async function race(users, body, report, timeoutMs = 60000) {
         durationMs: Date.now() - start, transportError: failure(error) };
     }
   }));
+
   report.attempts = results;
   report.statuses = results.filter(r => r.status !== null).map(r => r.status);
   report.instances = results.filter(r => r.status !== null).map(r => r.instance);
@@ -62,6 +65,8 @@ async function race(users, body, report, timeoutMs = 60000) {
   return results;
 }
 
+
+// kiểm chứng 1 thành công, 19 lỗi
 function assertContention(report) {
   assert.equal(report.responseCount, report.clientCount, 'Every contender must receive an HTTP response: '
     + report.transportFailures.map(r => `client ${r.client}/${r.host}: ${r.transportError.code || r.transportError.name}`).join('; '));

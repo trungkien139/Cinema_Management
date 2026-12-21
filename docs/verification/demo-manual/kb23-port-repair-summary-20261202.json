@@ -1,0 +1,172 @@
+{
+  "dateLocal": "2026-12-02",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "rootCause": "Native Windows C TCP bind on 14004 was denied, including a standalone .NET test; host 24004 bind succeeded.",
+  "runtime": {
+    "paymentC": "24004:4004; original image/env/mounts/network retained by scoped repair",
+    "gatewayA": "C:24004",
+    "gatewayC": "C:24004",
+    "gatewayB": "User confirmed Gateway b updated to C:24004, Nginx syntax valid and reload signalled; owner-state request through B verified HTTP200 payment-c.",
+    "paymentA": "left stopped for user demo",
+    "paymentB": "left as stopped by user; not changed by repair",
+    "databasesChanged": false,
+    "quorumChanged": false
+  },
+  "routing": {
+    "startedAt": "2026-12-01T17:32:27.090Z",
+    "readOnly": true,
+    "checks": [
+      {
+        "name": "payment-c-direct",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 289
+      },
+      {
+        "name": "payment-through-gateway-c",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 901
+      },
+      {
+        "name": "payment-through-gateway-a",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 368
+      },
+      {
+        "name": "payment-through-gateway-b",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 8728
+      },
+      {
+        "name": "payment-c-legacy-endpoint",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 247
+      }
+    ],
+    "passed": true,
+    "completedAt": "2026-12-01T17:32:35.864Z"
+  },
+  "fullSharedUrlFlow": {
+    "startedAt": "2026-12-01T17:32:35.946Z",
+    "passed": true,
+    "provider": "mock",
+    "origin": "https://cinemax.tail411db8.ts.net",
+    "paymentHostPortC": 24004,
+    "steps": [
+      {
+        "route": "/api/auth/register",
+        "method": "POST",
+        "status": 201,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/auth/login",
+        "method": "POST",
+        "status": 200,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/catalog/showtimes",
+        "method": "GET",
+        "status": 200,
+        "instance": "catalog-c"
+      },
+      {
+        "route": "/api/seats/d0e54f90-541c-40a9-89e6-53d37c34b9fa",
+        "method": "GET",
+        "status": 200,
+        "instance": "seat-c"
+      },
+      {
+        "route": "/api/bookings/create",
+        "method": "POST",
+        "status": 201,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/bookings/pay",
+        "method": "POST",
+        "status": 200,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/bookings/mock-payment",
+        "method": "POST",
+        "status": 200,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/bookings/status/9589fca7-c86a-0d56-7a0d-e9b9d37137ed",
+        "method": "GET",
+        "status": 200,
+        "instance": "booking-c"
+      },
+      {
+        "route": "/api/bookings/9589fca7-c86a-0d56-7a0d-e9b9d37137ed",
+        "method": "DELETE",
+        "status": 200,
+        "instance": "booking-c"
+      }
+    ],
+    "bookingId": "9589fca7-c86a-0d56-7a0d-e9b9d37137ed",
+    "paymentRef": "dbfb81b6816e48168eae0fcc4b1b561a",
+    "paid": true,
+    "providerStored": "MOCK",
+    "singleMockPayment": true,
+    "fixtureCancelled": true,
+    "fixtureRefunded": true,
+    "fixtureAccountDisabled": true,
+    "completedAt": "2026-12-01T17:33:01.975Z"
+  },
+  "monitoring": "Prometheus live configuration reloaded; C payment metrics/readiness use 24004",
+  "verification": {
+    "nodeUnitTests": 8,
+    "publishedPortUnitTests": 3,
+    "startupUnitTests": 4,
+    "firstFlowHarnessFailurePreserved": "kb23-flow-attempt1-20261202.json"
+  },
+  "remainingConfigurationMaintenance": "Legacy C:14004 forward retained intentionally for older tools and the legacy endpoint probe; no further B configuration update is pending.",
+  "gatewayBConfigurationUpdateConfirmed": true,
+  "routingAfterBConfirmation": {
+    "startedAt": "2026-12-01T17:37:28.929Z",
+    "readOnly": true,
+    "checks": [
+      {
+        "name": "payment-c-direct",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 358
+      },
+      {
+        "name": "payment-through-gateway-c",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 966
+      },
+      {
+        "name": "payment-through-gateway-a",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 418
+      },
+      {
+        "name": "payment-through-gateway-b",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 6315
+      },
+      {
+        "name": "payment-c-legacy-endpoint",
+        "status": 200,
+        "instance": "payment-c",
+        "durationMs": 324
+      }
+    ],
+    "passed": true,
+    "completedAt": "2026-12-01T17:37:35.281Z"
+  }
+}

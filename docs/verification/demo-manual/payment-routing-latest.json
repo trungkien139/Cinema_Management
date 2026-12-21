@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-12-01T17:38:47.879Z",
+  "readOnly": true,
+  "checks": [
+    {
+      "name": "payment-c-direct",
+      "status": 200,
+      "instance": "payment-c",
+      "durationMs": 268
+    },
+    {
+      "name": "payment-through-gateway-c",
+      "status": 200,
+      "instance": "payment-c",
+      "durationMs": 870
+    },
+    {
+      "name": "payment-through-gateway-a",
+      "status": 200,
+      "instance": "payment-c",
+      "durationMs": 347
+    },
+    {
+      "name": "payment-through-gateway-b",
+      "status": 200,
+      "instance": "payment-c",
+      "durationMs": 5692
+    },
+    {
+      "name": "payment-c-legacy-endpoint",
+      "status": 200,
+      "instance": "payment-c",
+      "durationMs": 222
+    }
+  ],
+  "passed": true,
+  "completedAt": "2026-12-01T17:38:53.622Z"
+}

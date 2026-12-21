@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-01T15:19:42.829Z",
+  "startedAt": "2026-12-02T10:24:25.619Z",
   "passed": true,
   "hosts": [
     "a",
@@ -14,7 +14,7 @@
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 3007,
+      "durationMs": 228,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -23,7 +23,7 @@
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 484,
+      "durationMs": 1472,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -32,61 +32,61 @@
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 3851,
+      "durationMs": 1210,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
     {
       "client": 4,
       "host": "a",
-      "status": 409,
+      "status": 201,
       "instance": "booking-a",
-      "durationMs": 2636,
-      "bookingId": null,
-      "error": "SEAT_BUSY"
+      "durationMs": 392,
+      "bookingId": "4de58818-3fed-6bb3-8a9d-1d35be2ee54c",
+      "error": null
     },
     {
       "client": 5,
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 577,
+      "durationMs": 3058,
       "bookingId": null,
-      "error": "SEAT_BUSY"
+      "error": "SEAT_UNAVAILABLE"
     },
     {
       "client": 6,
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 3564,
+      "durationMs": 1477,
       "bookingId": null,
-      "error": "SEAT_BUSY"
+      "error": "SEAT_UNAVAILABLE"
     },
     {
       "client": 7,
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 4291,
+      "durationMs": 255,
       "bookingId": null,
-      "error": "SEAT_UNAVAILABLE"
+      "error": "SEAT_BUSY"
     },
     {
       "client": 8,
       "host": "b",
-      "status": 201,
+      "status": 409,
       "instance": "booking-b",
-      "durationMs": 907,
-      "bookingId": "cad096c9-8b33-264f-a63f-f3f8c34a35e1",
-      "error": null
+      "durationMs": 2088,
+      "bookingId": null,
+      "error": "SEAT_UNAVAILABLE"
     },
     {
       "client": 9,
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 4090,
+      "durationMs": 1238,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -95,16 +95,16 @@
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 6147,
+      "durationMs": 255,
       "bookingId": null,
-      "error": "SEAT_UNAVAILABLE"
+      "error": "SEAT_BUSY"
     },
     {
       "client": 11,
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 481,
+      "durationMs": 1819,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -113,7 +113,7 @@
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 4405,
+      "durationMs": 934,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -122,7 +122,7 @@
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 3524,
+      "durationMs": 238,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -131,7 +131,7 @@
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 576,
+      "durationMs": 1305,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -140,7 +140,7 @@
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 5962,
+      "durationMs": 1043,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -149,16 +149,16 @@
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 3127,
+      "durationMs": 287,
       "bookingId": null,
-      "error": "SEAT_BUSY"
+      "error": "SEAT_UNAVAILABLE"
     },
     {
       "client": 17,
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 486,
+      "durationMs": 1428,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -167,7 +167,7 @@
       "host": "c",
       "status": 409,
       "instance": "booking-c",
-      "durationMs": 4403,
+      "durationMs": 995,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -176,7 +176,7 @@
       "host": "a",
       "status": 409,
       "instance": "booking-a",
-      "durationMs": 4274,
+      "durationMs": 265,
       "bookingId": null,
       "error": "SEAT_BUSY"
     },
@@ -185,7 +185,7 @@
       "host": "b",
       "status": 409,
       "instance": "booking-b",
-      "durationMs": 530,
+      "durationMs": 1570,
       "bookingId": null,
       "error": "SEAT_BUSY"
     }
@@ -194,11 +194,11 @@
     409,
     409,
     409,
-    409,
-    409,
-    409,
-    409,
     201,
+    409,
+    409,
+    409,
+    409,
     409,
     409,
     409,
@@ -242,7 +242,7 @@
       "base": "http://100.90.1.98:5174",
       "status": 401,
       "instance": "booking-a",
-      "durationMs": 3008,
+      "durationMs": 63,
       "passed": true
     },
     {
@@ -250,7 +250,7 @@
       "base": "http://100.89.119.61:5174",
       "status": 401,
       "instance": "booking-b",
-      "durationMs": 260,
+      "durationMs": 215,
       "passed": true
     },
     {
@@ -258,14 +258,14 @@
       "base": "http://100.93.150.22:5174",
       "status": 401,
       "instance": "booking-c",
-      "durationMs": 257,
+      "durationMs": 65,
       "passed": true
     }
   ],
-  "movieTitle": "Top Gun: Maverick",
-  "startsAt": "2026-12-02T02:00:00.000Z",
+  "movieTitle": "The Batman",
+  "startsAt": "2026-12-02T14:00:00.000Z",
   "seatId": "A1",
-  "showtimeId": "d0e54f90-541c-40a9-89e6-53d37c34b9fa",
+  "showtimeId": "28cd3244-54b2-441c-9450-0cae3f192f4d",
   "responseCount": 20,
   "transportFailures": [],
   "responsesByHost": {
@@ -283,5 +283,5 @@
     }
   },
   "fixtureBookingsFound": 1,
-  "completedAt": "2026-12-01T15:21:23.527Z"
+  "completedAt": "2026-12-02T10:24:47.856Z"
 }

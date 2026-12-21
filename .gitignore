@@ -32,3 +32,6 @@ infra/multihost/.runtime/
 
 # Private Office source backups.
 docs/ver2/.runtime/
+
+# Local README contains credentials; keep it out of git.
+README.md
