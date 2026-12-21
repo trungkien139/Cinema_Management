@@ -22,7 +22,7 @@ spec.loader.exec_module(cutover)
 
 def run():
     paths = [ROOT / name for name in ['DEMO.md', 'system-review.md', 'docs/MULTIHOST_PLAN.md', 'docs/ADMIN_ANALYTICS.md', 'docs/PERFORMANCE.md', 'docs/verification/performance/check-ui.cjs', 'docs/verification/performance/admin-live.png', 'start-dev.sh', 'backend/scripts/verify-admin-rollout.js', 'backend/scripts/recover-booking-notification.js', 'backend/test/booking-email.test.js', 'backend/test/seat-overview.test.js', 'backend/scripts/benchmark-multihost.js', 'docs/verification/multihost/start-dev-status.json']]
-    paths += [HERE / name for name in ['PROVIDERS.md', '.env.example', 'start-all.py', 'deploy-complete-remote.py', 'deploy-integrations-a.py', 'stage-startup-delta.py', 'performance-config.py', 'apply-performance-edge.py', 'nginx.conf.template', 'verify-complete-rollout.py', 'sync-handoff-files.py']]
+    paths += [HERE / name for name in ['PROVIDERS.md', '.env.example', 'start-all.py', 'deploy-complete-remote.py', 'deploy-integrations-a.py', 'stage-startup-delta.py', 'performance-config.py', 'apply-performance-edge.py', 'nginx.conf.template','published_ports.py', 'repair-payment-port.ps1', 'repair-payment-port.js', 'PAYMENT_PORT_REPAIR.md', 'verify-complete-rollout.py', 'sync-handoff-files.py']]
     paths += list((ROOT / 'docs/verification/complete-rollout').glob('*.json'))
     paths += list((ROOT / 'docs/verification/admin-mail-fix').glob('*.json'))
     if os.environ.get('PUBLISH_PERFORMANCE_WEB')=='true':

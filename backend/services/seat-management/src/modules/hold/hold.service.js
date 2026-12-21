@@ -14,6 +14,7 @@ function idempotencyKey(showtimeId, seatId, requestKey) {
   return `idempotency:hold:${showtimeId}:${seatId}:${requestKey}`;
 }
 
+// Redis NX chỉ tạo khóa khi khóa chưa tồn tại, nếu không lấy được khóa --> báo lỗi "Seat busy"
 async function acquireLock(redisClient, key, value, ttlMs) {
   return (await redisClient.set(key, value, "PX", ttlMs, "NX")) === "OK";
 }

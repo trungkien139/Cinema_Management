@@ -138,11 +138,31 @@ Sau khi đủ 15/15 trở lại:
 
 ### KB2.3 — Dừng hai Payment instance, chỉ còn một
 
-1. Stop **payment A và payment B**, đợi cả hai stopped/exited; để Payment C chạy.
-2. Tạo/thanh toán một đơn từ website A, xem log Payment C.
-3. Start lại A/B, chờ đủ ba Payment ready.
+**Cấu hình đã sửa và kiểm chứng ngày 02/12/2026 (giờ Việt Nam):** Payment C chạy cổng **4004 trong container**, publish ra **24004 trên Windows C**. Windows C từ chối bind 14004, kể cả phép thử .NET ngoài Docker. Gateway **A/B/C đều đã được cập nhật sang C:24004**; B đã báo `nginx -t` thành công và reload. C vẫn giữ tuyến **Tailscale Serve TCP C:14004 → 127.0.0.1:24004** để tương thích các công cụ/địa chỉ cũ. Đây là chuyển tiếp riêng trong tailnet, không phải một Payment replica mới.
 
-**Đạt khi:** chỉ Payment C còn sống mà giao dịch mới vẫn hoàn tất.
+1. Kiểm tra Catalog, Seat, Booking, Notification, gateway và tầng dữ liệu còn hoạt động. Stop **payment A và payment B**, đợi stopped/exited; giữ **payment C** healthy.
+2. Trên Mac A, chạy kiểm tra **chỉ đọc** trước khi tạo giao dịch:
+
+       node backend/scripts/verify-payment-routing.js
+
+   Các dòng kiểm tra phải có **HTTP 200, instance payment-c**: Payment C trực tiếp cổng 24004; gateway A/B/C; địa chỉ tương thích C:14004. Report nằm tại `docs/verification/demo-manual/payment-routing-latest.json`. Phép thử chỉ gọi readiness và tra trạng thái với mã probe, không khởi tạo hay xác nhận thanh toán.
+3. Để chứng minh rõ gateway A chuyển tuyến: mở **http://100.90.1.98:5174**. Để trình diễn trải nghiệm người dùng, có thể dùng **https://cinemax.tail411db8.ts.net**; cần xem log theo booking ID vì URL chung có thể chọn entry khác.
+4. Chọn suất/ghế đang mở bán, tạo một đơn mới còn thời hạn giữ ghế và ghi booking ID. Bấm xác nhận thanh toán khi A/B Payment vẫn stopped.
+5. Trong log Payment C, tìm cùng booking ID, route `/mock/complete` và outcome 200. Trên trang Vé của tôi, xác nhận cùng booking ID đã thanh toán. Header của API Booking có thể vẫn là `booking-a/b/c`, nên không dùng header đó để xác định Payment xử lý.
+6. Lưu bằng chứng trước khi bật lại A/B. Sau khi kết thúc bài thử, Start lại Payment A/B và kiểm tra readiness; giữ nguyên PostgreSQL/Redis/Kafka.
+
+**Đạt khi:** Payment A/B không phục vụ, các gateway tới được `payment-c`, giao dịch giữ cùng booking ID và chỉ có một payment.
+
+**Bằng chứng sau sửa:** [probe các đường gọi](docs/verification/demo-manual/payment-routing-latest.json) đã đạt cả năm tuyến. [Luồng qua URL chung](docs/verification/demo-manual/kb23-flow-20261202.json) đạt giữ ghế → khởi tạo payment → xác nhận mock → BOOKED/PAID → kiểm tra đúng một payment. Đơn fixture đã được hủy/hoàn và tài khoản thử đã khóa. Lượt kiểm tra đầu qua IP A đã thanh toán/hủy/hoàn thành công nhưng harness so sánh nhầm `MOCK` với `mock`; bản chưa đạt được giữ tại `kb23-flow-attempt1-20261202.json`, không thay bằng chứng thô.
+
+**Nếu không thanh toán được:**
+
+- Chạy probe ở bước 2 để biết lỗi nằm ở cổng C, gateway nào hoặc sai instance. `State=running` và `HostConfig.PortBindings` chưa chứng minh Windows đã publish cổng thành công.
+- Với lỗi bind `forbidden by its access permissions`, kiểm tra dải cổng Windows và thử bind bằng .NET. Nếu Windows từ chối cả ngoài Docker thì mở thêm firewall đơn thuần không giải quyết được. Khi đổi host port, phải cập nhật Docker, firewall, upstream và giám sát tương ứng.
+- Bộ sửa cổng: `infra/multihost/repair-payment-port.ps1` cùng `repair-payment-port.js`, chạy trên C bằng PowerShell Admin, `-HostPort 24004`. Bộ sửa giữ nguyên image/env/network, sao lưu trước thay đổi và chỉ tạo lại Payment C. `-GatewayOnly` trên B chỉ cập nhật tuyến tới C, không thay đổi Payment B.
+- Tuyến tương thích được cấu hình trên **Tailscale native của Windows C** bằng `tailscale serve --bg --tcp=14004 tcp://127.0.0.1:24004`. Kiểm tra bằng `tailscale serve status`. Tuyến này hiện được giữ cho tương thích; các gateway chính đã dùng cổng mới.
+- Hiện giữ tuyến tương thích trong buổi demo; probe kiểm tra cả địa chỉ cũ. Nếu về sau bỏ bằng `tailscale serve --tcp=14004 off`, phải cập nhật các công cụ còn dùng 14004 và phép kiểm tra endpoint cũ trước. Không dùng lệnh reset toàn bộ cấu hình Serve.
+- Nếu đơn đã hết hold trong lúc sửa mạng, dùng đơn mới còn hạn cho lượt nghiệm thu. Không kéo dài hold hoặc ép trạng thái PAID bằng SQL.
 
 | Tình huống | Có thể kỳ vọng tiếp tục thanh toán? |
 |---|---|

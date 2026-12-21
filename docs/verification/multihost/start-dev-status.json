@@ -1,8 +1,8 @@
 {
-  "postgresRunningMembers": 3,
-  "readyInstances": 15,
+  "postgresRunningMembers": 2,
+  "readyInstances": 8,
   "expectedInstances": 15,
-  "checkedAt": "2026-11-30T10:24:21.550904+00:00",
+  "checkedAt": "2026-12-15T17:48:30.907521+00:00",
   "profile": "multihost",
   "node": "a",
   "ready": true,
@@ -22,18 +22,24 @@
       "http": 200,
       "body": {
         "state": "running",
-        "postmaster_start_time": "2026-11-30 07:39:27.119441+00:00",
-        "role": "replica",
+        "postmaster_start_time": "2026-12-15 16:04:23.954474+00:00",
+        "role": "primary",
         "server_version": 160016,
         "xlog": {
-          "received_location": 387842048,
-          "replayed_location": 390174648,
-          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
-          "paused": false
+          "location": 423514296
         },
-        "timeline": 27,
-        "replication_state": "streaming",
-        "dcs_last_seen": 1796034255,
+        "timeline": 49,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-b",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          }
+        ],
+        "dcs_last_seen": 1797356895,
         "database_system_identifier": "7713249656756183072",
         "patroni": {
           "version": "4.1.5",
@@ -43,21 +49,27 @@
       }
     },
     "a/primary": {
-      "http": 503,
+      "http": 200,
       "body": {
         "state": "running",
-        "postmaster_start_time": "2026-11-30 07:39:27.119441+00:00",
-        "role": "replica",
+        "postmaster_start_time": "2026-12-15 16:04:23.954474+00:00",
+        "role": "primary",
         "server_version": 160016,
         "xlog": {
-          "received_location": 387842048,
-          "replayed_location": 390174648,
-          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
-          "paused": false
+          "location": 423514296
         },
-        "timeline": 27,
-        "replication_state": "streaming",
-        "dcs_last_seen": 1796034255,
+        "timeline": 49,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-b",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          }
+        ],
+        "dcs_last_seen": 1797356895,
         "database_system_identifier": "7713249656756183072",
         "patroni": {
           "version": "4.1.5",
@@ -81,40 +93,19 @@
       "http": 200,
       "body": {
         "state": "running",
-        "postmaster_start_time": "2026-11-30 10:19:44.626723+00:00",
-        "role": "primary",
+        "postmaster_start_time": "2026-12-15 16:36:30.489099+00:00",
+        "role": "replica",
         "server_version": 160016,
         "xlog": {
-          "location": 390254752
+          "received_location": 423514296,
+          "replayed_location": 423514296,
+          "replayed_timestamp": "2026-12-15 17:48:16.435121+00:00",
+          "paused": false
         },
-        "timeline": 29,
-        "replication": [
-          {
-            "usename": "replicator",
-            "application_name": "pg-c",
-            "client_addr": "172.20.0.1",
-            "state": "streaming",
-            "sync_state": "sync",
-            "sync_priority": 1
-          },
-          {
-            "usename": "replicator",
-            "application_name": "pg-a",
-            "client_addr": "172.20.0.1",
-            "state": "streaming",
-            "sync_state": "async",
-            "sync_priority": 0
-          },
-          {
-            "usename": "replicator",
-            "application_name": "",
-            "client_addr": "172.20.0.1",
-            "state": "startup",
-            "sync_state": "async",
-            "sync_priority": 0
-          }
-        ],
-        "dcs_last_seen": 1796034258,
+        "sync_standby": true,
+        "timeline": 49,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1797356895,
         "database_system_identifier": "7713249656756183072",
         "patroni": {
           "version": "4.1.5",
@@ -124,43 +115,22 @@
       }
     },
     "b/primary": {
-      "http": 200,
+      "http": 503,
       "body": {
         "state": "running",
-        "postmaster_start_time": "2026-11-30 10:19:44.626723+00:00",
-        "role": "primary",
+        "postmaster_start_time": "2026-12-15 16:36:30.489099+00:00",
+        "role": "replica",
         "server_version": 160016,
         "xlog": {
-          "location": 390254752
+          "received_location": 423514296,
+          "replayed_location": 423514296,
+          "replayed_timestamp": "2026-12-15 17:48:16.435121+00:00",
+          "paused": false
         },
-        "timeline": 29,
-        "replication": [
-          {
-            "usename": "replicator",
-            "application_name": "pg-c",
-            "client_addr": "172.20.0.1",
-            "state": "streaming",
-            "sync_state": "sync",
-            "sync_priority": 1
-          },
-          {
-            "usename": "replicator",
-            "application_name": "pg-a",
-            "client_addr": "172.20.0.1",
-            "state": "streaming",
-            "sync_state": "async",
-            "sync_priority": 0
-          },
-          {
-            "usename": "replicator",
-            "application_name": "",
-            "client_addr": "172.20.0.1",
-            "state": "startup",
-            "sync_state": "async",
-            "sync_priority": 0
-          }
-        ],
-        "dcs_last_seen": 1796034258,
+        "sync_standby": true,
+        "timeline": 49,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1797356895,
         "database_system_identifier": "7713249656756183072",
         "patroni": {
           "version": "4.1.5",
@@ -174,63 +144,20 @@
       "body": null
     },
     "c/etcd": {
-      "http": 200,
-      "body": {
-        "health": "true",
-        "reason": ""
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/patroni": {
-      "http": 200,
-      "body": {
-        "state": "running",
-        "postmaster_start_time": "2026-11-30 09:44:26.972694+00:00",
-        "role": "replica",
-        "server_version": 160016,
-        "xlog": {
-          "received_location": 389808128,
-          "replayed_location": 390174648,
-          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
-          "paused": false
-        },
-        "timeline": 27,
-        "replication_state": "streaming",
-        "dcs_last_seen": 1796034258,
-        "database_system_identifier": "7713249656756183072",
-        "patroni": {
-          "version": "4.1.5",
-          "scope": "cinema-lan",
-          "name": "pg-c"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/primary": {
-      "http": 503,
-      "body": {
-        "state": "running",
-        "postmaster_start_time": "2026-11-30 09:44:26.972694+00:00",
-        "role": "replica",
-        "server_version": 160016,
-        "xlog": {
-          "received_location": 389808128,
-          "replayed_location": 390174648,
-          "replayed_timestamp": "2026-11-30 10:18:00.150059+00:00",
-          "paused": false
-        },
-        "timeline": 27,
-        "replication_state": "streaming",
-        "dcs_last_seen": 1796034258,
-        "database_system_identifier": "7713249656756183072",
-        "patroni": {
-          "version": "4.1.5",
-          "scope": "cinema-lan",
-          "name": "pg-c"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/web": {
-      "http": 200,
-      "body": null
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "a/catalog": {
       "http": 200,
@@ -307,25 +234,12 @@
       }
     },
     "b/booking": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "booking-order",
-        "dependencies": {
-          "postgres": "ready",
-          "kafka": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "b/payment": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "payment",
-        "dependencies": {
-          "postgres": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "b/notification": {
       "http": 200,
@@ -339,57 +253,24 @@
       }
     },
     "c/catalog": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "catalog",
-        "dependencies": {
-          "postgres": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/seat": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "seat-management",
-        "dependencies": {
-          "postgres": "ready",
-          "redis": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/booking": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "booking-order",
-        "dependencies": {
-          "postgres": "ready",
-          "kafka": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/payment": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "payment",
-        "dependencies": {
-          "postgres": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     },
     "c/notification": {
-      "http": 200,
-      "body": {
-        "status": "ready",
-        "service": "notification",
-        "dependencies": {
-          "postgres": "ready",
-          "kafka": "ready"
-        }
-      }
+      "http": null,
+      "error": "UNREACHABLE"
     }
   },
   "forcedPromotionOrDataReset": false

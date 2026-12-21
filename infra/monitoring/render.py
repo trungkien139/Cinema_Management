@@ -5,9 +5,12 @@ import json
 from pathlib import Path
 import secrets
 import re
+import sys
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/'infra/multihost'))
+from published_ports import published_port
 HOSTS={'a':'100.90.1.98','b':'100.89.119.61','c':'100.93.150.22'}
 PORTS={'catalog':14006,'seat':14001,'booking':14003,'payment':14004,'notification':14005}
 
@@ -33,7 +36,7 @@ def render():
                  'tls_config':{'server_name':'cinemax.tail411db8.ts.net'}}}}
     write('blackbox/blackbox.yml',{'modules':modules})
     def targets(port,path,service=None):
-        return [{'targets':[f'http://{ip}:{port}{path}'],'labels':{'node':n,**({'service':service} if service else {})}} for n,ip in HOSTS.items()]
+        return [{'targets':[f'http://{ip}:{published_port(source,n,service) if service else port}{path}'],'labels':{'node':n,**({'service':service} if service else {})}} for n,ip in HOSTS.items()]
     def probe(job,groups,module='http_2xx'):
         return {'job_name':job,'metrics_path':'/probe','params':{'module':[module]},'static_configs':groups,
                 'scrape_timeout':'9s','relabel_configs':[{'source_labels':['__address__'],'target_label':'__param_target'},
@@ -42,7 +45,7 @@ def render():
           {'job_name':'alertmanager','static_configs':[{'targets':['alertmanager:9093']}]},
           {'job_name':'cinema-infrastructure','static_configs':[{'targets':['infrastructure:9818']}]},
           {'job_name':'cinema-app','scrape_timeout':'20s','static_configs':[
-              {'targets':[f'{ip}:{port}'],'labels':{'node':node,'service':service}}
+              {'targets':[f'{ip}:{published_port(source,node,service)}'],'labels':{'node':node,'service':service}}
               for node,ip in HOSTS.items() for service,port in PORTS.items()]},
           probe('cinema-live',[v for s,p in PORTS.items() for v in targets(p,'/live',s)]),
           probe('cinema-ready',[v for s,p in PORTS.items() for v in targets(p,'/ready',s)]),

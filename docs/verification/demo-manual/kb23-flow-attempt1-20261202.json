@@ -1,0 +1,71 @@
+{
+  "startedAt": "2026-12-01T17:31:11.504Z",
+  "passed": false,
+  "provider": "mock",
+  "origin": "http://100.90.1.98:5174",
+  "paymentHostPortC": 24004,
+  "steps": [
+    {
+      "route": "/api/auth/register",
+      "method": "POST",
+      "status": 201,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/catalog/showtimes",
+      "method": "GET",
+      "status": 200,
+      "instance": "catalog-a"
+    },
+    {
+      "route": "/api/seats/d0e54f90-541c-40a9-89e6-53d37c34b9fa",
+      "method": "GET",
+      "status": 200,
+      "instance": "seat-a"
+    },
+    {
+      "route": "/api/bookings/create",
+      "method": "POST",
+      "status": 201,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/bookings/pay",
+      "method": "POST",
+      "status": 200,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/bookings/mock-payment",
+      "method": "POST",
+      "status": 200,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/bookings/status/61ef6fd3-bd4e-929a-a824-bc690f45550c",
+      "method": "GET",
+      "status": 200,
+      "instance": "booking-a"
+    },
+    {
+      "route": "/api/bookings/61ef6fd3-bd4e-929a-a824-bc690f45550c",
+      "method": "DELETE",
+      "status": 200,
+      "instance": "booking-a"
+    }
+  ],
+  "bookingId": "61ef6fd3-bd4e-929a-a824-bc690f45550c",
+  "paymentRef": "97389968099e4993ac9f005ca0ad9f21",
+  "paid": true,
+  "error": "Expected values to be strictly equal:\n\n'MOCK' !== 'mock'\n",
+  "fixtureCancelled": true,
+  "fixtureRefunded": true,
+  "fixtureAccountDisabled": true,
+  "completedAt": "2026-12-01T17:31:33.984Z"
+}

@@ -30,7 +30,7 @@ def source_files():
     for folder in ['backend/shared','backend/services','frontend/web/src','frontend/web/dist']:
         paths += [p for p in (ROOT/folder).rglob('*') if p.is_file() and 'node_modules' not in p.parts]
     paths += [ROOT/p for p in ['start-dev.sh','.gitignore','system-review.md','DEMO.md','docs/MULTIHOST_PLAN.md','docs/ADMIN_ANALYTICS.md','backend/scripts/check-providers.js','backend/scripts/test-smtp.js']]
-    paths += [HERE/p for p in ['compose.yml','performance-config.py','nginx.conf.template','start.sh','start.ps1','start-all.py','portainer_control.py','PROVIDERS.md','smtp.env.example','vnpay.env.example']]
+    paths += [HERE/p for p in ['compose.yml','performance-config.py','nginx.conf.template','published_ports.py','start.sh','start.ps1','start-all.py','portainer_control.py','PROVIDERS.md','smtp.env.example','vnpay.env.example']]
     # Publish new index last, after its hashed assets exist.
     paths.sort(key=lambda p:str(p.relative_to(ROOT))=='frontend/web/dist/index.html')
     return {str(p.relative_to(ROOT)):base64.b64encode(p.read_bytes()).decode() for p in paths}

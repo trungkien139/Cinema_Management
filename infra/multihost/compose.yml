@@ -271,7 +271,7 @@ services:
       SERVICE_DOMAIN: payment
       INSTANCE_ID: payment-${NODE}
       PORT: '4004'
-    ports: ['${BIND_IP}:14004:4004']
+    ports: ['${BIND_IP}:${PAYMENT_HOST_PORT:-14004}:4004']
 
   notification:
     <<: *app

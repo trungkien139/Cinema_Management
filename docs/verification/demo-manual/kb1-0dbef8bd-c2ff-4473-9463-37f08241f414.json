@@ -1,0 +1,287 @@
+{
+  "startedAt": "2026-12-02T07:50:31.066Z",
+  "passed": true,
+  "hosts": [
+    "a",
+    "b",
+    "c"
+  ],
+  "clientCount": 20,
+  "transport": "edge",
+  "attempts": [
+    {
+      "client": 1,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 6515,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 2,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 778,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 3,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 5749,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 4,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 5344,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 5,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 777,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 6,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 5549,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 7,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 5750,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 8,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 778,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 9,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 7019,
+      "bookingId": null,
+      "error": "SEAT_UNAVAILABLE"
+    },
+    {
+      "client": 10,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 5817,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 11,
+      "host": "b",
+      "status": 201,
+      "instance": "booking-b",
+      "durationMs": 1557,
+      "bookingId": "3c58ca52-248e-52b6-c1eb-8f799d9d3f03",
+      "error": null
+    },
+    {
+      "client": 12,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 7018,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 13,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 20498,
+      "bookingId": null,
+      "error": "SEAT_UNAVAILABLE"
+    },
+    {
+      "client": 14,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 775,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 15,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 5491,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 16,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 10544,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 17,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 777,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 18,
+      "host": "c",
+      "status": 409,
+      "instance": "booking-c",
+      "durationMs": 5073,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 19,
+      "host": "a",
+      "status": 409,
+      "instance": "booking-a",
+      "durationMs": 6511,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    },
+    {
+      "client": 20,
+      "host": "b",
+      "status": 409,
+      "instance": "booking-b",
+      "durationMs": 776,
+      "bookingId": null,
+      "error": "SEAT_BUSY"
+    }
+  ],
+  "statuses": [
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    201,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409,
+    409
+  ],
+  "instances": [
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b",
+    "booking-c",
+    "booking-a",
+    "booking-b"
+  ],
+  "cancelledFixtureBookings": 1,
+  "disabledFixtureAccounts": 20,
+  "preflight": [
+    {
+      "host": "a",
+      "base": "http://100.90.1.98:5174",
+      "status": 401,
+      "instance": "booking-a",
+      "durationMs": 125,
+      "passed": true
+    },
+    {
+      "host": "b",
+      "base": "http://100.89.119.61:5174",
+      "status": 401,
+      "instance": "booking-b",
+      "durationMs": 393,
+      "passed": true
+    },
+    {
+      "host": "c",
+      "base": "http://100.93.150.22:5174",
+      "status": 401,
+      "instance": "booking-c",
+      "durationMs": 669,
+      "passed": true
+    }
+  ],
+  "movieTitle": "Avengers: Endgame",
+  "startsAt": "2026-12-02T10:00:00.000Z",
+  "seatId": "A1",
+  "showtimeId": "c9d9aabe-a53f-4dc5-b399-54045b456d1a",
+  "responseCount": 20,
+  "transportFailures": [],
+  "responsesByHost": {
+    "a": {
+      "expected": 7,
+      "received": 7
+    },
+    "b": {
+      "expected": 7,
+      "received": 7
+    },
+    "c": {
+      "expected": 6,
+      "received": 6
+    }
+  },
+  "fixtureBookingsFound": 1,
+  "completedAt": "2026-12-02T07:53:02.778Z"
+}

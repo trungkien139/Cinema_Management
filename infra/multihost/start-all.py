@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
+from published_ports import published_port
 PORTS={'catalog':14006,'seat':14001,'booking':14003,'payment':14004,'notification':14005}
 ORDER=['etcd','pg','haproxy','redis','sentinel','kafka','catalog','seat','booking','payment','notification','gateway']
 STATEFUL={'etcd','pg','redis','sentinel','kafka'}
@@ -51,7 +52,7 @@ def snapshot(c):
         ip=c['IP_'+node.upper()]
         for name,port,path in [('etcd',2379,'/health'),('patroni',18080,'/patroni'),('primary',18080,'/primary'),('web',5174,'/health')]:tasks[node+'/'+name]=f'http://{ip}:{port}{path}'
     for node in 'abc':
-        for name,port in PORTS.items():tasks[node+'/'+name]=f'http://{c["IP_"+node.upper()]}:{port}/ready'
+        for name,port in PORTS.items():tasks[node+'/'+name]=f'http://{c["IP_"+node.upper()]}:{published_port(c,node,name)}/ready'
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         values=list(pool.map(probe,tasks.values()))
     return dict(zip(tasks,values))

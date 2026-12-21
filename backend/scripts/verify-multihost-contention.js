@@ -34,11 +34,15 @@ async function run() {
     db.on('error', () => {});
     const edge = `http://${config.IP_A}:5174`;
     console.error(`Chuẩn bị ${clients} tài khoản thử; chưa gửi các request tranh ghế...`);
+
+    // tạo 20 tài khoản
     for (let index = 0; index < clients; index++) {
       const target = targets[index % targets.length];
       const email = 'seat-contention-' + crypto.randomUUID() + '@example.invalid';
       const password = crypto.randomBytes(24).toString('base64url');
       const registered = await api(edge, '/api/auth/register', { fullName: 'Seat contention verification', email, password });
+
+      
       assert.equal(registered.status, 201, 'Fixture registration failed');
       const user = { id: registered.data.user.id, ...target, key: crypto.randomUUID() };
       users.push(user);

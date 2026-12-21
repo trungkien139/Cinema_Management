@@ -1,0 +1,196 @@
+{
+  "physicalForeignKeyCount": 13,
+  "physicalColumnLinks": [
+    [
+      "catalog.movies",
+      "movie_id",
+      "catalog.catalog_imports",
+      "movie_id",
+      "catalog_imports_movie_id_fkey"
+    ],
+    [
+      "catalog.rooms",
+      "room_id",
+      "catalog.room_seats",
+      "room_id",
+      "room_seats_room_id_fkey"
+    ],
+    [
+      "catalog.movies",
+      "movie_id",
+      "catalog.showtimes",
+      "movie_id",
+      "showtimes_movie_id_fkey"
+    ],
+    [
+      "catalog.rooms",
+      "room_id",
+      "catalog.showtimes",
+      "room_id",
+      "showtimes_room_id_fkey"
+    ],
+    [
+      "seat.seats",
+      "showtime_id",
+      "seat.seat_holds",
+      "showtime_id",
+      "seat_holds_seat_fkey"
+    ],
+    [
+      "seat.seats",
+      "seat_id",
+      "seat.seat_holds",
+      "seat_id",
+      "seat_holds_seat_fkey"
+    ],
+    [
+      "seat.seat_holds",
+      "hold_id",
+      "seat.seats",
+      "hold_id",
+      "seats_hold_id_fkey"
+    ],
+    [
+      "booking.users",
+      "id",
+      "booking.bookings",
+      "checked_in_by",
+      "bookings_checked_in_by_fkey"
+    ],
+    [
+      "booking.users",
+      "id",
+      "booking.bookings",
+      "user_id",
+      "bookings_user_id_fkey"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "booking.outbox",
+      "booking_id",
+      "outbox_booking_id_fkey"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "booking.recovery_jobs",
+      "booking_id",
+      "recovery_jobs_booking_id_fkey"
+    ],
+    [
+      "booking.users",
+      "id",
+      "booking.refresh_tokens",
+      "user_id",
+      "refresh_tokens_user_id_fkey"
+    ],
+    [
+      "booking.users",
+      "id",
+      "booking.ticket_scans",
+      "scanned_by",
+      "ticket_scans_scanned_by_fkey"
+    ],
+    [
+      "payment.payments",
+      "payment_ref",
+      "payment.payment_attempts",
+      "payment_ref",
+      "payment_attempts_payment_ref_fkey"
+    ]
+  ],
+  "logicalReferences": [
+    [
+      "catalog.showtimes",
+      "showtime_id",
+      "seat.seats",
+      "showtime_id",
+      "Suất chiếu / API"
+    ],
+    [
+      "catalog.showtimes",
+      "showtime_id",
+      "booking.bookings",
+      "showtime_id",
+      "Snapshot suất chiếu"
+    ],
+    [
+      "catalog.movies",
+      "movie_id",
+      "booking.bookings",
+      "snapshot_movie_id",
+      "Snapshot phim"
+    ],
+    [
+      "catalog.rooms",
+      "room_id",
+      "booking.bookings",
+      "snapshot_room_id",
+      "Snapshot phòng"
+    ],
+    [
+      "booking.users",
+      "id",
+      "seat.seat_holds",
+      "user_id",
+      "Chủ giữ ghế"
+    ],
+    [
+      "seat.seat_holds",
+      "hold_id",
+      "booking.bookings",
+      "hold_ids",
+      "API; mảng hold_ids"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "payment.payments",
+      "booking_id",
+      "API thanh toán"
+    ],
+    [
+      "booking.users",
+      "id",
+      "payment.payments",
+      "user_id",
+      "ID người thanh toán"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "notification.notifications",
+      "booking_id",
+      "Sự kiện Kafka"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "notification.notification_aggregates",
+      "booking_id",
+      "Phiên bản sự kiện"
+    ],
+    [
+      "catalog.showtimes",
+      "showtime_id",
+      "catalog.catalog_events",
+      "showtime_id",
+      "Sự kiện; không có FK"
+    ],
+    [
+      "catalog.showtimes",
+      "showtime_id",
+      "booking.reporting_sessions",
+      "showtime_id",
+      "Projection báo cáo"
+    ],
+    [
+      "booking.bookings",
+      "booking_id",
+      "booking.ticket_scans",
+      "booking_id",
+      "Lịch sử kiểm vé; không có FK"
+    ]
+  ]
+}
