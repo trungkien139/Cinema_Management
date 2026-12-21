@@ -1,8 +1,31 @@
 const express = require("express");
 const { pool } = require("../../config/db");
 const { withLock, transaction } = require("../../../../../shared/transaction");
-function createOperationsRouter() {
+function createOperationsRouter(env={}) {
   const router = express.Router();
+  router.post('/seat-overview',async(req,res)=>{
+    try{
+      const ids=require('../../../../../shared/inventory').validateShowtimeIds(req.body?.showtimeIds);
+      const result=require('../../../../../shared/domains').enabled()
+        ?await require('../../../../../shared/domains').call('seat','overview',{showtimeIds:ids},env)
+        :await require('../../../../seat-management/src/modules/seat/overview').seatOverview(pool,ids,rows=>require('../../../../../shared/inventory').getShowtimeLayouts(pool,rows));
+      res.json(result);
+    }catch(error){res.status(error.statusCode||error.response?.status||503).json({error:error.response?.data?.error||error.message});}
+  });
+  router.get('/analytics',async(req,res)=>{
+    try{res.json(await require('../../../../../shared/admin-analytics').getAnalytics(pool,req.query));}
+    catch(error){res.status(error.statusCode||503).json({error:error.statusCode?error.message:'ANALYTICS_UNAVAILABLE'});}
+  });
+  router.get('/check-in/tickets',async(_req,res)=>{
+    try{const owned=require('../../../../../shared/domains').enabled();const {rows}=await pool.query(`SELECT b.booking_id AS "bookingId",b.movie_title AS "movieTitle",b.seat_ids AS "seatIds",b.total_amount::float AS "totalAmount",b.checked_in_at AS "checkedInAt",u.full_name AS "customerName",${owned?'b.show_starts_at':'s.starts_at'} AS "startsAt",COALESCE(b.request_key,'') LIKE 'admin-sample-%' AS "isSample"
+    FROM bookings b LEFT JOIN users u ON u.id::text=b.user_id::text ${owned?'':'LEFT JOIN showtimes s ON s.showtime_id=b.showtime_id'}
+    WHERE b.booking_status='BOOKED' AND b.payment_status='PAID' ORDER BY b.created_at DESC LIMIT 30`);res.json({items:rows});}
+    catch{res.status(503).json({error:'TICKETS_UNAVAILABLE'});}
+  });
+  router.post('/samples',async(_req,res)=>{
+    try{res.json(await require('./sample-bookings').createSamples(env,pool));}
+    catch(error){res.status(error.statusCode||503).json({error:error.code||error.message||'SAMPLES_UNAVAILABLE'});}
+  });
   router.post("/check-in", async (req, res) => {
     const bookingId = req.body?.bookingId;
     if (typeof bookingId !== "string" || bookingId.length > 100)
@@ -78,7 +101,7 @@ function createOperationsRouter() {
         COALESCE(SUM(cardinality(b.seat_ids)) FILTER(WHERE b.booking_status='BOOKED' AND b.payment_status='PAID'),0)::int AS "soldSeats",
         COALESCE(SUM(b.total_amount) FILTER(WHERE b.booking_status='BOOKED' AND b.payment_status='PAID'),0)::float AS revenue,
         COALESCE(SUM(b.total_amount) FILTER(WHERE b.payment_status='REFUNDED'),0)::float AS refunded
-        FROM reporting_sessions rs LEFT JOIN bookings b ON b.showtime_id=rs.showtime_id
+        FROM reporting_sessions rs LEFT JOIN bookings b ON b.showtime_id=rs.showtime_id AND COALESCE(b.request_key,'') NOT LIKE 'admin-sample-%'
         WHERE NOT rs.deleted
           AND ($1::text IS NULL OR (rs.payload->>'startsAt')::timestamptz>=($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
           AND ($2::text IS NULL OR (rs.payload->>'startsAt')::timestamptz<(($2::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
@@ -92,7 +115,7 @@ function createOperationsRouter() {
         COALESCE(SUM(b.total_amount) FILTER(WHERE b.booking_status='BOOKED' AND b.payment_status='PAID'),0)::float AS revenue,
         COALESCE(SUM(b.total_amount) FILTER(WHERE b.payment_status='REFUNDED'),0)::float AS refunded
         FROM showtimes s JOIN movies m ON m.movie_id=s.movie_id JOIN rooms r ON r.room_id=s.room_id
-        LEFT JOIN bookings b ON b.showtime_id=s.showtime_id
+        LEFT JOIN bookings b ON b.showtime_id=s.showtime_id AND COALESCE(b.request_key,'') NOT LIKE 'admin-sample-%'
         WHERE ($1::text IS NULL OR s.starts_at>=($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
           AND ($2::text IS NULL OR s.starts_at<(($2::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'))
           AND ($3::text IS NULL OR s.movie_id=$3) AND ($4::text IS NULL OR s.room_id=$4)

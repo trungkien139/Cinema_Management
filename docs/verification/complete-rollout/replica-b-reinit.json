@@ -1,0 +1,8 @@
+{
+  "primaryBackupPassed": true,
+  "stoppedReplicaBackupPassed": true,
+  "node": "b",
+  "primary": "pg-c",
+  "requestedFromLeader": true,
+  "requestAccepted": true
+}

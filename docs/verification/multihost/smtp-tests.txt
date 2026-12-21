@@ -1,0 +1,66 @@
+
+> cinema-backend@1.0.0 test
+> node --test test/*.test.js services/payment/test/*.test.js
+
+VNPay IPN processing failed: VNPAY_SIGNATURE_INVALID
+✔ browser return cannot commit payment, invalid IPN cannot query DB, and retry preserves pay creation date (101.243167ms)
+✔ production settings reject the private shared URL, unverified callbacks and mock payments (10.354167ms)
+✔ VNPay signatures verify the complete sorted request and reject tampering (5.111625ms)
+✔ refund request signs the VNPay pipe-delimited API fields, including optional empty values (0.270084ms)
+✔ refund response verifies its own signed field order and rejects changed amount or malformed hashes (0.217708ms)
+✔ canonical signature data excludes the provider signature fields (0.083708ms)
+✔ VNPay URL uses its signed, sorted parameters and Ho Chi Minh time (53.655167ms)
+﹣ merged account, booking, payment and seat flows (0.428541ms) # SKIP
+﹣ original web catalog recovery preserves existing data, metadata and history and is idempotent (2.15175ms) # SKIP
+✔ connection acquisition moves to the surviving proxy (4.072458ms)
+✔ an ambiguous SQL outcome is never replayed on the other proxy (0.951417ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-17975","time":"2026-11-29T23:30:53.947Z","event":"internal.http","durationMs":166,"outcome":200}
+✔ multihost deadline permits a slower response without replaying the request (183.389042ms)
+✔ internal request has a total deadline and returns a controlled transport error (105.219584ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-17975","time":"2026-11-29T23:30:54.085Z","event":"internal.http","durationMs":3,"outcome":200}
+✔ an explicitly idempotent request retries a lost response with the same key (32.389416ms)
+✔ a non-idempotent request never retries an ambiguous transport result (6.186167ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-17975","time":"2026-11-29T23:30:54.098Z","event":"internal.http","durationMs":3,"outcome":200}
+✔ a refused listed gateway fails over to the next listed gateway (5.352709ms)
+✔ an unlisted endpoint is never failed over (2.425958ms)
+✔ a listed gateway that drops the request after delivery is not replayed elsewhere (5.876916ms)
+✔ business conflicts are preserved and are not retried (2.657916ms)
+﹣ Kafka delivers an acknowledged notification to the consumer group (0.433708ms) # SKIP
+✔ SIGTERM drains active HTTP and worker work before closing resources (466.646ms)
+✔ a failed stop hook still closes remaining resources and exits with an error (149.560959ms)
+﹣ many independent operations cannot exhaust the business-query pool while holding locks (0.407166ms) # SKIP
+﹣ migration serializes concurrent jobs and rolls back the entire SQL file on failure (0.444959ms) # SKIP
+✔ metrics remains bounded with a hung database and does not queue probes or invent zero backlog (357.418125ms)
+✔ structured fields redact secrets and nested personal data (0.408209ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-17982","time":"2026-11-29T23:30:54.205Z","event":"internal.http","correlationId":"trace-fixture-1","durationMs":23,"outcome":200}
+✔ correlation propagates through the internal HTTP client (26.824ms)
+﹣ versioned inbox ignores duplicates/old events and workers do not hold DB row locks across network calls (0.1185ms) # SKIP
+✔ readiness keeps Booking available when Kafka degrades but rejects a missing Seat dependency (20.924209ms)
+﹣ ownership migrates one domain at a time, denies foreign tables and rolls back without losing rows (2.583542ms) # SKIP
+✔ SMTP preflight allows configured SMTP with mock payments and still blocks missing merchant when VNPay is selected (211.198541ms)
+﹣ schema links enforce new writes, preserve legacy orphans and rerun without duplicating foreign keys (0.364042ms) # SKIP
+﹣ two Payment processes start concurrently with DML-only credentials and shut down cleanly (0.424875ms) # SKIP
+✔ SMTP supports provider-independent STARTTLS and implicit TLS without disabling certificate verification (0.486333ms)
+✔ SMTP validates credentials/ports and preserves old Gmail-only settings (0.245292ms)
+✔ email adapter sends through SMTP and requires an accepted recipient (46.829667ms)
+﹣ all five real services survive DB outage at boot and after readiness, then recover without process restart (0.543583ms) # SKIP
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:53.958Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:53.976Z","event":"startup.waiting","attempt":2,"outcome":"ECONNREFUSED","retryAfterMs":20}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.004Z","event":"startup.ready","attempts":3}
+{"service":"waiting","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.004Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10000}
+{"service":"bad-config","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.011Z","event":"startup.failed","attempt":1,"outcome":"28P01"}
+✔ database startup retries serially, starts workers once and aborts backoff on shutdown (58.527916ms)
+✔ invalid credentials remain visible as a startup failure without a retry or worker loop (20.830417ms)
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.150Z","event":"startup.waiting","attempt":1,"outcome":"ECONNREFUSED","retryAfterMs":10}
+✔ concurrent readiness timeouts cannot enqueue more DB probes; recovery permits a fresh probe (43.838458ms)
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.159Z","event":"startup.waiting","attempt":2,"outcome":"ECONNREFUSED","retryAfterMs":20}
+{"service":"fixture","instanceId":"Trung-Kien-Pro.local-17993","time":"2026-11-29T23:30:54.181Z","event":"startup.ready","attempts":3}
+✔ HTTP stays live but rejects business traffic during startup and automatically recovers (151.972375ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 10
+ℹ todo 0
+ℹ duration_ms 762.931375

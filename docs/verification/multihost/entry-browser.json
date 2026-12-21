@@ -1,0 +1,113 @@
+{
+  "startedAt": "2026-11-29T17:30:52.855Z",
+  "origin": "https://cinemax.tail411db8.ts.net",
+  "certificateValidation": true,
+  "browserLogin": true,
+  "phases": [
+    {
+      "label": "initial",
+      "gateway": "c8be4665e49c",
+      "seconds": 1.528,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    },
+    {
+      "label": "only-a",
+      "gateway": "81f8421dadeb",
+      "seconds": 19.861,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        },
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "only-b",
+      "gateway": "c8be4665e49c",
+      "seconds": 18.135,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "only-c",
+      "gateway": "25efb2ac3e07",
+      "seconds": 20.223,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        },
+        {
+          "type": "Error",
+          "message": "page.evaluate: TimeoutError: signal timed out"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "restored",
+      "gateway": "25efb2ac3e07",
+      "seconds": 1.637,
+      "sameOrigin": true,
+      "sameToken": true,
+      "authHTTP": 200,
+      "catalogHTTP": 200,
+      "movieCount": 20,
+      "websocketReceivedFrames": true,
+      "readFailures": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "fixtureUserId": "b3210822-9696-4477-81c2-7d66bb2ecbc2",
+  "pendingPhase": {
+    "label": "only-c",
+    "readFailures": [
+      {
+        "type": "Error",
+        "message": "page.evaluate: TimeoutError: signal timed out"
+      },
+      {
+        "type": "Error",
+        "message": "page.evaluate: TimeoutError: signal timed out"
+      }
+    ]
+  },
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T17:33:20.175Z"
+}

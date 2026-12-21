@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-11-29T11:02:53.025Z",
+  "booking": {
+    "booking_id": "9384f9f0-1a93-9f5f-5550-0ce1995b4e47",
+    "booking_status": "FAILED",
+    "payment_status": "UNPAID",
+    "hold_ids": [
+      "f3b7f256-5339-40d8-bef9-a318cc0458e0"
+    ],
+    "showtime_id": "54650d7c-631c-4a92-8bfc-88c48d80589c",
+    "seat_ids": [
+      "A1"
+    ],
+    "fixture_active": false
+  },
+  "holds": [
+    {
+      "hold_id": "f3b7f256-5339-40d8-bef9-a318cc0458e0",
+      "status": "EXPIRED"
+    }
+  ],
+  "seats": [
+    {
+      "seat_id": "A1",
+      "status": "HELD",
+      "hold_id": "9c14793a-b4fb-40bd-9905-bf1ecf52292e"
+    }
+  ],
+  "passed": true
+}

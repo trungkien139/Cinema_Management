@@ -1,0 +1,91 @@
+{
+  "runId": "20261129T113145Z-0fea9e",
+  "startedAt": "2026-11-29T11:31:48.077062+00:00",
+  "mode": "SIGKILL all 12 CineMax containers on one host; physical host/Agent/Tailscale remain alive",
+  "scope": "cinema-lan-a/b/c only",
+  "passed": false,
+  "trials": [
+    {
+      "node": "a",
+      "survivors": [
+        "b",
+        "c"
+      ],
+      "originDuringFault": "http://100.89.119.61:5174",
+      "beforePrimary": "a",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "a60d67f7-519b-ae7c-3005-43bd693ad234",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1160,
+        "catalogReadReadyMs": 67259,
+        "allSurvivorServicesReadyMs": 158604,
+        "infrastructureAndAckVerifiedMs": 161666,
+        "newBookingAckMs": 187318,
+        "newPaymentAckMs": 200034,
+        "restoreAndRejoinMs": 40115
+      },
+      "faultStartedAt": "2026-11-29T11:32:15.644674+00:00",
+      "stoppedContainers": [
+        "payment",
+        "catalog",
+        "seat",
+        "notification",
+        "booking",
+        "haproxy",
+        "pg",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "b",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true
+    },
+    {
+      "node": "b",
+      "survivors": [
+        "a",
+        "c"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "b",
+      "ackBookingId": "0d6fe424-d866-2095-cb9d-9d48c2cc8b46",
+      "passed": false,
+      "metrics": {
+        "killBatchMs": 1931,
+        "catalogReadReadyMs": 7679,
+        "allSurvivorServicesReadyMs": 34119,
+        "infrastructureAndAckVerifiedMs": 92862,
+        "restoreAndRejoinMs": 31051
+      },
+      "faultStartedAt": "2026-11-29T11:36:52.618508+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "restoredAndRejoined": true
+    }
+  ],
+  "error": "BUSINESS_SMOKE: /api/bookings/fc2419d6-b520-c130-1b39-2fba6812a8fd: 409 Request failed with status code 409\n",
+  "completedAt": "2026-11-29T11:39:26.498182+00:00"
+}

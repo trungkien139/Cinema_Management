@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-11-30T00:33:29.188976+00:00",
+  "deployedNode": "a",
+  "deployedServices": [
+    "booking",
+    "payment",
+    "notification"
+  ],
+  "frontendBuiltAndServed": true,
+  "frontendLintPassed": true,
+  "frontendUnitTestsPassed": 2,
+  "backendDefaultSuite": {
+    "total": 47,
+    "passed": 35,
+    "skipped": 12,
+    "failed": 0
+  },
+  "focusedDatabaseSuite": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "browserFixturePassed": true,
+  "actualSampleRecordsCreated": 0,
+  "actualSampleCreationHTTP": 503,
+  "pending": [
+    "Restore B/C and quorum",
+    "Roll out same source/image natively on B/C",
+    "Create and verify three sample tickets via admin button when services are ready"
+  ],
+  "kept": [
+    "mock payments",
+    "SMTP display name CineMax",
+    "existing data and service-owned databases"
+  ]
+}

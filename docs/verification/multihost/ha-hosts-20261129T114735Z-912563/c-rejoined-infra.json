@@ -1,0 +1,270 @@
+{
+  "checkedAt": "2026-11-29T11:50:39.691Z",
+  "passed": true,
+  "nodes": [
+    "a",
+    "b",
+    "c"
+  ],
+  "etcd": [
+    {
+      "node": "a",
+      "http": 200,
+      "health": "true",
+      "reason": ""
+    },
+    {
+      "node": "b",
+      "http": 200,
+      "health": "true",
+      "reason": ""
+    },
+    {
+      "node": "c",
+      "http": 200,
+      "health": "true",
+      "reason": ""
+    }
+  ],
+  "postgres": {
+    "primary": "a",
+    "timeline": 11,
+    "systemIdentifier": "7713249656756183072",
+    "members": [
+      {
+        "node": "a",
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 11:36:20.173043+00:00",
+        "role": "primary",
+        "server_version": 160016,
+        "xlog": {
+          "location": 225407192
+        },
+        "timeline": 11,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-b",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          },
+          {
+            "usename": "replicator",
+            "application_name": "pg-c",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "async",
+            "sync_priority": 0
+          }
+        ],
+        "dcs_last_seen": 1795953032,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-a"
+        }
+      },
+      {
+        "node": "b",
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 11:42:34.413439+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 225407192,
+          "replayed_location": 225407192,
+          "replayed_timestamp": "2026-11-29 11:50:34.551574+00:00",
+          "paused": false
+        },
+        "sync_standby": true,
+        "timeline": 11,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1795953034,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-b"
+        }
+      },
+      {
+        "node": "c",
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 11:50:30.707659+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 225407192,
+          "replayed_location": 225407192,
+          "replayed_timestamp": "2026-11-29 11:50:34.551574+00:00",
+          "paused": false
+        },
+        "timeline": 11,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1795953033,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-c"
+        }
+      }
+    ],
+    "replication": [
+      {
+        "application_name": "pg-b",
+        "state": "streaming",
+        "sync_state": "sync",
+        "lag_bytes": "0"
+      },
+      {
+        "application_name": "pg-c",
+        "state": "streaming",
+        "sync_state": "async",
+        "lag_bytes": "0"
+      }
+    ],
+    "proxies": [
+      {
+        "node": "a",
+        "writable": true
+      },
+      {
+        "node": "b",
+        "writable": true
+      },
+      {
+        "node": "c",
+        "writable": true
+      }
+    ]
+  },
+  "redis": [
+    {
+      "node": "a",
+      "role": "master",
+      "connected_slaves": "2",
+      "master": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    },
+    {
+      "node": "b",
+      "role": "slave",
+      "master_host": "100.90.1.98",
+      "master_link_status": "up",
+      "connected_slaves": "0",
+      "master": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    },
+    {
+      "node": "c",
+      "role": "slave",
+      "master_host": "100.90.1.98",
+      "master_link_status": "up",
+      "connected_slaves": "0",
+      "master": [
+        "100.90.1.98",
+        "16379"
+      ],
+      "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+    }
+  ],
+  "kafka": {
+    "minISR": 2,
+    "partitions": [
+      {
+        "partitionErrorCode": 0,
+        "partitionId": 0,
+        "leader": 1,
+        "replicas": [
+          3,
+          1,
+          2
+        ],
+        "isr": [
+          1,
+          2,
+          3
+        ],
+        "offlineReplicas": []
+      },
+      {
+        "partitionErrorCode": 0,
+        "partitionId": 1,
+        "leader": 1,
+        "replicas": [
+          1,
+          2,
+          3
+        ],
+        "isr": [
+          1,
+          2,
+          3
+        ],
+        "offlineReplicas": []
+      },
+      {
+        "partitionErrorCode": 0,
+        "partitionId": 2,
+        "leader": 2,
+        "replicas": [
+          2,
+          3,
+          1
+        ],
+        "isr": [
+          1,
+          2,
+          3
+        ],
+        "offlineReplicas": []
+      }
+    ]
+  },
+  "ack": {
+    "bookingId": "30356393-27b2-e739-1f74-0e961fa992ce",
+    "sha256": "e87e9a6f1e0a9557ae2b6f28fd887d5f4beb7c7b32f9494441bf5107f4b13fb1",
+    "state": {
+      "booking": {
+        "booking_id": "30356393-27b2-e739-1f74-0e961fa992ce",
+        "booking_status": "CANCELLED",
+        "payment_status": "REFUNDED",
+        "payment_ref": "cdf2aaa280574037856f41ac9ad8c0e5",
+        "hold_ids": [
+          "3790575f-0804-4aa5-b457-e4bcbb849e46"
+        ]
+      },
+      "payments": [
+        {
+          "booking_id": "30356393-27b2-e739-1f74-0e961fa992ce",
+          "payment_ref": "cdf2aaa280574037856f41ac9ad8c0e5",
+          "status": "REFUNDED"
+        }
+      ],
+      "holds": [
+        {
+          "hold_id": "3790575f-0804-4aa5-b457-e4bcbb849e46",
+          "status": "RELEASED"
+        }
+      ],
+      "notifications": [
+        {
+          "event_id": "30356393-27b2-e739-1f74-0e961fa992ce:BOOKING_CANCELLED"
+        },
+        {
+          "event_id": "30356393-27b2-e739-1f74-0e961fa992ce:BOOKING_PAID"
+        }
+      ]
+    }
+  }
+}

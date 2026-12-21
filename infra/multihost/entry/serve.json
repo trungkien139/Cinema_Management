@@ -1,0 +1,12 @@
+{
+  "Services": {
+    "svc:cinemax": {
+      "TCP": {"443": {"HTTPS": true}},
+      "Web": {
+        "cinemax.tail411db8.ts.net:443": {
+          "Handlers": {"/": {"Proxy": "http://haproxy:8080"}}
+        }
+      }
+    }
+  }
+}

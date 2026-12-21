@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "nodes": [
+    {
+      "node": "a",
+      "files": {
+        "haproxy.cfg": {
+          "sha256": "d07eca4e88f503494704f28f01c47e8f2e0fcf3d21b6ea1f86d3637ad60c6ec3",
+          "matchesSource": true
+        },
+        "patroni.yml": {
+          "sha256": "6eced0d4c2d5e0c4c52a46da47c0d1aa891dc16ac689a3ad59cfcb1b10b5eba6",
+          "matchesSource": true
+        }
+      },
+      "restMonitoringUnixSocket": true
+    },
+    {
+      "node": "b",
+      "files": {
+        "haproxy.cfg": {
+          "sha256": "d07eca4e88f503494704f28f01c47e8f2e0fcf3d21b6ea1f86d3637ad60c6ec3",
+          "matchesSource": true
+        },
+        "patroni.yml": {
+          "sha256": "6eced0d4c2d5e0c4c52a46da47c0d1aa891dc16ac689a3ad59cfcb1b10b5eba6",
+          "matchesSource": true
+        }
+      },
+      "restMonitoringUnixSocket": true
+    },
+    {
+      "node": "c",
+      "files": {
+        "haproxy.cfg": {
+          "sha256": "d07eca4e88f503494704f28f01c47e8f2e0fcf3d21b6ea1f86d3637ad60c6ec3",
+          "matchesSource": true
+        },
+        "patroni.yml": {
+          "sha256": "6eced0d4c2d5e0c4c52a46da47c0d1aa891dc16ac689a3ad59cfcb1b10b5eba6",
+          "matchesSource": true
+        }
+      },
+      "restMonitoringUnixSocket": true
+    }
+  ]
+}

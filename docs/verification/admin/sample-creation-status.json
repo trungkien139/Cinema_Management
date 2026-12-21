@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-30T00:29:30.045778+00:00",
+  "http": 503,
+  "response": {
+    "error": "SERVICE_NOT_READY",
+    "service": "booking-order",
+    "dependencies": {
+      "postgres": "waiting_for_initialization"
+    },
+    "startup": {
+      "status": "waiting_for_database",
+      "attempts": 6,
+      "errorCode": "DEPENDENCY_UNAVAILABLE"
+    }
+  },
+  "recordsCreated": 0,
+  "sampleCreationAccepted": false,
+  "reason": "Database quorum unavailable; business middleware rejected request before seeding"
+}

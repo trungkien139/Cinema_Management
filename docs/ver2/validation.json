@@ -1,0 +1,37 @@
+{
+  "originalsUnchanged": {
+    "BaoCaoTongKet.docx": true,
+    "CineMax_BaoVe_16Slides.pptx": true
+  },
+  "packages": {
+    "BaoCaoTongKetVer2.docx": {
+      "bytes": 3052891,
+      "sha256": "e2fdc755811755b83463ed6b417efec9c3946c3bb798782d41c34eba358eb053",
+      "parsedXmlParts": 55
+    },
+    "CineMax_BaoVe_16Slide_Ver2.pptx": {
+      "bytes": 120438,
+      "sha256": "349d250dfd0fdb520f909208b2964cc8a8e9ab246e00b8e84594af5ac1e0ba8d",
+      "parsedXmlParts": 108
+    }
+  },
+  "word": {
+    "paragraphs": 443,
+    "tables": 54,
+    "images": 25,
+    "textRunsChecked": 1685,
+    "font": "Times New Roman 14",
+    "renderedPages": 108
+  },
+  "powerpoint": {
+    "slides": 18,
+    "sourceSlides": 17,
+    "nativeShapes": 594,
+    "pictureShapes": 0,
+    "notes": 18,
+    "outOfBoundsShapes": [],
+    "assignmentSlide": 3,
+    "renderedPages": 18
+  },
+  "scope": "Completed multihost/five-database configuration assumed per owner instruction; no new deployment or test measurement claimed. Assignment is proposed."
+}

@@ -1,0 +1,37 @@
+{
+  "rootCause": "Six contenders targeted C:14003, which timed out; C:5174 reached booking-c. Previous verifier asserted before saving per-client outcomes.",
+  "fix": [
+    "Use a separate web edge per host with strict expected instance checks",
+    "Preflight before registering fixtures",
+    "Persist every HTTP or transport outcome and both passing/failing run history",
+    "Reconcile fixture user/request keys for cleanup without replaying writes"
+  ],
+  "verified": {
+    "passed": true,
+    "startedAt": "2026-12-01T15:16:50.601Z",
+    "completedAt": "2026-12-01T15:18:19.948Z",
+    "responsesByHost": {
+      "a": {
+        "expected": 7,
+        "received": 7
+      },
+      "b": {
+        "expected": 7,
+        "received": 7
+      },
+      "c": {
+        "expected": 6,
+        "received": 6
+      }
+    },
+    "statuses": {
+      "201": 1,
+      "409": 19
+    },
+    "cancelledFixtureBookings": 1,
+    "disabledFixtureAccounts": 20,
+    "unitTestsPassed": 5,
+    "databaseCleanupVerified": "CANCELLED/UNPAID"
+  },
+  "scope": "Demo harness only; no service restart, firewall change, payment or unrelated data change."
+}

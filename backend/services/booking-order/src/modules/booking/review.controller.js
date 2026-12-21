@@ -6,7 +6,7 @@ function createReviewRouter(env) {
   const router = express.Router();
   router.get("/", async (_req, res) => {
     try {
-      const [payments, jobs, events, notifications] = await Promise.all([
+      const [payments, jobs, events, notifications, history] = await Promise.all([
         domains.enabled()
           ? domains
               .call("payment", "review", {}, env)
@@ -27,9 +27,11 @@ function createReviewRouter(env) {
           : pool.query(
               "SELECT * FROM notifications ORDER BY created_at DESC LIMIT 100",
             ),
+        domains.enabled()?domains.call('payment','history',{},env).then(r=>({rows:r.items})):pool.query("SELECT payment_ref,booking_id,provider,amount,status,updated_at FROM payments ORDER BY updated_at DESC LIMIT 20"),
       ]);
       res.json({
         payments: payments.rows,
+        history: history.rows,
         jobs: jobs.rows,
         outbox: events.rows,
         notifications: notifications.rows,

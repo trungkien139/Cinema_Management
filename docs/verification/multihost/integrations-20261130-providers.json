@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-29T20:18:24.971Z",
+  "smtp": {
+    "configured": false,
+    "authenticationVerified": false
+  },
+  "vnpay": {
+    "configurationIssues": [
+      "VNPAY_MERCHANT_NOT_CONFIGURED",
+      "VNPAY_PAYMENT_URL_REQUIRED",
+      "VNPAY_REFUND_URL_REQUIRED",
+      "VNPAY_RETURN_URL_REQUIRED",
+      "VNPAY_IPN_URL_REQUIRED",
+      "VNPAY_PUBLIC_CALLBACKS_NOT_VERIFIED"
+    ],
+    "merchantVerified": false,
+    "realTransactionTested": false
+  },
+  "emailSent": false,
+  "paymentCreated": false
+}

@@ -1,0 +1,65 @@
+name: cinema-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    mem_limit: 256m
+    environment: {GOMEMLIMIT: 192MiB, GOMAXPROCS: '2'}
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=2d, --storage.tsdb.retention.size=256MB]
+    ports: ['127.0.0.1:19090:9090']
+    volumes: [./generated/prometheus:/etc/prometheus:ro, prometheus-data:/prometheus]
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    mem_limit: 48m
+    environment: {GOMEMLIMIT: 32MiB, GOMAXPROCS: '2'}
+    command: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/alertmanager, --cluster.listen-address=]
+    ports: ['127.0.0.1:19093:9093']
+    volumes: [./generated/alertmanager:/etc/alertmanager:ro, alertmanager-data:/alertmanager]
+  blackbox:
+    image: prom/blackbox-exporter:v0.29.1
+    restart: unless-stopped
+    mem_limit: 96m
+    environment: {GOMEMLIMIT: 72MiB, GOMAXPROCS: '2'}
+    command: [--config.file=/etc/blackbox/blackbox.yml]
+    volumes: [./generated/blackbox:/etc/blackbox:ro]
+  infrastructure:
+    image: ${MONITOR_BACKEND_IMAGE:?run render.py first}
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 64m
+    environment:
+      NODE_PATH: /app/node_modules
+      NODE_OPTIONS: --max-old-space-size=32
+    command: [node, /opt/cinema/infrastructure-exporter.js]
+    volumes: [./infrastructure-exporter.js:/opt/cinema/infrastructure-exporter.js:ro]
+  grafana:
+    # A currently uses native macOS Grafana to keep its 4 GB Docker VM responsive.
+    profiles: [grafana-docker]
+    image: grafana/grafana:13.3.2
+    restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1.0
+    environment:
+      GOMEMLIMIT: 256MiB
+      GOMAXPROCS: '2'
+      GOGC: '100'
+      GF_SECURITY_ADMIN_USER: cinema-monitor
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run render.py first}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_DATABASE_WAL: 'true'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: 'false'
+      # This deployment uses only Prometheus; avoid loading unrelated backends/apps.
+      GF_PLUGINS_DISABLE_PLUGINS: 'mysql,mssql,grafana-postgresql-datasource,elasticsearch,cloudwatch,stackdriver,jaeger,zipkin,tempo,loki,influxdb,opentsdb,graphite,grafana-azure-monitor-datasource,parca,pyroscope,grafana-pyroscope-datasource,grafana-testdata-datasource,grafana-metricsdrilldown-app,grafana-lokiexplore-app,grafana-exploretraces-app,grafana-pyroscope-app'
+    ports: ['127.0.0.1:13000:3000']
+    volumes: [./generated/grafana:/etc/grafana/provisioning:ro, grafana-data:/var/lib/grafana]
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

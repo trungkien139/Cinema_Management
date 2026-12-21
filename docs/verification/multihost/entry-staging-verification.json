@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-29T16:20:59.673169+00:00",
+  "passed": true,
+  "sharedUrlActivated": false,
+  "sourceSHA256": {
+    "serve.json": "8b209aecf4196751eb575941369097ac7ba2db526458c24283b3654dc44bd48b",
+    "entrypoint.sh": "cc0cfb46958716eb934eeba2834329f10665731832023ea41087d8d74c91fb29"
+  },
+  "nodes": [
+    {
+      "node": "a",
+      "state": "created",
+      "configurationVerified": true,
+      "authKeyAbsent": true,
+      "mainRunning": 12
+    },
+    {
+      "node": "b",
+      "state": "created",
+      "configurationVerified": true,
+      "authKeyAbsent": true,
+      "mainRunning": 12
+    },
+    {
+      "node": "c",
+      "state": "created",
+      "configurationVerified": true,
+      "authKeyAbsent": true,
+      "mainRunning": 12
+    }
+  ]
+}

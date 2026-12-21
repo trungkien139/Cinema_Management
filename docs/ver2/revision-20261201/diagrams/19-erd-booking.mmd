@@ -1,0 +1,32 @@
+erDiagram
+ users { text id PK
+ text email UK
+ int token_version }
+ refresh_tokens { text id PK
+ text user_id FK }
+ bookings { text booking_id PK
+ text user_id FK
+ text checked_in_by FK
+ text showtime_id
+ text request_key
+ text payment_ref }
+ outbox { text event_id PK
+ text booking_id FK
+ jsonb payload }
+ recovery_jobs { text booking_id PK,FK
+ text status }
+ ticket_scans { bigint id PK
+ text scanned_by FK
+ text booking_id }
+ reporting_sessions { text showtime_id PK
+ bigint event_version
+ jsonb payload }
+ projection_offsets { text name PK
+ bigint last_version }
+ users ||--o{ refresh_tokens : user_id
+ users ||--o{ bookings : user_id
+ users ||--o{ ticket_scans : scanned_by
+ bookings ||--o{ outbox : booking_id
+ bookings ||--o| recovery_jobs : booking_id
+ bookings ||..o{ ticket_scans : audit_logic
+ reporting_sessions ||..o{ bookings : snapshot_logic

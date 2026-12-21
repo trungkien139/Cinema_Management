@@ -1,0 +1,6 @@
+# Scripts run inside Linux containers: keep LF even on Windows checkouts (core.autocrlf=true).
+*.sh text eol=lf
+*.yml text eol=lf
+*.cfg text eol=lf
+*.template text eol=lf
+*.js text eol=lf

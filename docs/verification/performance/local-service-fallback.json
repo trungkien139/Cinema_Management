@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-11-30T08:31:28.482458+00:00",
+  "stoppedOnly": "catalog-a",
+  "financialWrites": false,
+  "fullHostDrill": false,
+  "publicGET": {
+    "http": 200,
+    "instance": "catalog-b",
+    "ms": 3809
+  },
+  "readOnlyOwnerPOST": {
+    "http": 200,
+    "instance": "catalog-c",
+    "ms": 264
+  },
+  "localContainerRestarted": true,
+  "localRoutingRestored": {
+    "http": 200,
+    "instance": "catalog-a",
+    "ms": 766
+  },
+  "completedAt": "2026-11-30T08:31:39.940704+00:00"
+}

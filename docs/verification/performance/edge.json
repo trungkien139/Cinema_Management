@@ -1,0 +1,26 @@
+[
+  {
+    "node": "a",
+    "checkedAt": "2026-11-30T08:21:53.638760+00:00",
+    "configurationSHA256": "e9e6ed9b3d971ec5188924b1fbe4af4745e1baaad6d0475a2855e4ff06641400",
+    "syntaxChecked": true,
+    "gracefulReload": true,
+    "localDockerDNSWithRemoteFallback": true
+  },
+  {
+    "node": "b",
+    "checkedAt": "2026-11-30T08:21:56.595887+00:00",
+    "configurationSHA256": "e9e6ed9b3d971ec5188924b1fbe4af4745e1baaad6d0475a2855e4ff06641400",
+    "syntaxChecked": true,
+    "gracefulReload": true,
+    "localDockerDNSWithRemoteFallback": true
+  },
+  {
+    "node": "c",
+    "checkedAt": "2026-11-30T08:21:58.503673+00:00",
+    "configurationSHA256": "e9e6ed9b3d971ec5188924b1fbe4af4745e1baaad6d0475a2855e4ff06641400",
+    "syntaxChecked": true,
+    "gracefulReload": true,
+    "localDockerDNSWithRemoteFallback": true
+  }
+]

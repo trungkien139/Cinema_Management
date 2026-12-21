@@ -1,0 +1,101 @@
+# Rendered by the nginx image (envsubst) into /etc/nginx/conf.d/default.conf.
+# Only ${IP_A}, ${IP_B}, ${IP_C} come from the environment; $host etc. are Nginx variables.
+resolver 127.0.0.11 valid=5s ipv6=off;
+resolver_timeout 2s;
+# Prefer the local Docker service. Remote published ports remain fallbacks.
+# Dynamic DNS avoids stale container IPs after a rolling application replacement.
+upstream catalog {
+  zone catalog 64k;
+  server catalog:4006 resolve max_fails=1 fail_timeout=5s;
+  server ${IP_A}:14006 backup max_fails=1 fail_timeout=5s;
+  server ${IP_B}:14006 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:14006 backup max_fails=1 fail_timeout=5s;
+  keepalive 16;
+}
+upstream seats {
+  zone seats 64k;
+  server seat:4001 resolve max_fails=1 fail_timeout=5s;
+  server ${IP_A}:14001 backup max_fails=1 fail_timeout=5s;
+  server ${IP_B}:14001 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:14001 backup max_fails=1 fail_timeout=5s;
+  keepalive 16;
+}
+upstream bookings {
+  zone bookings 64k;
+  server booking:4003 resolve max_fails=1 fail_timeout=5s;
+  server ${IP_A}:14003 backup max_fails=1 fail_timeout=5s;
+  server ${IP_B}:14003 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:14003 backup max_fails=1 fail_timeout=5s;
+  keepalive 16;
+}
+upstream payments {
+  zone payments 64k;
+  server payment:4004 resolve max_fails=1 fail_timeout=5s;
+  server ${IP_A}:14004 backup max_fails=1 fail_timeout=5s;
+  server ${IP_B}:14004 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:14004 backup max_fails=1 fail_timeout=5s;
+  keepalive 16;
+}
+upstream notifications {
+  zone notifications 64k;
+  server notification:4005 resolve max_fails=1 fail_timeout=5s;
+  server ${IP_A}:14005 backup max_fails=1 fail_timeout=5s;
+  server ${IP_B}:14005 backup max_fails=1 fail_timeout=5s;
+  server ${IP_C}:14005 backup max_fails=1 fail_timeout=5s;
+  keepalive 16;
+}
+
+# Shared proxy settings. Nginx never retries a POST once it has been sent (non_idempotent is off).
+gzip on;
+gzip_vary on;
+gzip_proxied any;
+gzip_min_length 1024;
+gzip_comp_level 4;
+gzip_types application/json application/javascript text/css image/svg+xml;
+
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header Connection "";
+proxy_connect_timeout 3s;
+proxy_read_timeout 90s;
+proxy_next_upstream error timeout http_502 http_503;
+
+# Public web (behind HAProxy :5174).
+server {
+  listen 8080;
+  add_header X-Gateway $hostname always;
+  root /usr/share/nginx/html;
+  location = /health { return 200 'ok'; }
+  # Service-to-service owner APIs are not exposed on the public listener.
+  location ~ ^/api/[a-z]+/internal/ { return 404; }
+  location /api/auth     { proxy_pass http://bookings; }
+  location /api/bookings { proxy_pass http://bookings; }
+  location /api/seats    { proxy_pass http://seats; }
+  location /api/catalog  { proxy_pass http://catalog; }
+  location /api/payments { proxy_pass http://payments; }
+  location /socket.io/ {
+    proxy_pass http://seats;
+    # A location with its own proxy_set_header does not inherit the outer ones.
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 75s;
+  }
+  location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
+  location = /index.html { add_header Cache-Control "no-cache"; }
+  location / { try_files $uri $uri/ /index.html; }
+}
+
+# Internal owner-API gateway (published on 18082, reachable only over the tailnet).
+server {
+  listen 8081;
+  location = /health          { return 200 'ok'; }
+  location /api/catalog       { proxy_pass http://catalog; }
+  location /api/seats         { proxy_pass http://seats; }
+  location /api/bookings      { proxy_pass http://bookings; }
+  location /api/payments      { proxy_pass http://payments; }
+  location /api/notifications { proxy_pass http://notifications; }
+  location / { return 404; }
+}

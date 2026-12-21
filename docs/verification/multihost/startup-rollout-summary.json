@@ -1,0 +1,227 @@
+{
+  "completedAt": "2026-11-29T11:24:28.769333+00:00",
+  "release": "startup-20261129-v3",
+  "deploymentComplete": true,
+  "deployedInstances": 15,
+  "readyInstances": 15,
+  "dockerHealthyInstances": 15,
+  "applicationRestartCounts": {
+    "a": {
+      "payment": 0,
+      "catalog": 0,
+      "seat": 0,
+      "notification": 0,
+      "booking": 0
+    },
+    "b": {
+      "notification": 0,
+      "payment": 0,
+      "booking": 0,
+      "seat": 0,
+      "catalog": 0
+    },
+    "c": {
+      "notification": 0,
+      "payment": 0,
+      "booking": 0,
+      "seat": 0,
+      "catalog": 0
+    }
+  },
+  "databasePerService": {
+    "databases": 5,
+    "runtimeOwnershipValid": true,
+    "crossConnectDenials": 20
+  },
+  "tests": {
+    "backend": {
+      "tests": 33,
+      "pass": 23,
+      "skip": 10,
+      "fail": 0
+    },
+    "startupIntegration": {
+      "pass": 1,
+      "fail": 0,
+      "file": "startup-rollout-integration.tap"
+    },
+    "configTools": {
+      "pass": 6,
+      "fail": 0
+    },
+    "businessFlow": {
+      "passed": true,
+      "replicas": [
+        "booking-a",
+        "booking-b",
+        "booking-c"
+      ],
+      "singlePayment": true,
+      "refundedAndCancelled": true,
+      "seatReleased": true,
+      "notificationEvents": 2,
+      "file": "startup-rollout-flow-v3.json"
+    },
+    "seatContention": {
+      "passed": true,
+      "clients": 20,
+      "successful": 1,
+      "conflicts": 19,
+      "file": "startup-rollout-contention.json"
+    },
+    "paymentReplicaInterruption": {
+      "passed": true,
+      "successfulReads": 18,
+      "totalReads": 18,
+      "survivors": [
+        "payment-b",
+        "payment-c"
+      ],
+      "restored": true,
+      "file": "startup-rollout-payment-failover.json"
+    },
+    "fixtureCleanup": {
+      "passed": true,
+      "activeAccounts": 0,
+      "nonTerminalBookings": 0,
+      "file": "startup-rollout-fixture-cleanup-final.json"
+    }
+  },
+  "resourceFix": {
+    "postgresMemoryMiB": 768,
+    "peakBytesAfterLoad": 527921152,
+    "noAdditionalPgARestartUnder20Clients": true,
+    "file": "startup-rollout-pg-memory.json"
+  },
+  "httpTimeouts": {
+    "multiplier": 3,
+    "defaultInternalSeconds": 24,
+    "nginxReadSeconds": 90,
+    "haproxyWebSeconds": 120,
+    "additionalRetriesAdded": false
+  },
+  "primaryAtFinalSnapshot": "a",
+  "postgresAtFinalSnapshot": {
+    "a": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 11:17:35.256808+00:00",
+        "role": "primary",
+        "server_version": 160016,
+        "xlog": {
+          "location": 218664680
+        },
+        "timeline": 9,
+        "replication": [
+          {
+            "usename": "replicator",
+            "application_name": "pg-c",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sync_priority": 1
+          },
+          {
+            "usename": "replicator",
+            "application_name": "pg-b",
+            "client_addr": "192.168.65.1",
+            "state": "streaming",
+            "sync_state": "async",
+            "sync_priority": 0
+          }
+        ],
+        "dcs_last_seen": 1795951406,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-a"
+        }
+      }
+    },
+    "b": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 10:47:46.009136+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 218664680,
+          "replayed_location": 218664680,
+          "replayed_timestamp": "2026-11-29 11:23:26.779403+00:00",
+          "paused": false
+        },
+        "timeline": 9,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1795951408,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-b"
+        }
+      }
+    },
+    "c": {
+      "http": 200,
+      "body": {
+        "state": "running",
+        "postmaster_start_time": "2026-11-29 10:36:09.459501+00:00",
+        "role": "replica",
+        "server_version": 160016,
+        "xlog": {
+          "received_location": 218664680,
+          "replayed_location": 218664680,
+          "replayed_timestamp": "2026-11-29 11:23:26.779403+00:00",
+          "paused": false
+        },
+        "sync_standby": true,
+        "timeline": 9,
+        "replication_state": "streaming",
+        "dcs_last_seen": 1795951407,
+        "database_system_identifier": "7713249656756183072",
+        "patroni": {
+          "version": "4.1.5",
+          "scope": "cinema-lan",
+          "name": "pg-c"
+        }
+      }
+    }
+  },
+  "remainingVerification": [
+    "controlled whole-host failure with ACK journal/RTO/RPO",
+    "Redis/Kafka failure injection",
+    "network partition and fencing",
+    "five-database restore rehearsal",
+    "real payment merchant integration"
+  ],
+  "dataSafety": {
+    "databaseReset": false,
+    "forcedPromotion": false,
+    "quorumBypass": false,
+    "SQLReplayAdded": false,
+    "existingUserPasswordsChanged": false
+  },
+  "evidence": [
+    "startup-rollout-status.json",
+    "startup-recovery-remote.json",
+    "startup-rollout-infrastructure-final.json",
+    "startup-rollout-edge-validation.json",
+    "startup-rollout-delta-a.json",
+    "startup-rollout-delta-b.json",
+    "startup-rollout-delta-c.json"
+  ],
+  "subsequentHostHATesting": {
+    "summary": "docs/verification/multihost/ha-hosts-summary.json",
+    "demo": "DEMO.md",
+    "allHostsHaveFullPassingTrial": true,
+    "observedTransientHttpErrors": [
+      409,
+      500
+    ],
+    "finalClusterReady": 15,
+    "scope": "All 12 project containers per host; not physical power-off/partition"
+  }
+}

@@ -7,29 +7,32 @@ const { buildApp } = require("./app");
 const { releaseExpiredHolds } = require("./modules/hold/hold.service");
 
 async function start() {
-  await connectDb();
+  const startup = require("../../../shared/startup").createStartup("seat-management");
+  let stopExpiration = () => {}, stopSalesRecovery = () => {};
   const redis = createRedisClients(env.redisUri);
-  const { server, realtimePublisher, io } = buildApp({ env, redis });
-
-  realtimePublisher.init().catch((err) => {
-    console.warn("realtimePublisher init warning:", err.message);
-  });
-
-  const stopExpiration = startWorker(() => releaseExpiredHolds({
-    lockTtlMs: env.lockTtlMs, redisClient: redis.commandClient, realtimePublisher,
-  }), 1000);
-  const stopSalesRecovery = require("../../../shared/sales-barrier").independent()
-    ? startWorker(() => require("../../../shared/sales-barrier").recoverSeat(pool), 10000)
-    : () => {};
+  const { server, realtimePublisher, io } = buildApp({ env, redis, startup: startup.state });
 
   server.listen(env.port, () => {
     console.log(`seat-management running on ${env.port}`);
   });
 
-  installShutdown({ server, stop: [stopExpiration, stopSalesRecovery, () => new Promise(resolve => io.close(resolve))], close: [
+  installShutdown({ server, stop: [startup.stop, () => stopExpiration(), () => stopSalesRecovery(), () => new Promise(resolve => io.close(resolve))], close: [
     () => redis.commandClient.quit(), () => redis.pubClient.quit(),
     () => redis.subClient.quit(), () => pool.end(),
   ] });
+  startup.run(async () => { await connectDb(); await redis.commandClient.ping(); }, () => {
+    realtimePublisher.init().catch((err) => {
+      console.warn("realtimePublisher init warning:", err.message);
+  });
+
+  stopExpiration = startWorker(() => releaseExpiredHolds({
+    lockTtlMs: env.lockTtlMs, redisClient: redis.commandClient, realtimePublisher,
+  }), 1000);
+  stopSalesRecovery = require("../../../shared/sales-barrier").independent()
+    ? startWorker(() => require("../../../shared/sales-barrier").recoverSeat(pool), 10000)
+    : () => {};
+
+  });
 }
 
 start().catch((error) => {

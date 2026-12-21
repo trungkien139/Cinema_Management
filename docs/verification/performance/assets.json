@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "node": "a",
+      "asset": "/assets/index-DtjSHGQE.js",
+      "encoding": "gzip",
+      "cacheControl": "max-age=31536000, public, immutable",
+      "compressedBytes": 118289
+    },
+    {
+      "node": "b",
+      "asset": "/assets/index-DtjSHGQE.js",
+      "encoding": "gzip",
+      "cacheControl": "max-age=31536000, public, immutable",
+      "compressedBytes": 118289
+    },
+    {
+      "node": "c",
+      "asset": "/assets/index-DtjSHGQE.js",
+      "encoding": "gzip",
+      "cacheControl": "max-age=31536000, public, immutable",
+      "compressedBytes": 118289
+    }
+  ],
+  "headerCheckNote": "Initial check inspected only the first repeated Cache-Control header; corrected to combine all values."
+}

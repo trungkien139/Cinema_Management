@@ -1,0 +1,25 @@
+✔ analytics rejects invalid, reversed, and unbounded date ranges (14.65425ms)
+✔ public booking requests cannot hide revenue with reserved sample request keys (73.31425ms)
+✔ analytics uses Vietnam booking dates, distinct customers, valid paid tickets, sample exclusion and zero days (356.276334ms)
+✔ booking email includes customer, dated showtime, seats, total, ID, poster and explicit payment state (22.337958ms)
+✔ email escapes untrusted fields, rejects unsafe/private image URLs and preserves legacy notification text (1.757459ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79011","time":"2026-11-30T00:27:03.152Z","event":"notification.received","eventId":"b:BOOKING_PAID","bookingId":"b","correlationId":"6cc473fd-9218-48df-9044-506bbefd589b","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79011","time":"2026-11-30T00:27:03.164Z","event":"notification.received","eventId":"legacy","bookingId":"b","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79011","time":"2026-11-30T00:27:03.170Z","event":"notification.received","eventId":"reclaimed","bookingId":"b","correlationId":"6cc473fd-9218-48df-9044-506bbefd589b","outcome":"persisting"}
+✔ outbox snapshot survives inbox dedup, renders HTML outside DB locks, and keeps plain legacy delivery (304.54325ms)
+✔ metrics remains bounded with a hung database and does not queue probes or invent zero backlog (338.844833ms)
+✔ structured fields redact secrets and nested personal data (0.277417ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79012","time":"2026-11-30T00:27:03.296Z","event":"internal.http","correlationId":"trace-fixture-1","durationMs":10,"outcome":200}
+✔ correlation propagates through the internal HTTP client (12.931041ms)
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79012","time":"2026-11-30T00:27:03.642Z","event":"notification.received","eventId":"b:CANCELLED","bookingId":"b","correlationId":"trace-events","outcome":"persisting"}
+{"service":"test","instanceId":"Trung-Kien-Pro.local-79012","time":"2026-11-30T00:27:03.675Z","event":"outbox.published","correlationId":"trace-outbox","bookingId":"b","eventId":"b:BOOKING_PAID","outcome":"SENT"}
+✔ versioned inbox ignores duplicates/old events and workers do not hold DB row locks across network calls (443.688792ms)
+✔ readiness keeps Booking available when Kafka degrades but rejects a missing Seat dependency (7.700667ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 913.278708

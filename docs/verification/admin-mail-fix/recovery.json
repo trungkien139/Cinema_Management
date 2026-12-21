@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-30T08:01:04.680Z",
+  "bookingId": "b6fe0cab-8e08-24da-d08f-0863067993b8",
+  "eventId": "b6fe0cab-8e08-24da-d08f-0863067993b8:BOOKING_PAID",
+  "financialStateChanged": false,
+  "action": "same_event_requeued",
+  "recipient": "configured_admin_mailbox",
+  "originalBackedUpPrivately": true
+}

@@ -1,0 +1,1069 @@
+{
+  "checkedAt": "2026-11-30T08:18:18.392Z",
+  "phase": "before",
+  "samplesPerRoute": 6,
+  "method": "One warmup then six sequential reads per route; origins in parallel; same Mac client; no booking/payment writes",
+  "futureShowtimes": 122,
+  "nodes": [
+    {
+      "node": "shared",
+      "requests": [
+        {
+          "route": "/health",
+          "samples": 6,
+          "medianMs": 116,
+          "minMs": 62,
+          "maxMs": 556,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 62,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 556,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 154,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 72,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 161,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 77,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/movies",
+          "samples": 6,
+          "medianMs": 948,
+          "minMs": 741,
+          "maxMs": 2493,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 935,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 1688,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 741,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 2493,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 960,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 754,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/showtimes",
+          "samples": 6,
+          "medianMs": 720,
+          "minMs": 301,
+          "maxMs": 1541,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 725,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 715,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 605,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 833,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 301,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 1541,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            }
+          ]
+        },
+        {
+          "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+          "samples": 6,
+          "medianMs": 930,
+          "minMs": 321,
+          "maxMs": 1147,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 918,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 951,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 1147,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 727,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 321,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 942,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-a"
+            }
+          ]
+        },
+        {
+          "route": "/api/bookings/admin/analytics",
+          "samples": 6,
+          "medianMs": 476,
+          "minMs": 84,
+          "maxMs": 771,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 771,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 173,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 422,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 627,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 84,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 529,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "node": "a",
+      "requests": [
+        {
+          "route": "/health",
+          "samples": 6,
+          "medianMs": 1,
+          "minMs": 1,
+          "maxMs": 3,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 2,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            },
+            {
+              "ms": 1,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            },
+            {
+              "ms": 1,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            },
+            {
+              "ms": 3,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            },
+            {
+              "ms": 1,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            },
+            {
+              "ms": 1,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "81f8421dadeb",
+              "instance": null
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/movies",
+          "samples": 6,
+          "medianMs": 581,
+          "minMs": 242,
+          "maxMs": 1067,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 335,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 242,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 524,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 637,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 1067,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 674,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-b"
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/showtimes",
+          "samples": 6,
+          "medianMs": 813,
+          "minMs": 396,
+          "maxMs": 1068,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 980,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 1068,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 1046,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 544,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 396,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 645,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "81f8421dadeb",
+              "instance": "catalog-c"
+            }
+          ]
+        },
+        {
+          "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+          "samples": 6,
+          "medianMs": 915,
+          "minMs": 533,
+          "maxMs": 1206,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 649,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 1206,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 1023,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 933,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 896,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 533,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "81f8421dadeb",
+              "instance": "seat-b"
+            }
+          ]
+        },
+        {
+          "route": "/api/bookings/admin/analytics",
+          "samples": 6,
+          "medianMs": 379,
+          "minMs": 220,
+          "maxMs": 664,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 508,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 366,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 220,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 302,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 664,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 392,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "81f8421dadeb",
+              "instance": "booking-b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "node": "b",
+      "requests": [
+        {
+          "route": "/health",
+          "samples": 6,
+          "medianMs": 156,
+          "minMs": 121,
+          "maxMs": 398,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 398,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            },
+            {
+              "ms": 123,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            },
+            {
+              "ms": 210,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            },
+            {
+              "ms": 189,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            },
+            {
+              "ms": 121,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            },
+            {
+              "ms": 122,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "c8be4665e49c",
+              "instance": null
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/movies",
+          "samples": 6,
+          "medianMs": 890,
+          "minMs": 526,
+          "maxMs": 1024,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 526,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 717,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 1024,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 1015,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 917,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 863,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-c"
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/showtimes",
+          "samples": 6,
+          "medianMs": 722,
+          "minMs": 384,
+          "maxMs": 762,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 653,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 725,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 718,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 384,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 762,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 762,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "c8be4665e49c",
+              "instance": "catalog-a"
+            }
+          ]
+        },
+        {
+          "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+          "samples": 6,
+          "medianMs": 788,
+          "minMs": 661,
+          "maxMs": 1075,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 855,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 1075,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 690,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 721,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 661,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 929,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "c8be4665e49c",
+              "instance": "seat-a"
+            }
+          ]
+        },
+        {
+          "route": "/api/bookings/admin/analytics",
+          "samples": 6,
+          "medianMs": 530,
+          "minMs": 321,
+          "maxMs": 653,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 397,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 653,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 537,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 321,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 649,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 523,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "c8be4665e49c",
+              "instance": "booking-b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "node": "c",
+      "requests": [
+        {
+          "route": "/health",
+          "samples": 6,
+          "medianMs": 97,
+          "minMs": 60,
+          "maxMs": 134,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 134,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 66,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 124,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 81,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 112,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            },
+            {
+              "ms": 60,
+              "status": 200,
+              "bytes": 2,
+              "gateway": "25efb2ac3e07",
+              "instance": null
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/movies",
+          "samples": 6,
+          "medianMs": 765,
+          "minMs": 240,
+          "maxMs": 2342,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 240,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 1978,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 566,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 703,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 827,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 2342,
+              "status": 200,
+              "bytes": 10589,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            }
+          ]
+        },
+        {
+          "route": "/api/catalog/showtimes",
+          "samples": 6,
+          "medianMs": 694,
+          "minMs": 563,
+          "maxMs": 976,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 563,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 976,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 743,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            },
+            {
+              "ms": 837,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-b"
+            },
+            {
+              "ms": 644,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-a"
+            },
+            {
+              "ms": 617,
+              "status": 200,
+              "bytes": 41656,
+              "gateway": "25efb2ac3e07",
+              "instance": "catalog-c"
+            }
+          ]
+        },
+        {
+          "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+          "samples": 6,
+          "medianMs": 787,
+          "minMs": 548,
+          "maxMs": 1059,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 679,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 894,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 641,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-c"
+            },
+            {
+              "ms": 1059,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-a"
+            },
+            {
+              "ms": 921,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-b"
+            },
+            {
+              "ms": 548,
+              "status": 200,
+              "bytes": 8237,
+              "gateway": "25efb2ac3e07",
+              "instance": "seat-c"
+            }
+          ]
+        },
+        {
+          "route": "/api/bookings/admin/analytics",
+          "samples": 6,
+          "medianMs": 479,
+          "minMs": 97,
+          "maxMs": 780,
+          "successes": 6,
+          "rows": [
+            {
+              "ms": 677,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 97,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 780,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-b"
+            },
+            {
+              "ms": 459,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-a"
+            },
+            {
+              "ms": 128,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-c"
+            },
+            {
+              "ms": 499,
+              "status": 200,
+              "bytes": 2730,
+              "gateway": "25efb2ac3e07",
+              "instance": "booking-b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

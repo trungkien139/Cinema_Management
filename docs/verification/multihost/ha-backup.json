@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-29T11:32:30.094994+00:00",
+  "backupDirectory": "database/backups/multihost-active-1795951636620",
+  "passed": true,
+  "consistency": "Per-database online snapshots; NOT an atomic snapshot across all five databases. Stop writers for coordinated restore points.",
+  "databases": [
+    {
+      "database": "cinema_catalog",
+      "bytes": 85263,
+      "sha256": "0b86f38e725b2efd0805856303395601295caf2edd0d62000ebdce688b59ae68"
+    },
+    {
+      "database": "cinema_seat",
+      "bytes": 13709,
+      "sha256": "7f4b1b08104af98217827b19be511f23708955494c0d498b177d1789aa7bdf03"
+    },
+    {
+      "database": "cinema_booking",
+      "bytes": 58082,
+      "sha256": "354d7eff7a8b42f41b9063b1bdd60fbf73f64f3caaba6b979be15c6b8bb89b15"
+    },
+    {
+      "database": "cinema_payment",
+      "bytes": 10196,
+      "sha256": "f2255c4096caea7257a547178f79479bfe5ed7a96f7687b3432479966586ad78"
+    },
+    {
+      "database": "cinema_notification",
+      "bytes": 9657,
+      "sha256": "0c32fdc130a277a3ce96f462eed43543d2b9b08f62fd3368c9705c2aa44c4b6f"
+    }
+  ]
+}

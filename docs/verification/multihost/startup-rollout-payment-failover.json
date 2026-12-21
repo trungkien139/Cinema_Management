@@ -1,0 +1,106 @@
+{
+  "startedAt": "2026-11-29T11:20:45.886Z",
+  "stoppedReplica": "payment-a",
+  "passed": true,
+  "requests": [
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "a",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "b",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-c"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-b"
+    },
+    {
+      "edge": "c",
+      "status": 200,
+      "instance": "payment-b"
+    }
+  ],
+  "bookingId": "bda64b31-fdb8-3d2f-b29f-0f534223e8cf",
+  "firstSuccessMs": 1112,
+  "survivingInstances": [
+    "payment-b",
+    "payment-c"
+  ],
+  "requestsVerified": 18,
+  "restoredReplicaReady": true,
+  "completedAt": "2026-11-29T11:21:02.860Z"
+}

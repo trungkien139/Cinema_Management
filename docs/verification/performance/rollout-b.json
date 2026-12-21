@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-11-30T08:23:51.429901+00:00",
+  "node": "b",
+  "image": "cinema-backend:performance-20261130-b-amd64",
+  "architecture": "amd64",
+  "services": [
+    {
+      "service": "catalog",
+      "readyHTTP": 200,
+      "imageId": "sha256:346eb73b50b3510aea9b3972892d283abd730c1d74b4e0e3f720588e66c818ce",
+      "databaseAndNonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true
+    },
+    {
+      "service": "seat",
+      "readyHTTP": 200,
+      "imageId": "sha256:346eb73b50b3510aea9b3972892d283abd730c1d74b4e0e3f720588e66c818ce",
+      "databaseAndNonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true
+    },
+    {
+      "service": "booking",
+      "readyHTTP": 200,
+      "imageId": "sha256:346eb73b50b3510aea9b3972892d283abd730c1d74b4e0e3f720588e66c818ce",
+      "databaseAndNonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtp": {
+        "verified": true,
+        "displayName": true
+      }
+    },
+    {
+      "service": "payment",
+      "readyHTTP": 200,
+      "imageId": "sha256:346eb73b50b3510aea9b3972892d283abd730c1d74b4e0e3f720588e66c818ce",
+      "databaseAndNonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true
+    },
+    {
+      "service": "notification",
+      "readyHTTP": 200,
+      "imageId": "sha256:346eb73b50b3510aea9b3972892d283abd730c1d74b4e0e3f720588e66c818ce",
+      "databaseAndNonSMTPEnvironmentPreserved": false,
+      "databaseAndJWTEnvironmentPreserved": true,
+      "localRoutingApplied": true,
+      "smtp": {
+        "verified": true,
+        "displayName": true
+      }
+    }
+  ],
+  "paymentProvider": "mock",
+  "databaseMigrations": false,
+  "hostFilesBackedUpAndUpdated": true,
+  "frontendPublished": false,
+  "sourceFileCount": 140,
+  "completedAt": "2026-11-30T08:24:41.225149+00:00"
+}

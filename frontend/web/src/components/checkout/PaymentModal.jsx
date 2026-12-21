@@ -33,7 +33,15 @@ export function PaymentModal({ booking, onClose }) {
       if (!response.data?.paymentUrl) {
         throw new Error("Payment gateway did not return a checkout URL.");
       }
-      window.location.assign(response.data.paymentUrl);
+      // The mock checkout lives on this web app. Stay on the edge the user opened
+      // (B or C) instead of FRONTEND_URL, so login (localStorage is per origin) and
+      // failover keep working. Real providers (VNPay) keep their absolute URL.
+      const target = new URL(response.data.paymentUrl, window.location.origin);
+      window.location.assign(
+        target.pathname === "/mock-payment"
+          ? `${target.pathname}${target.search}`
+          : target.toString(),
+      );
     } catch (apiError) {
       if (!apiError.response) {
         setError(apiError.message || "Cannot connect to booking service.");

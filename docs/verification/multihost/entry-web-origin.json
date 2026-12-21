@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-11-29T17:22:14.077158+00:00",
+  "runId": "web-origin-ead8f4fff5",
+  "url": "https://cinemax.tail411db8.ts.net",
+  "nodes": [
+    {
+      "node": "b",
+      "paymentReadyHTTP": 200,
+      "canonicalOrigin": "https://cinemax.tail411db8.ts.net",
+      "hostEnvironmentPersisted": true,
+      "sameDatabaseAndImage": true,
+      "paymentRecreated": true
+    },
+    {
+      "node": "c",
+      "paymentReadyHTTP": 200,
+      "canonicalOrigin": "https://cinemax.tail411db8.ts.net",
+      "hostEnvironmentPersisted": true,
+      "sameDatabaseAndImage": true,
+      "paymentRecreated": true
+    },
+    {
+      "node": "a",
+      "paymentReadyHTTP": 200,
+      "canonicalOrigin": "https://cinemax.tail411db8.ts.net",
+      "hostEnvironmentPersisted": true,
+      "sameDatabaseAndImage": true,
+      "paymentRecreated": true
+    }
+  ],
+  "passed": true,
+  "completedAt": "2026-11-29T17:23:21.424511+00:00"
+}

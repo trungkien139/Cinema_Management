@@ -18,6 +18,7 @@ function createDomainRouter(env, db) {
         )
       ).rows,
     }),
+    history: async()=>({items:(await db.query("SELECT payment_ref,booking_id,provider,amount,status,updated_at FROM payments ORDER BY updated_at DESC LIMIT 20")).rows}),
     "verified-refund": async ({ paymentRef, evidence, adminId }) => {
       if (
         typeof evidence !== "string" ||

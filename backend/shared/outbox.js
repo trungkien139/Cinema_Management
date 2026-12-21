@@ -3,22 +3,30 @@ const {context,log,runContext}=require('./observability');
 // Enqueue in the SAME transaction that commits the business state.
 async function enqueueBookingEvent(client, event, booking) {
   const user = await client.query(
-    "SELECT email FROM users WHERE id::text = $1",
+    "SELECT email, full_name, phone, role FROM users WHERE id::text = $1",
     [booking.user_id],
   );
+  const recipient=require('./booking-email').notificationRecipient(user.rows[0],process.env.SMTP_ADMIN_RECIPIENT||process.env.SMTP_USER);
   const version=(await client.query("UPDATE bookings SET event_version=event_version+1 WHERE booking_id=$1 RETURNING event_version",[booking.booking_id])).rows[0].event_version;
+  const bookingDetails={bookingId:booking.booking_id,customerName:user.rows[0]?.full_name,
+    customerPhone:user.rows[0]?.phone,customerEmail:recipient,
+    movieTitle:booking.movie_title,showtimeId:booking.showtime_id,showtimeLabel:booking.showtime_label,
+    startsAt:booking.show_starts_at,showDate:booking.show_date,showMonth:booking.show_month,showYear:booking.show_year,
+    seatIds:booking.seat_ids,totalAmount:Number(booking.total_amount),paymentStatus:booking.payment_status,
+    bookingStatus:booking.booking_status,isSample:(booking.request_key||'').startsWith('admin-sample-'),event};
   const payload = {
     eventType:event,aggregateId:booking.booking_id,aggregateVersion:version,schemaVersion:1,
     correlationId:context.getStore()?.correlationId||crypto.randomUUID(),causationId:context.getStore()?.correlationId||booking.booking_id,
     eventId: `${booking.booking_id}:${event}`,
     event,
     bookingId: booking.booking_id,
-    to: user.rows[0]?.email,
-    title:
+    to: recipient,
+    title: (bookingDetails.isSample?'[Dữ liệu mẫu] ':'')+(
       event === "BOOKING_PAID"
         ? `Vé đã xác nhận: ${booking.movie_title}`
-        : `Đã hủy vé: ${booking.movie_title}`,
-    content: `${booking.movie_title} · ${booking.showtime_label} · Ghế ${booking.seat_ids.join(", ")} · ${Number(booking.total_amount)} VND`,
+        : `Đã hủy vé: ${booking.movie_title}`),
+    content: require('./booking-email').renderBookingEmail(bookingDetails).text,
+    bookingDetails,
   };
   await client.query(
     `INSERT INTO outbox(event_id,booking_id,event_type,payload)

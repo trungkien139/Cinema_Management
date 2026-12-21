@@ -1,0 +1,196 @@
+{
+  "checkedAt": "2026-11-29T11:15:30.649Z",
+  "passed": true,
+  "primary": "pg-a",
+  "nodes": [
+    {
+      "node": "a",
+      "direct": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "redis": {
+        "role": "master",
+        "connected_slaves": "2"
+      },
+      "sentinel": {
+        "master": [
+          "100.90.1.98",
+          "16379"
+        ],
+        "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+      }
+    },
+    {
+      "node": "b",
+      "direct": {
+        "recovery": true,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "redis": {
+        "role": "slave",
+        "master_host": "100.90.1.98",
+        "master_link_status": "up",
+        "connected_slaves": "0"
+      },
+      "sentinel": {
+        "master": [
+          "100.90.1.98",
+          "16379"
+        ],
+        "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+      }
+    },
+    {
+      "node": "c",
+      "direct": {
+        "recovery": true,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "proxy": {
+        "recovery": false,
+        "system_id": "7713249656756183072",
+        "databases": [
+          "cinema_booking",
+          "cinema_catalog",
+          "cinema_management",
+          "cinema_notification",
+          "cinema_payment",
+          "cinema_seat"
+        ]
+      },
+      "redis": {
+        "role": "slave",
+        "master_host": "100.90.1.98",
+        "master_link_status": "up",
+        "connected_slaves": "0"
+      },
+      "sentinel": {
+        "master": [
+          "100.90.1.98",
+          "16379"
+        ],
+        "quorum": "OK 3 usable Sentinels. Quorum and failover authorization can be reached"
+      }
+    }
+  ],
+  "replication": [
+    {
+      "application_name": "pg-b",
+      "state": "streaming",
+      "sync_state": "sync",
+      "lag_bytes": "0"
+    },
+    {
+      "application_name": "pg-c",
+      "state": "streaming",
+      "sync_state": "async",
+      "lag_bytes": "0"
+    }
+  ],
+  "kafka": {
+    "topics": [
+      {
+        "name": "cinema.notifications",
+        "partitions": [
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 1,
+            "leader": 1,
+            "replicas": [
+              1,
+              2,
+              3
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 0,
+            "leader": 3,
+            "replicas": [
+              3,
+              1,
+              2
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          },
+          {
+            "partitionErrorCode": 0,
+            "partitionId": 2,
+            "leader": 2,
+            "replicas": [
+              2,
+              3,
+              1
+            ],
+            "isr": [
+              1,
+              2,
+              3
+            ],
+            "offlineReplicas": []
+          }
+        ]
+      }
+    ]
+  }
+}

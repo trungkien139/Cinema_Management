@@ -1,0 +1,16 @@
+CineMax — Thông tin đặt vé
+
+ĐÃ THANH TOÁN
+
+Họ và tên: Khách hàng kiểm thử
+Số điện thoại: 0900000000
+Email: preview@example.test
+Tên phim: Dune: Part Two
+Suất chiếu: 19:30 01/12/2026
+Số lượng ghế: 2
+Ghế: E1, E2
+Tổng tiền: 240.000 ₫
+Trạng thái thanh toán: ĐÃ THANH TOÁN
+Mã đặt vé: PREVIEW-BOOKING-001
+
+Trạng thái ghi nhận tại thời điểm phát sinh thông báo. Vui lòng kiểm tra vé trong tài khoản CineMax.

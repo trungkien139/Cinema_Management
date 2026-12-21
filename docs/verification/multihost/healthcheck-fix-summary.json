@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-11-29T15:45:40.194406+00:00",
+  "completedAt": "2026-11-29T15:55:41.779740+00:00",
+  "observationSeconds": 601.585334,
+  "samples": 36,
+  "readinessChecks": 540,
+  "readinessFailures": 0,
+  "sqlChecks": 309,
+  "sqlPassed": true,
+  "sqlConnectionErrors": 0,
+  "rawMonitorPassed": false,
+  "monitorInterpretation": {
+    "reason": "HAProxy * L7OK means previous check succeeded and a new check is in progress; original raw monitor incorrectly flagged this prefix. Raw artifact retained; monitor source corrected.",
+    "vendorReference": "https://www.haproxy.com/documentation/haproxy-runtime-api/reference/show-stat/",
+    "affectedSamples": [
+      {
+        "sample": 13,
+        "node": "a",
+        "rawStatus": "* L7OK"
+      },
+      {
+        "sample": 17,
+        "node": "a",
+        "rawStatus": "* L7OK"
+      },
+      {
+        "sample": 20,
+        "node": "a",
+        "rawStatus": "* L7OK"
+      },
+      {
+        "sample": 28,
+        "node": "a",
+        "rawStatus": "* L7OK"
+      }
+    ]
+  },
+  "problems": [],
+  "logChecks": [
+    {
+      "node": "a",
+      "layer7Timeouts": 0,
+      "noSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    },
+    {
+      "node": "b",
+      "layer7Timeouts": 0,
+      "noSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    },
+    {
+      "node": "c",
+      "layer7Timeouts": 0,
+      "noSQLBackendEvents": 0,
+      "patroniStatementTimeouts": 0
+    }
+  ],
+  "businessFlowPassed": true,
+  "configurationMatchesAllNodes": true,
+  "infrastructurePassed": true,
+  "pgadminConnectionsPassed": true,
+  "limitations": "Periodic steady-state observation with B primary/timeline12; not a new host-loss trial, global RPO proof or continuous availability guarantee.",
+  "passed": true
+}

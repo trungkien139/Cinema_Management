@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-11-29T11:38:25.539Z",
+  "origin": "http://100.90.1.98:5174",
+  "mockPayment": true,
+  "passed": false,
+  "fixturePasswordLogin": true,
+  "sessionMethod": "Dedicated API-registered smoke fixture; existing users/passwords unchanged; fixture disabled after verification",
+  "movies": 20,
+  "crossDatabaseSalesBarrier": true,
+  "bookingId": "fc2419d6-b520-c130-1b39-2fba6812a8fd",
+  "bookingAcknowledgedAt": "2026-11-29T11:38:38.919Z",
+  "bookingInstances": [
+    "booking-c",
+    "booking-a"
+  ],
+  "paid": true,
+  "paymentAcknowledgedAt": "2026-11-29T11:38:48.883Z",
+  "singlePayment": true,
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T11:38:55.427Z"
+}

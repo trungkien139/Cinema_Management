@@ -1,0 +1,91 @@
+{
+  "runId": "20261129T114023Z-b4367f",
+  "startedAt": "2026-11-29T11:40:26.038035+00:00",
+  "mode": "SIGKILL all 12 CineMax containers on one host; physical host/Agent/Tailscale remain alive",
+  "scope": "cinema-lan-a/b/c only",
+  "passed": false,
+  "trials": [
+    {
+      "node": "b",
+      "survivors": [
+        "a",
+        "c"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "d68eea1f-91ba-5fe7-c364-120bd09328b0",
+      "passed": true,
+      "metrics": {
+        "killBatchMs": 1889,
+        "catalogReadReadyMs": 6700,
+        "allSurvivorServicesReadyMs": 6700,
+        "infrastructureAndAckVerifiedMs": 65430,
+        "newBookingAckMs": 82360,
+        "newPaymentAckMs": 95322,
+        "restoreAndRejoinMs": 14833
+      },
+      "faultStartedAt": "2026-11-29T11:40:46.718223+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "c",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "businessFlowPassedWhileDown": true,
+      "observedAckSampleRpo": "0 missing rows/state changes for this journalled sample; not a global RPO guarantee",
+      "restoredAndRejoined": true
+    },
+    {
+      "node": "c",
+      "survivors": [
+        "a",
+        "b"
+      ],
+      "originDuringFault": "http://100.90.1.98:5174",
+      "beforePrimary": "c",
+      "beforeRedisMaster": "a",
+      "ackBookingId": "bde4ba92-2c9d-c98c-6bbf-3cacef9c9def",
+      "passed": false,
+      "metrics": {
+        "killBatchMs": 1745,
+        "catalogReadReadyMs": 61220,
+        "allSurvivorServicesReadyMs": 66735,
+        "infrastructureAndAckVerifiedMs": 69765,
+        "restoreAndRejoinMs": 61390
+      },
+      "faultStartedAt": "2026-11-29T11:42:59.474326+00:00",
+      "stoppedContainers": [
+        "notification",
+        "payment",
+        "booking",
+        "seat",
+        "catalog",
+        "haproxy",
+        "gateway",
+        "kafka",
+        "sentinel",
+        "redis",
+        "pg",
+        "etcd"
+      ],
+      "afterPrimary": "a",
+      "afterRedisMaster": "a",
+      "ackSampleUnchanged": true,
+      "restoredAndRejoined": true
+    }
+  ],
+  "error": "BUSINESS_SMOKE: /api/seats/54650d7c-631c-4a92-8bfc-88c48d80589c: 500 Connection terminated unexpectedly\n",
+  "completedAt": "2026-11-29T11:46:27.099999+00:00"
+}

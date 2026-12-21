@@ -1,0 +1,316 @@
+{
+  "checkedAt": "2026-11-29T20:24:42.612649+00:00",
+  "readyInstances": 0,
+  "expectedInstances": 15,
+  "allDatabaseOwnershipValid": false,
+  "hosts": [
+    {
+      "node": "a",
+      "ip": "100.90.1.98",
+      "instances": [
+        {
+          "service": "notification",
+          "image": "sha256:9aaaa0dff0abae24d27346044187554e34c5131eeef62098027a32df64a9ad41",
+          "restartCount": 0,
+          "startedAt": "2026-11-29T20:23:06.205736888Z",
+          "health": "unhealthy",
+          "database": "cinema_notification",
+          "databaseRole": "cinema_notification",
+          "independent": true,
+          "live": {
+            "http": 200,
+            "durationMs": 91
+          },
+          "ready": {
+            "http": 503,
+            "durationMs": 28,
+            "body": {
+              "status": "not_ready",
+              "service": "notification",
+              "dependencies": {
+                "postgres": "waiting_for_initialization"
+              },
+              "startup": {
+                "status": "waiting_for_database",
+                "attempts": 4,
+                "errorCode": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        },
+        {
+          "service": "payment",
+          "image": "sha256:9aaaa0dff0abae24d27346044187554e34c5131eeef62098027a32df64a9ad41",
+          "restartCount": 0,
+          "startedAt": "2026-11-29T20:22:20.895647214Z",
+          "health": "unhealthy",
+          "database": "cinema_payment",
+          "databaseRole": "cinema_payment",
+          "independent": true,
+          "live": {
+            "http": 200,
+            "durationMs": 94
+          },
+          "ready": {
+            "http": 503,
+            "durationMs": 29,
+            "body": {
+              "status": "not_ready",
+              "service": "payment",
+              "dependencies": {
+                "postgres": "waiting_for_initialization"
+              },
+              "startup": {
+                "status": "waiting_for_database",
+                "attempts": 6,
+                "errorCode": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        },
+        {
+          "service": "booking",
+          "image": "sha256:9aaaa0dff0abae24d27346044187554e34c5131eeef62098027a32df64a9ad41",
+          "restartCount": 0,
+          "startedAt": "2026-11-29T20:22:12.65292996Z",
+          "health": "unhealthy",
+          "database": "cinema_booking",
+          "databaseRole": "cinema_booking",
+          "independent": true,
+          "live": {
+            "http": 200,
+            "durationMs": 77
+          },
+          "ready": {
+            "http": 503,
+            "durationMs": 31,
+            "body": {
+              "status": "not_ready",
+              "service": "booking-order",
+              "dependencies": {
+                "postgres": "waiting_for_initialization"
+              },
+              "startup": {
+                "status": "waiting_for_database",
+                "attempts": 6,
+                "errorCode": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        },
+        {
+          "service": "seat",
+          "image": "sha256:9aaaa0dff0abae24d27346044187554e34c5131eeef62098027a32df64a9ad41",
+          "restartCount": 0,
+          "startedAt": "2026-11-29T20:18:47.205054966Z",
+          "health": "unhealthy",
+          "database": "cinema_seat",
+          "databaseRole": "cinema_seat",
+          "independent": true,
+          "live": {
+            "http": 200,
+            "durationMs": 85
+          },
+          "ready": {
+            "http": 503,
+            "durationMs": 32,
+            "body": {
+              "status": "not_ready",
+              "service": "seat-management",
+              "dependencies": {
+                "postgres": "waiting_for_initialization"
+              },
+              "startup": {
+                "status": "waiting_for_database",
+                "attempts": 17,
+                "errorCode": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        },
+        {
+          "service": "catalog",
+          "image": "sha256:9aaaa0dff0abae24d27346044187554e34c5131eeef62098027a32df64a9ad41",
+          "restartCount": 0,
+          "startedAt": "2026-11-29T20:18:15.284239798Z",
+          "health": "unhealthy",
+          "database": "cinema_catalog",
+          "databaseRole": "cinema_catalog",
+          "independent": true,
+          "live": {
+            "http": 200,
+            "durationMs": 77
+          },
+          "ready": {
+            "http": 503,
+            "durationMs": 25,
+            "body": {
+              "status": "not_ready",
+              "service": "catalog",
+              "dependencies": {
+                "postgres": "waiting_for_initialization"
+              },
+              "startup": {
+                "status": "waiting_for_database",
+                "attempts": 18,
+                "errorCode": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        }
+      ],
+      "infrastructure": {
+        "etcd": {
+          "http": 503,
+          "body": {
+            "health": "false",
+            "reason": "RAFT NO LEADER"
+          }
+        },
+        "patroni": {
+          "http": 200,
+          "body": {
+            "state": "running",
+            "postmaster_start_time": "2026-11-29 13:39:51.067877+00:00",
+            "role": "replica",
+            "server_version": 160016,
+            "xlog": {
+              "received_location": 235019848,
+              "replayed_location": 235019848,
+              "replayed_timestamp": "2026-11-29 18:14:00.859728+00:00",
+              "paused": false
+            },
+            "sync_standby": true,
+            "timeline": 14,
+            "dcs_last_seen": 1795981346,
+            "database_system_identifier": "7713249656756183072",
+            "patroni": {
+              "version": "4.1.5",
+              "scope": "cinema-lan",
+              "name": "pg-a"
+            }
+          }
+        },
+        "web": {
+          "http": 200
+        }
+      },
+      "checkedAt": "2026-11-29T20:24:42.612649+00:00"
+    },
+    {
+      "node": "b",
+      "ip": "100.89.119.61",
+      "instances": [
+        {
+          "service": "catalog",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "seat",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "booking",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "payment",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "notification",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        }
+      ],
+      "agentError": "TimeoutError",
+      "infrastructure": {
+        "etcd": {
+          "http": null,
+          "error": "URLError"
+        },
+        "patroni": {
+          "http": null,
+          "error": "URLError"
+        },
+        "web": {
+          "http": null,
+          "error": "URLError"
+        }
+      }
+    },
+    {
+      "node": "c",
+      "ip": "100.93.150.22",
+      "instances": [
+        {
+          "service": "catalog",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "seat",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "booking",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "payment",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        },
+        {
+          "service": "notification",
+          "ready": {
+            "http": null,
+            "error": "URLError"
+          }
+        }
+      ],
+      "agentError": "TimeoutError",
+      "infrastructure": {
+        "etcd": {
+          "http": null,
+          "error": "URLError"
+        },
+        "patroni": {
+          "http": null,
+          "error": "URLError"
+        },
+        "web": {
+          "http": null,
+          "error": "URLError"
+        }
+      }
+    }
+  ],
+  "previousCheckedAt": "2026-11-29T19:43:02.495936+00:00",
+  "integrationReceipt": "integrations-20261130-rollout-a.json",
+  "ownershipCheckNote": "Database ownership cannot be re-accepted without PostgreSQL quorum; preserved configuration is not a live SQL privilege test."
+}

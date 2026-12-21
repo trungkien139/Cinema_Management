@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-11-29T11:09:02.162Z",
+  "origin": "http://100.90.1.98:5174",
+  "mockPayment": true,
+  "passed": false,
+  "fixturePasswordLogin": true,
+  "sessionMethod": "Dedicated API-registered smoke fixture; existing users/passwords unchanged; fixture disabled after verification",
+  "movies": 20,
+  "crossDatabaseSalesBarrier": true,
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T11:09:29.223Z"
+}

@@ -1,0 +1,72 @@
+{
+  "startedAt": "2026-11-29T11:13:30.109078+00:00",
+  "image": "cinema-backend:startup-20261129-v3-amd64",
+  "applied": [
+    "b",
+    "c"
+  ],
+  "pending": [],
+  "instances": [
+    {
+      "node": "b",
+      "service": "catalog",
+      "image": "cinema-backend:startup-20261129-v3-b-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "b",
+      "service": "seat",
+      "image": "cinema-backend:startup-20261129-v3-b-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "b",
+      "service": "booking",
+      "image": "cinema-backend:startup-20261129-v3-b-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "b",
+      "service": "payment",
+      "image": "cinema-backend:startup-20261129-v3-b-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "b",
+      "service": "notification",
+      "image": "cinema-backend:startup-20261129-v3-b-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "c",
+      "service": "catalog",
+      "image": "cinema-backend:startup-20261129-v3-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "c",
+      "service": "seat",
+      "image": "cinema-backend:startup-20261129-v3-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "c",
+      "service": "booking",
+      "image": "cinema-backend:startup-20261129-v3-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "c",
+      "service": "payment",
+      "image": "cinema-backend:startup-20261129-v3-amd64",
+      "alreadyCurrent": true
+    },
+    {
+      "node": "c",
+      "service": "notification",
+      "image": "cinema-backend:startup-20261129-v3-amd64",
+      "alreadyCurrent": true
+    }
+  ],
+  "completedAt": "2026-11-29T11:14:38.618554+00:00"
+}

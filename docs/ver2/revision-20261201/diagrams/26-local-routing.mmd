@@ -1,0 +1,14 @@
+flowchart TB
+ subgraph OLD["TRƯỚC TỐI ƯU"]
+ O1["Browser → gateway"] --> O2["Mỗi owner API phân phối qua IP ba máy"]
+ O2 --> O3["Nhiều vòng Tailscale relay<br/>SQL có thể mở lại kết nối sau 10 giây rảnh"]
+ O4["Admin: 122 suất"] --> O5["122 GET sơ đồ ghế"]
+ end
+ subgraph NEW["SAU TỐI ƯU"]
+ N1["Browser → gateway"] --> N2["Ưu tiên service cùng Docker<br/>Remote replica là dự phòng"]
+ N2 --> N3["SQL qua haproxy:6432 cục bộ<br/>Giữ kết nối rảnh 30 giây"]
+ N4["Admin: 122 suất"] --> N5["1 request tổng hợp có quyền ADMIN"]
+ N5 --> N6["Seat đọc trạng thái của mình<br/>Catalog trả layout theo lô"]
+ end
+ O3 -.-> N2
+ O5 -.-> N5

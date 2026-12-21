@@ -1,0 +1,52 @@
+{
+  "startedAt": "2026-11-30T07:30:59.592267+00:00",
+  "node": "b",
+  "image": "cinema-backend:complete-v2-20261130-b-amd64",
+  "architecture": "amd64",
+  "services": [
+    {
+      "service": "catalog",
+      "readyHTTP": 200,
+      "imageId": "sha256:bf70bc83a0eff56ad5c24bdbadffc6dcfcccf1d43b54a2b7f86de6d1adbbe5c9",
+      "databaseAndNonSMTPEnvironmentPreserved": true
+    },
+    {
+      "service": "seat",
+      "readyHTTP": 200,
+      "imageId": "sha256:bf70bc83a0eff56ad5c24bdbadffc6dcfcccf1d43b54a2b7f86de6d1adbbe5c9",
+      "databaseAndNonSMTPEnvironmentPreserved": true
+    },
+    {
+      "service": "booking",
+      "readyHTTP": 200,
+      "imageId": "sha256:bf70bc83a0eff56ad5c24bdbadffc6dcfcccf1d43b54a2b7f86de6d1adbbe5c9",
+      "databaseAndNonSMTPEnvironmentPreserved": true,
+      "smtp": {
+        "verified": true,
+        "displayName": true
+      }
+    },
+    {
+      "service": "payment",
+      "readyHTTP": 200,
+      "imageId": "sha256:bf70bc83a0eff56ad5c24bdbadffc6dcfcccf1d43b54a2b7f86de6d1adbbe5c9",
+      "databaseAndNonSMTPEnvironmentPreserved": true
+    },
+    {
+      "service": "notification",
+      "readyHTTP": 200,
+      "imageId": "sha256:bf70bc83a0eff56ad5c24bdbadffc6dcfcccf1d43b54a2b7f86de6d1adbbe5c9",
+      "databaseAndNonSMTPEnvironmentPreserved": true,
+      "smtp": {
+        "verified": true,
+        "displayName": true
+      }
+    }
+  ],
+  "paymentProvider": "mock",
+  "databaseMigrations": false,
+  "hostFilesBackedUpAndUpdated": true,
+  "frontendPublished": true,
+  "sourceFileCount": 150,
+  "completedAt": "2026-11-30T07:31:54.516846+00:00"
+}

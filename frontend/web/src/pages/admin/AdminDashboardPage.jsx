@@ -1,8 +1,9 @@
 import "./AdminDashboard.css";
+import {AnalyticsPanel} from "./AnalyticsPanel";
 import { OperationsPanel } from "./OperationsPanel";
 import { ReviewPanel } from "./ReviewPanel";
 import { useEffect, useState } from "react";
-import { catalogApi, bookingApi, seatApi } from "../../services/apiClient";
+import { catalogApi, bookingApi } from "../../services/apiClient";
 import { authApi } from "../../services/apiClientFixed";
 
 export function AdminDashboardPage() {
@@ -12,7 +13,6 @@ export function AdminDashboardPage() {
   const [showtimes, setShowtimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [stats, setStats] = useState(null);
   const [editingMovie, setEditingMovie] = useState(null);
   const [movieForm, setMovieForm] = useState({ title: "", genre: "", rating: "", poster: "", showtimeKey: "" });
   const [savingMovie, setSavingMovie] = useState(false);
@@ -24,35 +24,28 @@ export function AdminDashboardPage() {
     setLoading(true);
     setError("");
     try {
-      const [moviesResponse, showtimesResponse, statsResponse, customersResponse] = await Promise.all([
+      const [moviesResponse, showtimesResponse, customersResponse] = await Promise.all([
         catalogApi.get("/movies"),
         catalogApi.get("/showtimes"),
-        bookingApi.get("/admin/stats"),
         authApi.get("/admin/customers"),
       ]);
       const loadedMovies = moviesResponse.data.items || [];
       const loadedShowtimes = showtimesResponse.data.items || [];
       setMovies(loadedMovies);
       setShowtimes(loadedShowtimes);
-      setStats(statsResponse.data);
       setCustomers(customersResponse.data.items || []);
-      const seatEntries = await Promise.all(loadedShowtimes.map(async (showtime) => {
+      // One bounded owner-API batch replaces a request per showtime.
+      const overview = {};
+      for (let index = 0; index < loadedShowtimes.length; index += 200) {
+        const ids = loadedShowtimes.slice(index, index + 200).map((show) => show.showtimeId);
         try {
-          const response = await seatApi.get(`/${showtime.showtimeId}`);
-          const seats = response.data.items || [];
-          return [showtime.showtimeId, {
-            total: seats.length,
-            booked: seats.filter((seat) => seat.status === "BOOKED").length,
-            held: seats.filter((seat) => seat.status === "HELD").length,
-            available: seats.filter((seat) => seat.status === "AVAILABLE").length,
-            bookedSeats: seats.filter((seat) => seat.status === "BOOKED").map((seat) => seat.seatId),
-            availableSeats: seats.filter((seat) => seat.status === "AVAILABLE").map((seat) => seat.seatId),
-          }];
+          const response = await bookingApi.post('/admin/seat-overview', { showtimeIds: ids });
+          for (const item of response.data.items || []) overview[item.showtimeId] = item;
         } catch (_error) {
-          return [showtime.showtimeId, null];
+          setError('Đã tải danh mục; chưa tải được tình trạng ghế. Vui lòng làm mới dữ liệu.');
         }
-      }));
-      setSeatOverview(Object.fromEntries(seatEntries));
+      }
+      setSeatOverview(overview);
     } catch (_error) {
       setError("Không thể tải dữ liệu quản trị. Vui lòng thử lại.");
     } finally {
@@ -152,9 +145,7 @@ export function AdminDashboardPage() {
         {loading ? <p className="admin-notice" role="status">Đang tải dữ liệu quản trị…</p> : null}
 
         {activeSection === "overview" ? <>
-          <div className="admin-metrics">
-            {[["Lượt đặt vé", stats?.totalBookings], ["Đã thanh toán", stats?.paidBookings], ["Doanh thu", stats ? `${(stats.revenue || 0).toLocaleString("vi-VN")} ₫` : null], ["Phim trong danh mục", loading ? null : movies.length]].map(([label, value], i) => <article key={label}><span>{label}</span><strong>{value ?? "—"}</strong><small>{["Tổng số đơn đặt vé", "Đơn hoàn tất thanh toán", "Theo giao dịch ghi nhận", "Đang hiển thị trên website"][i]}</small></article>)}
-          </div>
+          <AnalyticsPanel />
           <section className="admin-panel">
             <div className="admin-section-heading"><div><h2>Suất chiếu sắp tới</h2><p>Lịch chiếu và tình trạng ghế tại rạp.</p></div><button type="button" onClick={() => setActiveSection("showtimes")}>Quản lý suất chiếu →</button></div>
             <div className="admin-table-wrap"><table><thead><tr><th>Phim</th><th>Thời gian chiếu</th><th>Giá vé</th><th>Tình trạng ghế</th><th>Thao tác</th></tr></thead><tbody>
@@ -169,7 +160,7 @@ export function AdminDashboardPage() {
           <section className="admin-panel">
             <div className="admin-section-heading"><div><h2>{editingMovie ? "Chỉnh sửa phim" : "Thêm phim mới"}</h2><p>Cập nhật thông tin hiển thị trong danh mục.</p></div></div>
             <form className="admin-editor" onSubmit={saveMovie}>
-              {[["title", "Tên phim"], ["genre", "Thể loại"], ["rating", "Đánh giá"], ["poster", "Đường dẫn poster"], ["showtimeKey", "Mã lịch chiếu"]].map(([name, label]) => <label key={name}><span>{label}</span><input name={name} value={movieForm[name]} onChange={(event) => setMovieForm((current) => ({ ...current, [name]: event.target.value }))} required /></label>)}
+              {[["title", "Tên phim"], ["genre", "Thể loại"], ["rating", "Đánh giá"], ["poster", "Đường dẫn poster"], ["showtimeKey", "Mã lịch chiếu"]].map(([name, label]) => <label key={name}><span>{label}</span><input placeholder={{title:'Ví dụ: Dune: Part Two',genre:'Ví dụ: Khoa học viễn tưởng / Phiêu lưu',rating:'Ví dụ: 8.5/10',poster:'https://image.tmdb.org/t/p/w500/ten-anh.jpg',showtimeKey:'Ví dụ: dune-2026-12'}[name]} name={name} value={movieForm[name]} onChange={(event) => setMovieForm((current) => ({ ...current, [name]: event.target.value }))} required /></label>)}
               <div className="admin-form-actions"><button type="submit" className="primary-btn" disabled={savingMovie}>{savingMovie ? "Đang lưu..." : editingMovie ? "Lưu thay đổi" : "Thêm phim"}</button>{editingMovie ? <button type="button" onClick={() => startMovieForm()}>Hủy chỉnh sửa</button> : null}</div>
             </form>
           </section>

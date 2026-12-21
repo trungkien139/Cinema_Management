@@ -1,0 +1,19 @@
+flowchart LR
+ subgraph T["A / B / C"]
+ API["15 API /ready và /metrics"]
+ PG["Patroni /primary<br/>etcd /health"]
+ RK["Redis/Sentinel · Kafka<br/>Quorum / replication / ISR"]
+ end
+ subgraph A["GIÁM SÁT TRÊN MÁY A"]
+ EX["Blackbox / infrastructure exporter"]
+ PR["Prometheus<br/>Scrape · rule evaluation"]
+ GR["Grafana native macOS<br/>Dashboard"]
+ AL["Alertmanager<br/>Receiver dashboard-only"]
+ EX --> PR
+ PR --> GR
+ PR --> AL
+ end
+ API --> EX
+ PG --> EX
+ RK --> EX
+ AL -.-> FUT["Hướng phát triển<br/>Kênh cảnh báo ra ngoài<br/>Observer độc lập với A"]

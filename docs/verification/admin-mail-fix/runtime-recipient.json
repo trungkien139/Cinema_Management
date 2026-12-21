@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-11-30T08:05:01.802198+00:00",
+  "checks": [
+    {
+      "node": "a",
+      "explicitMailboxConfigured": true,
+      "recipientMatched": true,
+      "snapshotMatched": true,
+      "customerEmailPreserved": true,
+      "noDatabaseWriteOrEmail": true
+    },
+    {
+      "node": "b",
+      "explicitMailboxConfigured": true,
+      "recipientMatched": true,
+      "snapshotMatched": true,
+      "customerEmailPreserved": true,
+      "noDatabaseWriteOrEmail": true
+    },
+    {
+      "node": "c",
+      "explicitMailboxConfigured": true,
+      "recipientMatched": true,
+      "snapshotMatched": true,
+      "customerEmailPreserved": true,
+      "noDatabaseWriteOrEmail": true
+    }
+  ]
+}

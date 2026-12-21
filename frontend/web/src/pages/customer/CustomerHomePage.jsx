@@ -157,6 +157,8 @@ export function CustomerHomePage() {
   }
 
   function handleBookNow(movie) {
+    // Close the movie detail/trailer popup so it does not stay on top of the booking modal.
+    setSelectedMovie(null);
     if (!authUser) {
       openAuthModal({ type: "booking", movie });
       return;

@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-11-30T00:08:16.571975+00:00",
+  "node": "a",
+  "paymentProvider": "mock",
+  "services": [
+    {
+      "service": "booking",
+      "liveHTTP": 200,
+      "smtpAuthenticationVerifiedFromContainer": true,
+      "nonSMTPEnvironmentAndImagePreserved": true,
+      "recreated": true
+    },
+    {
+      "service": "notification",
+      "liveHTTP": 200,
+      "smtpAuthenticationVerifiedFromContainer": true,
+      "nonSMTPEnvironmentAndImagePreserved": true,
+      "recreated": true
+    }
+  ],
+  "pendingNodes": [
+    "b",
+    "c"
+  ],
+  "emailSent": false,
+  "businessReadinessAccepted": false,
+  "completedAt": "2026-11-30T00:08:53.353930+00:00"
+}

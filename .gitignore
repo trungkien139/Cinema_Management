@@ -22,3 +22,13 @@ infra/live/.deployment-state.json
 infra/multihost/inventory.json
 infra/multihost/secrets/
 infra/multihost/generated/
+infra/multihost/__pycache__/
+infra/monitoring/generated/
+infra/monitoring/__pycache__/
+infra/monitoring/.runtime/
+
+# Private deployment staging (not a served build until verified).
+infra/multihost/.runtime/
+
+# Private Office source backups.
+docs/ver2/.runtime/

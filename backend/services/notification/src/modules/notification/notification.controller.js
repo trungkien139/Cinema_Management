@@ -10,7 +10,7 @@ function createNotificationRouter(env, db) {
           await db.query(
             "SELECT * FROM notifications ORDER BY created_at DESC LIMIT 100",
           )
-        ).rows,
+        ).rows.map(require('../../../../../shared/booking-email').publicNotification),
       });
     } catch {
       res.status(503).json({ error: "NOTIFICATIONS_UNAVAILABLE" });

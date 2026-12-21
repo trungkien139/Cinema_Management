@@ -1,0 +1,186 @@
+{
+  "checkedAt": "2026-11-30T08:30:24.423287+00:00",
+  "notLoadTestOrSLA": true,
+  "requests": [
+    {
+      "node": "shared",
+      "route": "/health",
+      "beforeMedianMs": 116,
+      "afterMedianMs": 254,
+      "reductionPercent": -119.0,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "shared",
+      "route": "/api/catalog/movies",
+      "beforeMedianMs": 948,
+      "afterMedianMs": 328,
+      "reductionPercent": 65.4,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "shared",
+      "route": "/api/catalog/showtimes",
+      "beforeMedianMs": 720,
+      "afterMedianMs": 327,
+      "reductionPercent": 54.6,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "shared",
+      "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+      "beforeMedianMs": 930,
+      "afterMedianMs": 104,
+      "reductionPercent": 88.8,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "shared",
+      "route": "/api/bookings/admin/analytics",
+      "beforeMedianMs": 476,
+      "afterMedianMs": 114,
+      "reductionPercent": 76.1,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "a",
+      "route": "/health",
+      "beforeMedianMs": 1,
+      "afterMedianMs": 1,
+      "reductionPercent": 0.0,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "a",
+      "route": "/api/catalog/movies",
+      "beforeMedianMs": 581,
+      "afterMedianMs": 320,
+      "reductionPercent": 44.9,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "a",
+      "route": "/api/catalog/showtimes",
+      "beforeMedianMs": 813,
+      "afterMedianMs": 331,
+      "reductionPercent": 59.3,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "a",
+      "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+      "beforeMedianMs": 915,
+      "afterMedianMs": 578,
+      "reductionPercent": 36.8,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "a",
+      "route": "/api/bookings/admin/analytics",
+      "beforeMedianMs": 379,
+      "afterMedianMs": 242,
+      "reductionPercent": 36.1,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "b",
+      "route": "/health",
+      "beforeMedianMs": 156,
+      "afterMedianMs": 171,
+      "reductionPercent": -9.6,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "b",
+      "route": "/api/catalog/movies",
+      "beforeMedianMs": 890,
+      "afterMedianMs": 324,
+      "reductionPercent": 63.6,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "b",
+      "route": "/api/catalog/showtimes",
+      "beforeMedianMs": 722,
+      "afterMedianMs": 375,
+      "reductionPercent": 48.1,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "b",
+      "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+      "beforeMedianMs": 788,
+      "afterMedianMs": 672,
+      "reductionPercent": 14.7,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "b",
+      "route": "/api/bookings/admin/analytics",
+      "beforeMedianMs": 530,
+      "afterMedianMs": 513,
+      "reductionPercent": 3.2,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "c",
+      "route": "/health",
+      "beforeMedianMs": 97,
+      "afterMedianMs": 109,
+      "reductionPercent": -12.4,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "c",
+      "route": "/api/catalog/movies",
+      "beforeMedianMs": 765,
+      "afterMedianMs": 252,
+      "reductionPercent": 67.1,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "c",
+      "route": "/api/catalog/showtimes",
+      "beforeMedianMs": 694,
+      "afterMedianMs": 313,
+      "reductionPercent": 54.9,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "c",
+      "route": "/api/seats/80b87872-d1c8-471c-adb8-d7070454035d",
+      "beforeMedianMs": 787,
+      "afterMedianMs": 154,
+      "reductionPercent": 80.4,
+      "afterSuccesses": 6,
+      "samples": 6
+    },
+    {
+      "node": "c",
+      "route": "/api/bookings/admin/analytics",
+      "beforeMedianMs": 479,
+      "afterMedianMs": 107,
+      "reductionPercent": 77.7,
+      "afterSuccesses": 6,
+      "samples": 6
+    }
+  ]
+}

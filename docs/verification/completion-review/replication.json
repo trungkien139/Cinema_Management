@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-11-30T10:24:21.952353+00:00",
+  "observedPrimary": "b",
+  "inRecovery": false,
+  "replication": [
+    [
+      "pg-c",
+      "streaming",
+      "sync",
+      "80104"
+    ],
+    [
+      "",
+      "startup",
+      "async",
+      null
+    ],
+    [
+      "pg-a",
+      "streaming",
+      "async",
+      "80104"
+    ]
+  ]
+}

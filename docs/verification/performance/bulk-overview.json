@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-11-30T08:27:51.825Z",
+  "financialWrites": false,
+  "unauthenticatedHTTP": 401,
+  "invalidInputHTTP": 400,
+  "showtimes": 122,
+  "bulkRequestMs": 1586,
+  "singleBulkRequest": true,
+  "compared": [
+    {
+      "showtimeId": "80b87872-d1c8-471c-adb8-d7070454035d",
+      "matched": true,
+      "total": 80
+    },
+    {
+      "showtimeId": "f6f99578-380b-4712-aaa8-9c0e02a90727",
+      "matched": true,
+      "total": 80
+    },
+    {
+      "showtimeId": "6589a78c-eea5-444b-9ef4-0f928e6e4044",
+      "matched": true,
+      "total": 50
+    }
+  ],
+  "passed": true
+}

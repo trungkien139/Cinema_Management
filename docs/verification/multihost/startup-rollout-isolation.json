@@ -1,0 +1,132 @@
+{
+  "checkedAt": "2026-11-29T10:48:08.479Z",
+  "ownDatabaseConnectionsAllowed": 5,
+  "crossDatabaseConnectionsDenied": 20,
+  "rows": [
+    {
+      "rolname": "cinema_booking",
+      "datname": "cinema_booking",
+      "allowed": true
+    },
+    {
+      "rolname": "cinema_booking",
+      "datname": "cinema_catalog",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_booking",
+      "datname": "cinema_notification",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_booking",
+      "datname": "cinema_payment",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_booking",
+      "datname": "cinema_seat",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_catalog",
+      "datname": "cinema_booking",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_catalog",
+      "datname": "cinema_catalog",
+      "allowed": true
+    },
+    {
+      "rolname": "cinema_catalog",
+      "datname": "cinema_notification",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_catalog",
+      "datname": "cinema_payment",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_catalog",
+      "datname": "cinema_seat",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_notification",
+      "datname": "cinema_booking",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_notification",
+      "datname": "cinema_catalog",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_notification",
+      "datname": "cinema_notification",
+      "allowed": true
+    },
+    {
+      "rolname": "cinema_notification",
+      "datname": "cinema_payment",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_notification",
+      "datname": "cinema_seat",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_payment",
+      "datname": "cinema_booking",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_payment",
+      "datname": "cinema_catalog",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_payment",
+      "datname": "cinema_notification",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_payment",
+      "datname": "cinema_payment",
+      "allowed": true
+    },
+    {
+      "rolname": "cinema_payment",
+      "datname": "cinema_seat",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_seat",
+      "datname": "cinema_booking",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_seat",
+      "datname": "cinema_catalog",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_seat",
+      "datname": "cinema_notification",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_seat",
+      "datname": "cinema_payment",
+      "allowed": false
+    },
+    {
+      "rolname": "cinema_seat",
+      "datname": "cinema_seat",
+      "allowed": true
+    }
+  ]
+}

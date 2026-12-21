@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-11-29T17:24:02.790Z",
+  "origin": "https://cinemax.tail411db8.ts.net",
+  "mockPayment": true,
+  "passed": true,
+  "fixturePasswordLogin": true,
+  "sessionMethod": "Dedicated API-registered smoke fixture; existing users/passwords unchanged; fixture disabled after verification",
+  "movies": 20,
+  "crossDatabaseSalesBarrier": true,
+  "bookingId": "c3c8d7fd-0e3d-58ba-12d8-d7b2045d1f9e",
+  "bookingAcknowledgedAt": "2026-11-29T17:24:17.706Z",
+  "bookingInstances": [
+    "booking-a",
+    "booking-c",
+    "booking-b"
+  ],
+  "paid": true,
+  "paymentAcknowledgedAt": "2026-11-29T17:24:26.270Z",
+  "singlePayment": true,
+  "cancelledAndRefunded": true,
+  "cancelAcknowledgedAt": "2026-11-29T17:24:30.842Z",
+  "seatReleased": true,
+  "notificationEvents": [
+    "c3c8d7fd-0e3d-58ba-12d8-d7b2045d1f9e:BOOKING_PAID",
+    "c3c8d7fd-0e3d-58ba-12d8-d7b2045d1f9e:BOOKING_CANCELLED"
+  ],
+  "sourceRuntimeSessions": 0,
+  "fixtureDisabled": true,
+  "completedAt": "2026-11-29T17:24:33.265Z"
+}
